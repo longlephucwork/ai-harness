@@ -7,7 +7,7 @@ Skills, agents, scripts and tools exported from [ai-self-learning](https://githu
 - **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps, assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment)), deliver-story
 - **Agents:** business-analyst (Sonnet), planner (Opus, architect and lead), coder (Sonnet), tester (Sonnet), devops (Sonnet)
 
-Version 0.4.2.
+Version 0.5.0.
 
 ## Install
 
@@ -26,7 +26,7 @@ This repo is also a one-plugin marketplace. In Claude Code:
 - **Tester** derives a risk-based test strategy and cases from the requirements, agrees with the coder which run as unit/API tests, and tests in the browser and with curl until everything passes.
 - **DevOps** reviews operability, prepares the release (checks, migrations, rollback) and, only when the config sets `deployment: enabled`, deploys each environment. Deployment is off by default.
 
-Decisions and the gates (design approval, commit/merge, and deploy per environment when enabled) go to you; nothing is committed, merged or deployed without your OK.
+Set `shift_right: enabled` (off by default) to let the planner settle open questions itself by research, choosing the option most sources recommend with the least effort; each is marked shifted right for your later review and can be reverted on request. Otherwise decisions and the gates (design approval, commit/merge, and deploy per environment when enabled) go to you; nothing is committed, merged or deployed without your OK.
 
 - Workflow, rules, state machine and a worked example: `skills/deliver-story/SKILL.md`
 - Templates (requirements, design, constitution, implementation and testing plans, test report, bugs, plan changes, release plan, messages, delivery summary, per-project config): `skills/deliver-story/templates/`

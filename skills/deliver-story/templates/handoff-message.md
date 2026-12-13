@@ -28,6 +28,8 @@ Roles: `business-analyst`, `planner`, `coder`, `tester`, `devops`, `coordinator`
 | `ROSTER` | coordinator → all | `[FR-031] ROSTER business-analyst=<id> planner=<id> coder=<id> tester=<id> devops=<id> coordinator=<id>; folder .tasks/FR-031/` | `config:` path |
 | `DECISION` | analyst, planner or devops → coordinator | `[FR-031] DECISION DEC-1: include phone in CSV? Recommend no (privacy); blocks AC-1 columns only` | `options:`, `recommend:`, `blocks:` |
 | `ANSWER` | coordinator → asker (cc planner) | `[FR-031] ANSWER DEC-1: no phone column (human, verbatim: "no phone")` | the human's words verbatim |
+| `DECIDED` | planner → asker (coordinator) | `[FR-031] DECIDED DEC-1 (shift-right): no phone column; 4/5 sources, effort S; revert plan in decisions.md` | sources, vote, revert plan in `decisions.md` |
+| `REVERT` | coordinator → planner | `[FR-031] REVERT DEC-1 (human, verbatim: "add the phone column")` | the human's words verbatim |
 | `REQUIREMENTS-READY` | analyst → planner, tester (coordinator, devops) | `[FR-031] REQUIREMENTS-READY AC-1..AC-3, BR-1..BR-4, BN-1; 0 open DEC` | open `DEC-n` |
 | `DESIGN-READY` | planner → coder, tester, analyst, devops (coordinator) | `[FR-031] DESIGN-READY option A (streamed CSV endpoint), NFR-1..NFR-3, ADR-021; gate: approval` | `gate: approval` or `gate: none` |
 | `BA-FEEDBACK` | analyst → planner or tester | `[FR-031] BA-FEEDBACK design ok; testing plan misses BR-3 (archived requests excluded)` | `concerns:` numbered, citing IDs |

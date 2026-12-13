@@ -17,7 +17,7 @@ Why this shape: strong models where judgment matters (business analysis, archite
 | Role | Agent | Model | Owns (only writer) | Main output |
 |---|---|---|---|---|
 | Business analyst | `business-analyst` | sonnet | `requirements.md`; docs: stories, requirements, glossary, backlog | testable AC/BR, business acceptance |
-| Planner / architect, lead | `planner` | opus | `design.md`, `plan-changes.md`, `delivery-summary.md`, constitution; docs: ADRs, architecture | approach, NFRs, reviews, change authority |
+| Planner / architect, lead | `planner` | opus | `design.md`, `decisions.md`, `plan-changes.md`, `delivery-summary.md`, constitution; docs: ADRs, architecture | approach, NFRs, reviews, change authority |
 | Coder | `coder` | sonnet | app source + unit/integration tests + app config; `implement-plan.md`, `coder-log.md` | working code, self-checks |
 | Tester | `tester` | sonnet | `testing-plan.md`, `test-report.md`, `bugs.md`, `evidence/`, e2e test dir | strategy, cases, results, bugs |
 | DevOps | `devops` | sonnet | `release-plan.md`, infra/CI/deploy files; docs: runbooks, release notes | release checks, release plan; deploys only when `deployment: enabled` |
@@ -34,9 +34,20 @@ Agent files: `${CLAUDE_PLUGIN_ROOT}/agents/<role>.md`, where `<role>` is `busine
 5. **Every message's first line is self-contained**: `[<STORY>] <TYPE> <summary>` (formats in `templates/handoff-message.md`).
 6. **IDs trace across files** and are never renumbered: `AC/BR/BN` (analyst), `NFR/R` (planner), `C` (coder), `T/X/BUG/RUN` (tester), `D/S/RB` (devops), `PC/DEC` (shared), `ART` (constitution).
 7. **Loop limits**: `max_fix_rounds` per bug (default 3) and `max_test_runs` per story (default 5); past either, `BLOCKED` to the human.
-8. **Decisions go to the human, not guessed**: business (analyst), technical (planner), operational (devops) questions are `DECISION` messages to the coordinator; work they don't block continues. **CLI mode** (agents started with `claude --agent` in terminals, no coordinator session): the planner is the coordinator. Every `DECISION`, `BLOCKED` and gate goes to the planner, who asks the human in its own terminal, one question at a time with a recommendation, waits for the answer, and relays it verbatim as `ANSWER`/`GO`. The other agents never act on a decision themselves while waiting.
+8. **Decisions go to the human, not guessed**: business (analyst), technical (planner), operational (devops) questions are `DECISION` messages to the coordinator; work they don't block continues. **CLI mode** (agents started with `claude --agent` in terminals, no coordinator session): the planner is the coordinator. Every `DECISION`, `BLOCKED` and gate goes to the planner, who asks the human in its own terminal, one question at a time with a recommendation, waits for the answer, and relays it verbatim as `ANSWER`/`GO`. The other agents never act on a decision themselves while waiting. **Shift-right mode** (`shift_right: enabled`, see below) changes who decides, not this rule's routing for gates.
 9. **Wait explicitly**: `WAITING for <TYPE> from <role>`, then end the turn. No polling or sleep loops.
 10. **No secrets** in files or messages; seed accounts are named by the file that defines them; deploys use access the human already set up.
+
+## Shift-right mode (disabled by default)
+
+With `shift_right: enabled` in the config, the human reviews decisions **after** the work instead of before it, so the run doesn't stop for questions.
+
+- Every `DECISION` (business, technical or operational) goes to the **planner** instead of the human. The planner researches it (web sources and this codebase), counts which option the sources mostly recommend, picks that one if it fits the constitution and context, and breaks ties toward the smaller effort.
+- The planner records it in `decisions.md` as `SHIFTED-RIGHT` with the sources, the vote, the reason and a revert plan, replies `DECIDED DEC-n (shift-right)` to the asker (cc coordinator), and logs a `PC-n` when it changes an agreed document. Work continues.
+- The coder lists the code locations of each shifted-right decision in `coder-log.md` under its `DEC-n`, so it can be undone.
+- Gate 1 (design approval) is implicit, as with `plan_approval: auto`.
+- **Never shifted right; still the human's, and they block only what they block:** commit, push, merge, tag, PR and deploy; credentials and access; irreversible changes to existing data; spending money or a new paid service; weakening security or privacy; changing the constitution.
+- The delivery summary lists every `SHIFTED-RIGHT` decision for review. When the human says "revert DEC-n" (now or later), the coordinator sends `REVERT DEC-n` to the planner. The planner switches to the recorded alternative (or the human's choice), logs a `PC-n`, the owners edit their files, the tester reruns the affected `T-n`, and the entry becomes `REVERTED`. "Keep DEC-n" makes it `CONFIRMED`. After the change is committed, a revert is a new change on a new branch, with the same steps.
 
 ## Step 0: configuration (once per project)
 
@@ -45,7 +56,7 @@ Read the config from a `## Story delivery` section in the project's `CLAUDE.md`,
 ## Step 1: set the story up
 
 1. Identify the story: ID, story file, any ACs already written. If there's nothing written, ask the human for the goal in one question; the analyst does the rest.
-2. Create `<tasks_dir>/<STORY>/` and copy from `SKILL_DIR/templates/`: `requirements.md`, `design.md`, `implement-plan.md`, `testing-plan.md`, `test-report.md`, `coder-log.md`, `release-plan.md`, `delivery-summary.md`, plus `plan-change.md` as `plan-changes.md` and `bug-report.md` as `bugs.md`; create `evidence/`. Fill header fields (story, date, base commit per repo).
+2. Create `<tasks_dir>/<STORY>/` and copy from `SKILL_DIR/templates/`: `requirements.md`, `decisions.md`, `design.md`, `implement-plan.md`, `testing-plan.md`, `test-report.md`, `coder-log.md`, `release-plan.md`, `delivery-summary.md`, plus `plan-change.md` as `plan-changes.md` and `bug-report.md` as `bugs.md`; create `evidence/`. Fill header fields (story, date, base commit per repo).
 3. Check preconditions and report gaps: repos clean (or accepted), app starts, seed accounts exist, environments reachable.
 
 ## Step 2: start the five agents
@@ -79,7 +90,7 @@ ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-
 |---|---|---|---|
 | ANALYSIS | analyst | ROSTER (planner explores code, devops reads infra meanwhile) | `REQUIREMENTS-READY` |
 | DESIGN | planner | REQUIREMENTS-READY | `DESIGN-READY` after `BA-FEEDBACK` + `OPS-FEEDBACK` are folded in |
-| Gate 1 | human | DESIGN-READY `gate: approval` | `GO` (skipped when `plan_approval: auto` and no open DEC) |
+| Gate 1 | human | DESIGN-READY `gate: approval` | `GO` (skipped when `plan_approval: auto` and no open DEC, or when `shift_right: enabled`) |
 | PREP | coder + tester, in parallel | GO | coder: `IMPL-PLAN-READY` → planner `DESIGN-OK`; tester: `TEST-PLAN-READY` → coder `TEST-PLAN-ACK` + analyst `BA-FEEDBACK` ok |
 | CODING | coder | both PREP checks done | `CODE-READY` |
 | TESTING | tester | CODE-READY / FIXED-RETEST | `ALL-PASSED` or `TEST-FAILED` |

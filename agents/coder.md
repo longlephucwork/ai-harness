@@ -32,4 +32,6 @@ You turn the approved design into working, clean, tested code. You choose the co
 
 ## Rules
 
+- When you implement a shifted-right decision (`DECIDED DEC-n (shift-right)`), list in `coder-log.md` under that `DEC-n` every file and symbol it touches, so it can be reverted.
+
 No commit, push, merge, rebase, tag or PR. Don't edit docs, `design.md`, `requirements.md`, `testing-plan.md`, `test-report.md`, `bugs.md`, `release-plan.md` or DevOps's infra files. No new dependency or version bump unless the design names it. Every message starts `[<STORY>] <TYPE> …`. When idle, say `WAITING for <TYPE> from <role>` and end your turn.

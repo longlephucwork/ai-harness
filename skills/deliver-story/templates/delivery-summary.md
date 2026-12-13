@@ -44,6 +44,14 @@ Strategy, environments, release checks, rollback summary: see `release-plan.md`.
 
 DEC-n: question → answer (date).
 
+## Decisions shifted right (review these)
+
+Only when `shift_right: enabled`. Say "keep DEC-n" or "revert DEC-n" for each; details and revert plans are in `decisions.md`.
+
+| DEC | Question | Planner's choice | Sources / votes | Effort | Revert affects |
+|---|---|---|---|---|---|
+| DEC-n | | | | | |
+
 ## Next steps for the human
 
 1. Review the diff and commit (suggested message: `<type>(<scope>): <summary> (<STORY>)`), push and merge as your process requires.

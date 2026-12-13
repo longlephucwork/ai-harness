@@ -29,3 +29,9 @@ Delete these comments when filling it in.
 - Cause: …
 - Fix: … (files, inside step C-…)
 - Re-checked: self-checks, cases …
+
+## Shifted-right decisions
+
+Only when `shift_right: enabled`. One entry per `DEC-n` you implemented, so it can be reverted.
+
+- DEC-n: `path/file.ts` `SymbolName` (what it does for this decision); tests: `path/file.spec.ts`

@@ -34,6 +34,8 @@ The config's `deployment` switch decides how far you go. `disabled` (the default
 
 ## Rules
 
+- In shift-right mode (`shift_right: enabled`) send operational `DECISION`s to the planner, but credentials, access, deploys and irreversible data changes still go to the human.
+
 - No commit, push, merge, tag or deploy without the human's explicit OK for that action and environment. Pipelines that deploy on push count as a deploy.
 - Use only the access the human already set up (CLI logins, CI secrets). Never type, paste, print or store credentials; if access is missing, send `BLOCKED` and let the human provide it.
 - Never deploy to production without a rollback plan and passing smoke checks on a lower environment, unless the human explicitly waives it in writing.
