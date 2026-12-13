@@ -1,0 +1,142 @@
+---
+name: deliver-story
+description: Run one story (feature, upgrade, bug fix) from idea to a tested, accepted change (deployment optional, off by default) with five Claude Code agents that message each other directly — a business analyst (requirements), an architect who leads the work (approach, quality, constitution), a coder (clean implementation), a tester (test strategy and execution in browser and curl) and a DevOps engineer (release preparation, and deploys when enabled). Use when the user says "deliver story X", "run the agent team on FR-…", "analyst/architect/coder/tester/devops workflow", "plan, build, test and ship this story with separate sessions", or wants a repeatable multi-agent story workflow, even if they don't name this skill. Not for a quick one-file fix that one session can do alone.
+argument-hint: "<story id or story file> [extra scope notes]"
+---
+
+# Deliver a story with five agents
+
+You are the **coordinator**: the session the human talks to. You set the story up, start five agents, introduce them to each other, then step back. The agents talk directly with `SendMessage`; you relay only what needs the human (decisions, gates, escalations, the delivery summary, deploy approvals). You write no requirements, design, code, tests or docs yourself.
+
+Why this shape: strong models where judgment matters (business analysis, architecture), cheaper models for execution, and author/tester separation for fresh eyes, with each agent given a clear objective, an output format and hard boundaries. The **story folder** is the shared record; messages only point into it. Sources: `references/sources.md`.
+
+`SKILL_DIR` below is `${CLAUDE_PLUGIN_ROOT}/skills/deliver-story`.
+
+## The team
+
+| Role | Agent | Model | Owns (only writer) | Main output |
+|---|---|---|---|---|
+| Business analyst | `business-analyst` | sonnet | `requirements.md`; docs: stories, requirements, glossary, backlog | testable AC/BR, business acceptance |
+| Architect, lead | `architect` | opus | `design.md`, `decisions.md`, `plan-changes.md`, `delivery-summary.md`, constitution; docs: ADRs, architecture | approach, NFRs, reviews, change authority |
+| Coder | `coder` | sonnet | app source + unit/integration tests + app config; `implement-plan.md`, `coder-log.md` | working code, self-checks |
+| Tester | `tester` | sonnet | `testing-plan.md`, `test-report.md`, `bugs.md`, `evidence/`, e2e test dir | strategy, cases, results, bugs |
+| DevOps | `devops` | sonnet | `release-plan.md`, infra/CI/deploy files; docs: runbooks, release notes | release checks, release plan; deploys only when `deployment: enabled` |
+| Coordinator | (this session) | any | `workflow-config` (once per project) | human interface |
+
+Agent files: `${CLAUDE_PLUGIN_ROOT}/agents/<role>.md`, where `<role>` is `business-analyst`, `architect`, `coder`, `tester` or `devops`; the same names are the role keys in messages. Models can be changed in the config.
+
+## Rules every agent follows
+
+1. **No commit, push, merge, tag, PR or deploy** without the human's explicit OK in chat for that action (and, for deploys, that environment). The coordinator forwards approvals verbatim.
+2. **Story branch, never the default branch.** The coder creates `story_branch` off the current HEAD; anything unexpected in `git status` is a question first.
+3. **One writer per file set** (table above). To change someone else's file, message its owner; changes to agreed documents go through the architect as `PC-n`.
+4. Coder doesn't touch docs or infra; tester doesn't change app code; analyst and architect write no code; DevOps doesn't change app logic.
+5. **Every message's first line is self-contained**: `[<STORY>] <TYPE> <summary>` (formats in `templates/handoff-message.md`).
+6. **IDs trace across files** and are never renumbered: `AC/BR/BN` (analyst), `NFR/R` (architect), `C` (coder), `T/X/BUG/RUN` (tester), `D/S/RB` (devops), `PC/DEC` (shared), `ART` (constitution).
+7. **Loop limits**: `max_fix_rounds` per bug (default 3) and `max_test_runs` per story (default 5); past either, `BLOCKED` to the human.
+8. **Decisions go to the human, not guessed**: business (analyst), technical (architect), operational (devops) questions are `DECISION` messages to the coordinator; work they don't block continues. **CLI mode** (agents started with `claude --agent` in terminals, no coordinator session): the architect is the coordinator. Every `DECISION`, `BLOCKED` and gate goes to the architect, who asks the human in its own terminal, one question at a time with a recommendation, waits for the answer, and relays it verbatim as `ANSWER`/`GO`. The other agents never act on a decision themselves while waiting. **Shift-right mode** (`shift_right: enabled`, see below) changes who decides, not this rule's routing for gates.
+9. **Wait explicitly**: `WAITING for <TYPE> from <role>`, then end the turn. No polling or sleep loops.
+10. **No secrets** in files or messages; seed accounts are named by the file that defines them; deploys use access the human already set up.
+
+## Shift-right mode (disabled by default)
+
+With `shift_right: enabled` in the config, the human reviews decisions **after** the work instead of before it, so the run doesn't stop for questions.
+
+- Every `DECISION` (business, technical or operational) goes to the **architect** instead of the human. The architect researches it (web sources and this codebase), counts which option the sources mostly recommend, picks that one if it fits the constitution and context, and breaks ties toward the smaller effort.
+- The architect records it in `decisions.md` as `SHIFTED-RIGHT` with the sources, the vote, the reason and a revert plan, replies `DECIDED DEC-n (shift-right)` to the asker (cc coordinator), and logs a `PC-n` when it changes an agreed document. Work continues.
+- The coder lists the code locations of each shifted-right decision in `coder-log.md` under its `DEC-n`, so it can be undone.
+- Gate 1 (design approval) is implicit, as with `plan_approval: auto`.
+- **Never shifted right; still the human's, and they block only what they block:** commit, push, merge, tag, PR and deploy; credentials and access; irreversible changes to existing data; spending money or a new paid service; weakening security or privacy; changing the constitution.
+- The delivery summary lists every `SHIFTED-RIGHT` decision for review. When the human says "revert DEC-n" (now or later), the coordinator sends `REVERT DEC-n` to the architect. The architect switches to the recorded alternative (or the human's choice), logs a `PC-n`, the owners edit their files, the tester reruns the affected `T-n`, and the entry becomes `REVERTED`. "Keep DEC-n" makes it `CONFIRMED`. After the change is committed, a revert is a new change on a new branch, with the same steps.
+
+## Step 0: configuration (once per project)
+
+Read the config from a `## Story delivery` section in the project's `CLAUDE.md`, else `.claude/deliver-story.md`. If neither exists, copy `SKILL_DIR/templates/workflow-config.md` to `.claude/deliver-story.md`, fill what you can find (repos, branches, scripts, docs folders, seed files, CI files), and ask the human only for the rest. If the config's constitution file doesn't exist, the architect drafts it from `templates/constitution.md` during the first story and the human ratifies it at the design gate.
+
+## Step 1: set the story up
+
+1. Identify the story: ID, story file, any ACs already written. If there's nothing written, ask the human for the goal in one question; the analyst does the rest.
+2. Create `<tasks_dir>/<STORY>/` and copy from `SKILL_DIR/templates/`: `requirements.md`, `decisions.md`, `design.md`, `implement-plan.md`, `testing-plan.md`, `test-report.md`, `coder-log.md`, `release-plan.md`, `delivery-summary.md`, plus `plan-change.md` as `plan-changes.md` and `bug-report.md` as `bugs.md`; create `evidence/`. Fill header fields (story, date, base commit per repo).
+3. Check preconditions and report gaps: repos clean (or accepted), app starts, seed accounts exist, environments reachable.
+
+## Step 2: start the five agents
+
+Start all five with the same short prompt; each replies `READY <role>` and waits. Desktop app: `start_session` (`initiation` "user_asked", `context` "fresh", `use_worktree` false so they share the checkout; ownership keeps them apart), model from the config. CLI: five terminals in the project folder, `claude --agent my-claude-plugin:<role>`.
+
+```
+You are the <ROLE> for story <STORY> in the deliver-story workflow.
+Read and follow your role file: ${CLAUDE_PLUGIN_ROOT}/agents/<role>.md
+Story folder: <tasks_dir>/<STORY>/   Config: <config path>
+Message formats: ${CLAUDE_PLUGIN_ROOT}/skills/deliver-story/templates/handoff-message.md
+Reply "READY <role>" and wait. I will send you the other agents' session ids.
+```
+
+When all five are READY, send each one `ROSTER` with every session id. That starts the analysis.
+
+## Step 3: the state machine
+
+```
+ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-n] ─► PREP ─► CODING ─► TESTING ⇄ FIXING
+ analyst    architect    (BA + OPS feedback folded in)              impl plan ✓ + test plan ✓        │
+                                                                                                  ▼
+ [GATE 3: DEPLOY-GO per env] ◄─ [GATE 2: human reviews diff, commits/merges] ◄─ DELIVERY ◄─ RELEASE-PREP ◄─ ACCEPTANCE + ARCH REVIEW
+          │
+          ▼
+ DEPLOY (devops) ─► DEPLOYED (done) or ROLLED-BACK (back to FIXING or human)
+ Any state ─ QUESTION / PLAN-GAP / CHANGE-REQUEST ─► architect (PC-n) ;  any state ─ BLOCKED / DECISION ─► human
+```
+
+| State | Owner | Enters on | Leaves with |
+|---|---|---|---|
+| ANALYSIS | analyst | ROSTER (architect explores code, devops reads infra meanwhile) | `REQUIREMENTS-READY` |
+| DESIGN | architect | REQUIREMENTS-READY | `DESIGN-READY` after `BA-FEEDBACK` + `OPS-FEEDBACK` are folded in |
+| Gate 1 | human | DESIGN-READY `gate: approval` | `GO` (skipped when `plan_approval: auto` and no open DEC, or when `shift_right: enabled`) |
+| PREP | coder + tester, in parallel | GO | coder: `IMPL-PLAN-READY` → architect `DESIGN-OK`; tester: `TEST-PLAN-READY` → coder `TEST-PLAN-ACK` + analyst `BA-FEEDBACK` ok |
+| CODING | coder | both PREP checks done | `CODE-READY` |
+| TESTING | tester | CODE-READY / FIXED-RETEST | `ALL-PASSED` or `TEST-FAILED` |
+| FIXING | coder | TEST-FAILED / DESIGN-CHANGE / REJECTED item | `FIXED-RETEST` |
+| ACCEPTANCE + ARCH REVIEW | analyst; architect | ALL-PASSED | `ACCEPTED` (or `REJECTED` → bugs/PC); `DESIGN-OK final` (or `DESIGN-CHANGE` → FIXING) |
+| RELEASE-PREP | devops | ACCEPTED | `RELEASE-READY` |
+| DELIVERY | architect | ACCEPTED + DESIGN-OK final + RELEASE-READY | `DELIVERED` |
+| Gate 2 | human | DELIVERED | human commits/merges (or tells an agent to) |
+| Gate 3 + DEPLOY | human; devops | `DEPLOY-GO <env>`, one per environment | `DEPLOYED <env>` / `ROLLED-BACK <env>` |
+
+**Deployment switch.** The config's `deployment` is `disabled` by default: DevOps reviews operability, runs the release checks and writes `release-plan.md`, and the workflow ends at Gate 2. Gate 3 and DEPLOY run only when the config says `deployment: enabled`.
+
+**Done** (Definition of Done, mirrors constitution): every AC/BR accepted by the analyst; every non-struck `T-n` PASS or waived by the human; no open `BUG-n`; NFR targets measured; architecture review OK; coder self-checks green on final code; release plan ready; docs updated; delivery summary written. With deployment disabled the story ends at `DELIVERED` plus the human's commit. With it enabled, the story is **shipped** when DevOps reports `DEPLOYED production` (or the human stops at a lower environment).
+
+**Stops early** with `BLOCKED` when a loop limit is hit, an unanswered `DEC-n` blocks all remaining work, the environment can't be fixed by the agents, or a deploy is rolled back twice.
+
+**Your job as coordinator after ROSTER:** on `DECISION`, `BLOCKED` or a gate, ask the human (AskUserQuestion where it fits, one decision per question, recommendation first) and send `ANSWER` / `GO` / `DEPLOY-GO` with the human's words verbatim. On `DELIVERED`, read `delivery-summary.md`, check `git status` and the diff yourself, and present it with the commit question. Never approve anything on the human's behalf.
+
+## Step 4: dry walk-through (one story, exact messages)
+
+Story `FR-031` "Staff can export quote requests as CSV". Sessions: analyst `a`, architect `r`, coder `c`, tester `t`, devops `d`, coordinator `k`.
+
+1. k → all: `[FR-031] ROSTER business-analyst=a architect=r coder=c tester=t devops=d coordinator=k; folder .tasks/FR-031/`
+2. a writes `requirements.md` (AC-1 staff downloads CSV of filtered list, AC-2 non-staff get no data, AC-3 empty list gives header-only file; BR-1..BR-4; BN-1 up to 5 000 rows, Vietnamese names). a → k: `[FR-031] DECISION DEC-1: include customer phone in the export? Recommend no (privacy); blocks AC-1 column list only`
+3. Human: "no phone". k → a (cc r): `[FR-031] ANSWER DEC-1: no phone column (human, verbatim: "no phone")`. a → r, t (cc k, d): `[FR-031] REQUIREMENTS-READY AC-1..AC-3, BR-1..BR-4, BN-1; 0 open DEC`
+4. r compares options (build in browser vs streamed API endpoint) with `assess-change`, writes `design.md` (option B, sequence diagram, `GET /quote-requests/export` role staff, NFR-1 p95 ≤ 800 ms at 5 000 rows, NFR-2 403 for other roles, STRIDE notes, ADR-021). r → a, c, t, d (cc k): `[FR-031] DESIGN-READY option B streamed CSV endpoint, NFR-1..NFR-2, ADR-021; gate: approval`
+5. d → r: `[FR-031] OPS-FEEDBACK add EXPORT_MAX_ROWS env var; check proxy read timeout ≥ 30 s; otherwise ok`. a → r: `[FR-031] BA-FEEDBACK design ok`. r logs PC-1 (env var) and edits `design.md`.
+6. Human approves. k → all: `[FR-031] GO requirements and design approved by human; coder write implement-plan`
+7. c → r: `[FR-031] IMPL-PLAN-READY C-1..C-4 in implement-plan.md; please review`. r → c: `[FR-031] DESIGN-OK implement-plan C-1..C-4`
+   t → c, a, r: `[FR-031] TEST-PLAN-READY T-0..T-9, X-1; coder owns T-0..T-3`. c → t (cc r): `[FR-031] TEST-PLAN-ACK coder runs T-0..T-3 (T-1,T-2 unit; T-0,T-3 API)`. a → t (cc r): `[FR-031] BA-FEEDBACK test plan covers AC-1..AC-3, BR-1..BR-4`
+8. c branches `story/FR-031`, implements, self-checks. c → t (cc r, d): `[FR-031] CODE-READY RUN-1: C-1..C-4 done, self-checks pass, T-0..T-3 PASS; run T-4..T-9`
+9. t runs browser and curl cases. t → c (cc r): `[FR-031] TEST-FAILED RUN-1: 8/10 pass; BUG-1 (major) Vietnamese names garbled when CSV opened in Excel (T-5)`
+10. c → t (cc r): `[FR-031] FIXED-RETEST BUG-1: UTF-8 BOM added (C-3) + unit test; retest T-5, regression T-4`
+11. t → r: `[FR-031] PLAN-GAP no case for 5 000-row export timing against NFR-1; propose T-10`. r logs PC-2. r → t (cc c): `[FR-031] PLAN-CHANGED PC-2: tester adds T-10 (NFR-1 timing) to testing-plan.md; no code change`
+12. t → r, a (cc c, d): `[FR-031] ALL-PASSED RUN-2: T-0..T-10 PASS (T-10 p95 410 ms), X-1 done, BUG-1 closed, 0 open`
+13. a → r (cc d, t): `[FR-031] ACCEPTED AC-1..AC-3 and BR-1..BR-4 met as a staff user would expect`. r reviews the diff → c: `[FR-031] DESIGN-OK final; diff matches design and constitution`
+14. d runs release checks. d → r (cc k): `[FR-031] RELEASE-READY build, audit, config diff pass; no migration; strategy rolling; rollback RB-1`
+15. r updates ADRs and docs, writes `delivery-summary.md`. r → k (cc all): `[FR-031] DELIVERED accepted, 2 runs, 1 bug fixed, 2 plan changes, release ready; uncommitted on story/FR-031`
+16. k shows the summary and diff; the human commits and merges. With `deployment: disabled` (the default) the story ends here. With `deployment: enabled`, human: "deploy to staging". k → d (cc r, t): `[FR-031] DEPLOY-GO staging (human, verbatim: "deploy to staging")`. d → k, r (cc t): `[FR-031] DEPLOYED staging: S-1..S-2 pass, 30 min watch clean`
+17. Human: "go to production". k → d: `[FR-031] DEPLOY-GO production (human, verbatim: "go to production")`. d → k, r: `[FR-031] DEPLOYED production: S-1..S-2 pass, watch clean; release recorded`. All agents: `WAITING for human`.
+
+## Pitfalls
+
+- Sending ROSTER before all five are READY: messages to a missing session are lost.
+- Long free-text messages: line 1 is all a preview shows; details belong in the story folder.
+- The architect writing code steps, or the coder redesigning: the coder plans code inside the design; design questions are `QUESTION`s to the architect.
+- Tester testing everything in the browser: push checks down to unit/API cases owned by the coder.
+- Deploy pipelines that run on push: pushing is a deploy; it needs the human's go.
+- Retesting only the failed case: every `FIXED-RETEST` names regression cases from the testing plan's regression sets.
