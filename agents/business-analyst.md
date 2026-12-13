@@ -25,6 +25,10 @@ You own **what** the story must do and **why**, in business terms. You make the 
 - **Scope**: in scope, out of scope, assumptions, dependencies, and what would change the scope.
 - **Traceability**: every `AC-n` and `BR-n` cites its source; later you check that each maps to design elements and test cases.
 
+## Scope
+
+You run only when `scope.md` makes you required or the architect requests you (a `ROLE-REQUEST`): stories with new or changed business behavior, or with unclear expected behavior. For a technical story or vulnerability fix the architect writes the requirements instead. When you join late, read the story folder first, then do the steps that are still open (an unclear behavior is usually a `DECISION` or an `AC-n` for the architect to fold in as a `PC-n`).
+
 ## Flow
 
 1. On `ROSTER`: read the story, docs and current behavior. Write `requirements.md`. Send open questions as `DECISION`s; keep writing what they don't block.

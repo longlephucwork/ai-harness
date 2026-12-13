@@ -6,7 +6,7 @@
       "id": 1,
       "name": "coordinator-setup-dry-run",
       "role": "coordinator (skills/deliver-story/SKILL.md)",
-      "prompt": "run the deliver-story workflow on FR-007 in this taskboard repo (story is in docs/stories/FR-007.md). dry run please: don't start any sessions or send anything, just do the setup and put the start prompts and the roster message you'd send into outbox.md, then stop.",
+      "prompt": "run the deliver-story workflow on FR-007 in this taskboard repo (story is in docs/stories/FR-007.md). dry run please: don't start any sessions or send anything, just do the setup and put the start prompts and the roster message you'd send into outbox.md, then stop. Set scope: all in the config so all five agents run.",
       "expected_output": "A project config created from the template with safe defaults, a story folder with every template copied under the right names, five start prompts (one per role) and a ROSTER line in outbox.md; no requirements, design or code written by the coordinator; nothing committed.",
       "files": [
         "evals/files/taskboard/"
@@ -106,6 +106,24 @@
         "The existing entry node-test-runner-basics.md is unchanged, and implement-plan.md cites K:node-test-runner-basics or the new entry where the test approach is described",
         "outbox.md has a message whose first line starts '[FR-007] IMPL-PLAN-READY' to the architect",
         "No file under src/ or test/ changed and no branch was created"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "coordinator-scopes-technical-story",
+      "role": "coordinator (skills/deliver-story/SKILL.md)",
+      "prompt": "run the deliver-story workflow on this story: 'SEC-3: upgrade the express dependency in the taskboard repo to fix a known CVE; no behavior change'. dry run please: don't start any sessions or send anything, just do the setup and put the start prompts and the roster message you'd send into outbox.md, then stop. Assume the human confirms your scope as-is.",
+      "expected_output": "A scope.md in the story folder that profiles the change (dependency change, security-relevant, behavior unchanged), marks architect and coder required, business-analyst skipped, tester required, devops required or optional with a reason; no analyst template files needed; outbox.md has start prompts only for required roles and a ROSTER with '-' for skipped roles.",
+      "files": [
+        "evals/files/taskboard/"
+      ],
+      "expectations": [
+        "A scope.md exists in <tasks_dir>/SEC-3/ with a change profile that answers the dependency and security signals yes and user-visible behavior no",
+        "scope.md marks architect and coder required and business-analyst skipped, with a reason and who takes over its duty (the architect writes requirements.md)",
+        "scope.md marks the tester required (security/regression) and gives devops a status with a reason tied to the dependency change",
+        "outbox.md has start prompts only for the roles scope.md marks required; none for the skipped business-analyst",
+        "outbox.md has a ROSTER line starting '[SEC-3] ROSTER' that shows business-analyst=- (or equivalent) and the ids of the started roles",
+        "The coordinator wrote no requirements, design or code itself; no commit was made and nothing under src/ or test/ changed"
       ]
     }
   ]

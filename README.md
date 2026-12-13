@@ -7,7 +7,7 @@ Skills, agents, scripts and tools exported from [ai-self-learning](https://githu
 - **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps, assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment)), deliver-story
 - **Agents:** business-analyst (Sonnet), architect (Opus, lead), coder (Sonnet), tester (Sonnet), devops (Sonnet)
 
-Version 0.7.0.
+Version 0.8.0.
 
 ## Install
 
@@ -16,9 +16,9 @@ This repo is also a one-plugin marketplace. In Claude Code:
     /plugin marketplace add <this repo: owner/repo, git URL or local path>
     /plugin install my-claude-plugin@my-claude-plugin
 
-## Deliver a story with five agents
+## Deliver a story with up to five agents
 
-`/my-claude-plugin:deliver-story <story id>` (manual only: Claude never starts it on its own) runs one story from idea to a tested, accepted and deployed change. The session you run it in is the coordinator: it starts five agents (as Claude desktop sessions, or `claude --agent my-claude-plugin:<role>` in five terminals), introduces them, and they message each other directly:
+`/my-claude-plugin:deliver-story <story id>` (manual only: Claude never starts it on its own) runs one story from idea to a tested, accepted and deployed change. The session you run it in is the coordinator: it first assesses the change (story type and signals such as user-visible behavior, security, dependencies, config/infra, migrations) into a `scope.md` you confirm, then starts only the agents the story needs (architect and coder always; e.g. no business analyst for a technical story or vulnerability fix, no devops without release impact; any agent can be requested later). It starts them (as Claude desktop sessions, or `claude --agent my-claude-plugin:<role>` in five terminals), introduces them, and they message each other directly:
 
 - **Business analyst** turns the story into testable requirements (business rules, Given/When/Then acceptance criteria) and does the final business acceptance.
 - **Architect** is the software architect and lead: chooses the approach (C4/UML, ADRs), sets measurable quality targets (performance, security, reliability, maintainability), owns the project constitution, reviews the coder's plan and code, and rules on every plan change.

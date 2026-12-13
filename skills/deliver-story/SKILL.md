@@ -1,13 +1,13 @@
 ---
 name: deliver-story
-description: Run one story (feature, upgrade, bug fix) from idea to a tested, accepted change (deployment optional, off by default) with five Claude Code agents that message each other directly — a business analyst (requirements), an architect who leads the work (approach, quality, constitution), a coder (clean implementation), a tester (test strategy and execution in browser and curl) and a DevOps engineer (release preparation, and deploys when enabled). Started only by the user with /deliver-story <story>; not for a quick one-file fix that one session can do alone.
+description: Run one story (feature, upgrade, bug fix) from idea to a tested, accepted change (deployment optional, off by default) with up to five Claude Code agents, chosen by assessing the change, that message each other directly — a business analyst (requirements), an architect who leads the work (approach, quality, constitution), a coder (clean implementation), a tester (test strategy and execution in browser and curl) and a DevOps engineer (release preparation, and deploys when enabled). Started only by the user with /deliver-story <story>; not for a quick one-file fix that one session can do alone.
 argument-hint: "<story id or story file> [extra scope notes]"
 disable-model-invocation: true
 ---
 
-# Deliver a story with five agents
+# Deliver a story with up to five agents
 
-You are the **coordinator**: the session the human talks to. You set the story up, start five agents, introduce them to each other, then step back. The agents talk directly with `SendMessage`; you relay only what needs the human (decisions, gates, escalations, the delivery summary, deploy approvals). You write no requirements, design, code, tests or docs yourself.
+You are the **coordinator**: the session the human talks to. You set the story up, assess the change to decide which agents it needs (Step 1), start only those, introduce them to each other, then step back. The agents talk directly with `SendMessage`; you relay only what needs the human (decisions, gates, escalations, the delivery summary, deploy approvals). You write no requirements, design, code, tests or docs yourself.
 
 Why this shape: strong models where judgment matters (business analysis, architecture), cheaper models for execution, and author/tester separation for fresh eyes, with each agent given a clear objective, an output format and hard boundaries. The **story folder** is the shared record; messages only point into it. Sources: `references/sources.md`.
 
@@ -24,10 +24,11 @@ Why this shape: strong models where judgment matters (business analysis, archite
 | DevOps | `devops` | sonnet | `release-plan.md`, infra/CI/deploy files; docs: runbooks, release notes | release checks, release plan; deploys only when `deployment: enabled` |
 | Coordinator | (this session) | any | `workflow-config` (once per project) | human interface |
 
-Agent files: `${CLAUDE_PLUGIN_ROOT}/agents/<role>.md`, where `<role>` is `business-analyst`, `architect`, `coder`, `tester` or `devops`; the same names are the role keys in messages. Models can be changed in the config.
+Agent files: `${CLAUDE_PLUGIN_ROOT}/agents/<role>.md`, where `<role>` is `business-analyst`, `architect`, `coder`, `tester` or `devops`; the same names are the role keys in messages. Models can be changed in the config. The architect and coder are always on; the other three depend on the change (Step 1).
 
 ## Rules every agent follows
 
+0. **Only the agents in `scope.md` exist for this story.** Never message, wait for or cc a role that is `skipped` or not yet started; its duty goes where `scope.md` says. A missing need is a `ROLE-REQUEST` (Step 1), not a guess.
 1. **No commit, push, merge, tag, PR or deploy** without the human's explicit OK in chat for that action (and, for deploys, that environment). The coordinator forwards approvals verbatim.
 2. **Story branch, never the default branch.** The coder creates `story_branch` off the current HEAD; anything unexpected in `git status` is a question first.
 3. **One writer per file set** (table above). To change someone else's file, message its owner; changes to agreed documents go through the architect as `PC-n`.
@@ -69,12 +70,13 @@ Read the config from a `## Story delivery` section in the project's `CLAUDE.md`,
 ## Step 1: set the story up
 
 1. Identify the story: ID, story file, any ACs already written. If there's nothing written, ask the human for the goal in one question; the analyst does the rest.
-2. Create `<tasks_dir>/<STORY>/` and copy from `SKILL_DIR/templates/`: `requirements.md`, `decisions.md`, `design.md`, `implement-plan.md`, `testing-plan.md`, `test-report.md`, `coder-log.md`, `release-plan.md`, `delivery-summary.md`, plus `plan-change.md` as `plan-changes.md` and `bug-report.md` as `bugs.md`; create `evidence/`. Fill header fields (story, date, base commit per repo). If `<knowledge_dir>/INDEX.md` doesn't exist, create it from `templates/knowledge-index.md` (the architect owns it from then on).
-3. Check preconditions and report gaps: repos clean (or accepted), app starts, seed accounts exist, environments reachable.
+2. **Assess the change and scope the team.** Copy `templates/scope.md` to `<tasks_dir>/<STORY>/scope.md` and fill it: read the story, its docs and a quick look at the code it touches, answer the change-profile signals (S1..S8) with a line of evidence each, name the story type, then set each role `required`, `optional` or `skipped` from the defaults table and the signals. Architect and coder are always required. Examples: a technical story or a vulnerability fix has no new business behavior, so the business analyst is skipped and the architect writes `requirements.md` as technical ACs; a dependency bump with no behavior change may skip the tester; a pure feature with no config or infra change may leave devops optional. When unsure, prefer `required` for tester and `optional` for the rest; never skip a role only to save effort when its signal is present. Show the human the profile and roles in one `AskUserQuestion` (recommendation first: your scope) and record their answer verbatim under Confirmation; with `plan_approval: auto` or `shift_right: enabled` don't ask, just record it, and the human can still change it at the delivery summary or earlier. `scope: all` in the config forces all five required and skips this assessment.
+3. Create `<tasks_dir>/<STORY>/` if needed and copy from `SKILL_DIR/templates/` only the files for active roles: always `decisions.md`, `design.md`, `implement-plan.md`, `coder-log.md`, `delivery-summary.md`, `requirements.md` (written by the analyst, or by the architect when the analyst is skipped), `plan-change.md` as `plan-changes.md`; with the tester: `testing-plan.md`, `test-report.md`, `bug-report.md` as `bugs.md` and `evidence/`; with devops: `release-plan.md`. (Without a tester, the coder records any bug in `coder-log.md`.) A role started later gets its files then. Fill header fields (story, date, base commit per repo). If `<knowledge_dir>/INDEX.md` doesn't exist, create it from `templates/knowledge-index.md` (the architect owns it from then on).
+4. Check preconditions and report gaps: repos clean (or accepted), app starts, seed accounts exist, environments reachable.
 
-## Step 2: start the five agents
+## Step 2: start the required agents
 
-Start all five with the same short prompt; each replies `READY <role>` and waits. Desktop app: `start_session` (`initiation` "user_asked", `context` "fresh", `use_worktree` false so they share the checkout; ownership keeps them apart), model from the config. CLI: five terminals in the project folder, `claude --agent my-claude-plugin:<role>`.
+Start every `required` role in `scope.md` (not `optional` or `skipped` ones) with the same short prompt; each replies `READY <role>` and waits. Desktop app: `start_session` (`initiation` "user_asked", `context` "fresh", `use_worktree` false so they share the checkout; ownership keeps them apart), model from the config. CLI: one terminal per required role in the project folder, `claude --agent my-claude-plugin:<role>`.
 
 ```
 You are the <ROLE> for story <STORY> in the deliver-story workflow.
@@ -84,7 +86,9 @@ Message formats: ${CLAUDE_PLUGIN_ROOT}/skills/deliver-story/templates/handoff-me
 Reply "READY <role>" and wait. I will send you the other agents' session ids.
 ```
 
-When all five are READY, send each one `ROSTER` with every session id. That starts the analysis.
+When all required roles are READY, send each one `ROSTER` with every started session id, `-` for `skipped`/`optional` roles, and the `scope.md` path. That starts the analysis (the architect starts it when the analyst is skipped).
+
+**Changing the team mid-story.** Any agent that finds it needs a role that isn't running (a bug fix whose expected behavior is unclear needs the analyst; a change that turns out to need a migration needs devops) sends `ROLE-REQUEST <role>: reason` to the architect. The architect decides, logs a `PC-n` in `plan-changes.md` and `scope.md`, and sends the coordinator `ROLE-REQUEST` (cc the asker). The coordinator starts it (Step 2 prompt, plus "Joining late: read the story folder first"), sends an updated `ROSTER` to everyone, and tells the architect `PLAN-CHANGED` once it is READY. If the human's scope answer needs a change, the coordinator does the same. Roles are only added, never dropped, after work has started.
 
 ## Step 3: the state machine
 
@@ -101,7 +105,7 @@ ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-
 
 | State | Owner | Enters on | Leaves with |
 |---|---|---|---|
-| ANALYSIS | analyst | ROSTER (architect explores code, devops reads infra meanwhile) | `REQUIREMENTS-READY` |
+| ANALYSIS | analyst (architect when skipped) | ROSTER (architect explores code, devops reads infra meanwhile, if started) | `REQUIREMENTS-READY` |
 | DESIGN | architect | REQUIREMENTS-READY | `DESIGN-READY` after `BA-FEEDBACK` + `OPS-FEEDBACK` are folded in |
 | Gate 1 | human | DESIGN-READY `gate: approval` | `GO` (skipped when `plan_approval: auto` and no open DEC, or when `shift_right: enabled`) |
 | PREP | coder + tester, in parallel | GO | coder: `IMPL-PLAN-READY` → architect `DESIGN-OK`; tester: `TEST-PLAN-READY` → coder `TEST-PLAN-ACK` + analyst `BA-FEEDBACK` ok |
@@ -114,18 +118,28 @@ ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-
 | Gate 2 | human | DELIVERED | human commits/merges (or tells an agent to) |
 | Gate 3 + DEPLOY | human; devops | `DEPLOY-GO <env>`, one per environment | `DEPLOYED <env>` / `ROLLED-BACK <env>` |
 
+**Scoped runs.** The states above apply to the roles in `scope.md`; a skipped role's states collapse into its replacement:
+
+- No analyst: the architect writes `requirements.md` (technical ACs, `BR-n` only for rules already in the code or docs) in ANALYSIS and sends `REQUIREMENTS-READY` to the tester (if any) and coordinator; no `BA-FEEDBACK`; ACCEPTANCE is the architect's review: `DESIGN-OK final` stands as `ACCEPTED`.
+- No tester: no `TEST-PLAN-READY`/`TEST-PLAN-ACK`; PREP is the coder's plan only; the coder runs the checks the design lists and records results in `coder-log.md`; `CODE-READY` goes to the architect, who reviews and moves to RELEASE-PREP or DELIVERY; no `ALL-PASSED`.
+- No devops: no `OPS-FEEDBACK`, RELEASE-PREP or `RELEASE-READY`; the architect notes "no release impact: <reason>" in `delivery-summary.md`, and Gate 3 never runs.
+- Messages cc'd to a missing role are dropped, and the Definition of Done below applies only to the artifacts that exist.
+
 **Deployment switch.** The config's `deployment` is `disabled` by default: DevOps reviews operability, runs the release checks and writes `release-plan.md`, and the workflow ends at Gate 2. Gate 3 and DEPLOY run only when the config says `deployment: enabled`.
 
-**Done** (Definition of Done, mirrors constitution): every AC/BR accepted by the analyst; every non-struck `T-n` PASS or waived by the human; no open `BUG-n`; NFR targets measured; architecture review OK; new research recorded as knowledge entries and the story's row added to the knowledge index; coder self-checks green on final code; release plan ready; docs updated; delivery summary written. With deployment disabled the story ends at `DELIVERED` plus the human's commit. With it enabled, the story is **shipped** when DevOps reports `DEPLOYED production` (or the human stops at a lower environment).
+**Done** (Definition of Done, mirrors constitution; items owned by a skipped role are replaced as in Scoped runs): every AC/BR accepted by the analyst (or the architect when skipped); every non-struck `T-n` PASS or waived by the human; no open `BUG-n`; NFR targets measured; architecture review OK; new research recorded as knowledge entries and the story's row added to the knowledge index; coder self-checks green on final code; release plan ready; docs updated; delivery summary written. With deployment disabled the story ends at `DELIVERED` plus the human's commit. With it enabled, the story is **shipped** when DevOps reports `DEPLOYED production` (or the human stops at a lower environment).
 
 **Stops early** with `BLOCKED` when a loop limit is hit, an unanswered `DEC-n` blocks all remaining work, the environment can't be fixed by the agents, or a deploy is rolled back twice.
 
-**Your job as coordinator after ROSTER:** on `DECISION`, `BLOCKED` or a gate, ask the human (AskUserQuestion where it fits, one decision per question, recommendation first) and send `ANSWER` / `GO` / `DEPLOY-GO` with the human's words verbatim. On `DELIVERED`, read `delivery-summary.md`, check `git status` and the diff yourself, and present it with the commit question. Never approve anything on the human's behalf.
+**Your job as coordinator after ROSTER:** also handle `ROLE-REQUEST` (start the role, update the ROSTER); on `DECISION`, `BLOCKED` or a gate, ask the human (AskUserQuestion where it fits, one decision per question, recommendation first) and send `ANSWER` / `GO` / `DEPLOY-GO` with the human's words verbatim. On `DELIVERED`, read `delivery-summary.md`, check `git status` and the diff yourself, and present it with the commit question. Never approve anything on the human's behalf.
 
 ## Step 4: dry walk-through (one story, exact messages)
 
+All five roles are required here because `FR-031` is a user-visible feature (scope: S1, S3 yes). A scoped run differs only by dropping steps: for a vulnerability fix (say `SEC-12` upgrading a library with a CVE), `scope.md` skips the analyst and leaves devops required (S5); the architect writes `requirements.md` (AC-1 vulnerable call path no longer exploitable, AC-2 existing behavior unchanged), steps 2, 3 and 5's `BA-FEEDBACK` and step 13's `ACCEPTED` don't exist, and the architect's `DESIGN-OK final` closes acceptance.
+
 Story `FR-031` "Staff can export quote requests as CSV". Sessions: analyst `a`, architect `r`, coder `c`, tester `t`, devops `d`, coordinator `k`.
 
+0. k assesses the change, writes `scope.md` (feature, S1 S3 yes → all five required), the human confirms, k starts the five agents.
 1. k → all: `[FR-031] ROSTER business-analyst=a architect=r coder=c tester=t devops=d coordinator=k; folder .tasks/FR-031/`
 2. a writes `requirements.md` (AC-1 staff downloads CSV of filtered list, AC-2 non-staff get no data, AC-3 empty list gives header-only file; BR-1..BR-4; BN-1 up to 5 000 rows, Vietnamese names). a → k: `[FR-031] DECISION DEC-1: include customer phone in the export? Recommend no (privacy); blocks AC-1 column list only`
 3. Human: "no phone". k → a (cc r): `[FR-031] ANSWER DEC-1: no phone column (human, verbatim: "no phone")`. a → r, t (cc k, d): `[FR-031] REQUIREMENTS-READY AC-1..AC-3, BR-1..BR-4, BN-1; 0 open DEC`
@@ -147,7 +161,9 @@ Story `FR-031` "Staff can export quote requests as CSV". Sessions: analyst `a`, 
 
 ## Pitfalls
 
-- Sending ROSTER before all five are READY: messages to a missing session are lost.
+- Starting all five agents out of habit: a technical story or vulnerability fix usually needs no analyst, and a story with no behavior or infra change may need no tester or devops; read `scope.md`.
+- Skipping a role the signals say is needed (e.g. S2 unclear behavior with no analyst): that is a `ROLE-REQUEST`, not a guess.
+- Sending ROSTER before every required role is READY: messages to a missing session are lost.
 - Long free-text messages: line 1 is all a preview shows; details belong in the story folder.
 - The architect writing code steps, or the coder redesigning: the coder plans code inside the design; design questions are `QUESTION`s to the architect.
 - Tester testing everything in the browser: push checks down to unit/API cases owned by the coder.
