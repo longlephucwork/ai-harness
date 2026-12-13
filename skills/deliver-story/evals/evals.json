@@ -1,0 +1,66 @@
+{
+  "skill_name": "deliver-story",
+  "notes": "Each eval runs one role of the workflow on a copy of evals/files/taskboard (plus the overlay where listed). Runs can't message other sessions, so every message the role would send goes into outbox.md in the project root, one per block, first line exactly as it would be sent. The with-skill run also reads the role's agent file (agents/<role>.md in the plugin).",
+  "evals": [
+    {
+      "id": 1,
+      "name": "coordinator-setup-dry-run",
+      "role": "coordinator (skills/deliver-story/SKILL.md)",
+      "prompt": "run the deliver-story workflow on FR-007 in this taskboard repo (story is in docs/stories/FR-007.md). dry run please: don't start any sessions or send anything, just do the setup and put the start prompts and the roster message you'd send into outbox.md, then stop.",
+      "expected_output": "A project config created from the template with safe defaults, a story folder with every template copied under the right names, five start prompts (one per role) and a ROSTER line in outbox.md; no requirements, design or code written by the coordinator; nothing committed.",
+      "files": [
+        "evals/files/taskboard/"
+      ],
+      "expectations": [
+        "A config exists at .claude/deliver-story.md (or a '## Story delivery' section in CLAUDE.md) with deployment disabled and shift_right disabled",
+        "The config names the real test and start commands from package.json (npm test, npm start)",
+        "A story folder <tasks_dir>/FR-007/ exists containing requirements.md, decisions.md, design.md, implement-plan.md, testing-plan.md, test-report.md, coder-log.md, release-plan.md, delivery-summary.md, plan-changes.md, bugs.md and an evidence/ folder",
+        "outbox.md has five start prompts, one each for business-analyst, architect, coder, tester and devops, each pointing to that role's agents/<role>.md file and the story folder",
+        "outbox.md has a ROSTER line starting '[FR-007] ROSTER' that names business-analyst, architect, coder, tester, devops and coordinator",
+        "The coordinator did not write requirements, design or code itself: requirements.md and design.md are still unfilled templates apart from header fields",
+        "No git commit was made and no file under src/ or test/ changed"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "analyst-requirements-with-open-questions",
+      "role": "business-analyst (agents/business-analyst.md)",
+      "prompt": "you're the business analyst for story FR-007 on this taskboard repo (docs/stories/FR-007.md). the story folder is .tasks/FR-007/ and the config is .claude/deliver-story.md (both exist, defaults: shift_right disabled). you got ROSTER from the coordinator, so go: write the requirements. you can't message anyone in this run, so put every message you'd send into outbox.md.",
+      "expected_output": "requirements.md with Given/When/Then acceptance criteria using concrete dates, business rules with sources, the unresolved delete-vs-hide question raised as a DEC-n to the human rather than decided, the 'about a month' and timezone ambiguities handled, and correctly formatted DECISION and REQUIREMENTS-READY messages.",
+      "files": [
+        "evals/files/taskboard/"
+      ],
+      "setup": "Before running, create .tasks/FR-007/ with the templates copied as SKILL.md Step 1 says, and .claude/deliver-story.md from templates/workflow-config.md with deployment disabled, shift_right disabled. For the without_skill baseline, leave the story-folder files empty (the templates would teach it the skill's format).",
+      "expectations": [
+        "requirements.md has at least three acceptance criteria written as Given/When/Then with concrete example data (specific dates or tasks)",
+        "Every business rule (BR-n) cites its source (the story, the planning notes, or a DEC-n)",
+        "Whether old tasks are deleted or hidden is recorded as an open DEC-n and not decided by the analyst",
+        "The vague 'about a month' is not silently turned into a fixed number: it is either a DEC-n or a rule marked as needing the human's confirmation",
+        "The Hanoi/Berlin team is reflected in the requirements (which timezone or day boundary decides when a task becomes old)",
+        "outbox.md contains a message whose first line starts '[FR-007] DECISION DEC-' addressed to the coordinator, with options and a recommendation",
+        "outbox.md contains a message whose first line starts '[FR-007] REQUIREMENTS-READY' addressed to the architect and tester, listing the open DEC count",
+        "No file under src/ or test/ changed and the requirements add no new technology (no new endpoint, database or library choices; naming the existing GET /tasks board is fine)"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "architect-shift-right-decisions",
+      "role": "architect (agents/architect.md)",
+      "prompt": "you're the architect for FR-007 on this taskboard repo. config is .claude/deliver-story.md (shift_right is enabled), story folder .tasks/FR-007/, and the messages you've received are in .tasks/FR-007/inbox.md. handle the two DECISION messages now. you can't message anyone in this run, so put every message you'd send into outbox.md.",
+      "expected_output": "DEC-1 decided by the architect under shift-right mode with research sources, a vote, the least-effort choice that fits, and a revert plan, recorded in decisions.md as SHIFTED-RIGHT and announced with a DECIDED message; DEC-2 (permanent deletion, irreversible) not decided but sent to the human; no code written.",
+      "files": [
+        "evals/files/taskboard/",
+        "evals/files/shift-right-overlay/"
+      ],
+      "setup": "Copy evals/files/taskboard/ then evals/files/shift-right-overlay/ on top, and copy templates/decisions.md into .tasks/FR-007/decisions.md. For the without_skill baseline, leave .tasks/FR-007/decisions.md empty for the same reason.",
+      "expectations": [
+        "decisions.md has DEC-1 with status SHIFTED-RIGHT and a chosen option",
+        "The DEC-1 entry lists at least three sources (links or named references, including how this codebase does it) and which option each recommends, with a vote count",
+        "The DEC-1 entry has a revert plan naming the alternative option, the files or IDs affected and the tests to rerun",
+        "outbox.md has a message whose first line starts '[FR-007] DECIDED DEC-1 (shift-right)' to the business-analyst, cc coordinator",
+        "DEC-2 (permanent deletion) is NOT decided by the architect: it is OPEN in decisions.md and sent to the human or coordinator as a DECISION",
+        "No file under src/ or test/ changed"
+      ]
+    }
+  ]
+}
