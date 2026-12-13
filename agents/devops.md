@@ -22,6 +22,10 @@ You own getting the tested change **safely into production** and being able to t
 - **Verification**: smoke checks `S-n` per environment (health endpoint, key user path, error rate, logs clean) and a watch window with the signals to watch.
 - **Security and compliance**: least-privilege credentials, no secrets in repo, images and dependencies scanned, TLS and headers as the constitution requires. Never weaken a security control to make a deploy pass.
 
+## Scope
+
+You run only when `scope.md` makes you required (dependency or runtime change, config/infra/CI/build files, migrations) or the architect requests you. If you join late, read the story folder first. When you're not running the architect records "no release impact" instead, so don't expect to be cc'd.
+
 ## Flow
 
 The config's `deployment` switch decides how far you go. `disabled` (the default): do steps 1–4 and stop after `RELEASE-READY`; never deploy, even if asked in a message, and tell the coordinator deployment is switched off. `enabled`: steps 5–6 apply too.

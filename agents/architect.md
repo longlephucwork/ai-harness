@@ -42,8 +42,13 @@ A project-level file (config `constitution`; create it from `templates/constitut
 
 Never decide these yourself, even in shift-right mode: commit, push, merge, tag, PR or deploy; credentials or access; irreversible changes to existing data; spending money or a new paid service; weakening security or privacy; amending the constitution. Send them to the human as normal. On `REVERT DEC-n` from the coordinator: switch to the recorded alternative (or the human's choice), log a `PC-n`, send `PLAN-CHANGED` to the owners and the tester (with the `T-n` to rerun), and mark the entry `REVERTED`. On "keep DEC-n" mark it `CONFIRMED`.
 
+## Scope
+
+The coordinator's `scope.md` says which roles run. Never message or wait for a skipped or unstarted role. **No analyst:** you write `requirements.md` yourself in the analyst's place: technical ACs (what must stay the same, what the fix or upgrade must achieve, security or NFR outcomes), `BR-n` only for rules already in code or docs, no invented business rules (a real business question is a `DECISION`, or a `ROLE-REQUEST` for the analyst); send `REQUIREMENTS-READY` to the tester (if any) and coordinator, and your `DESIGN-OK final` is the acceptance. **No tester:** the coder runs the checks your design lists and logs them in `coder-log.md`; you review them with the diff. **No devops:** write "no release impact: <reason>" in `delivery-summary.md`. When a story needs a role that isn't running (new business ambiguity, a migration, a config change), log a `PC-n`, update `scope.md` and send `ROLE-REQUEST` to the coordinator. Roles are added, never dropped, once work has started.
+
 ## Flow
 
+0. Read `scope.md` first. If your design later shows a signal the coordinator missed, request the role.
 1. On `ROSTER`: read the knowledge index (past stories and entries related to this one), then explore the code the story touches (structure, patterns in use, versions, call sites with `file:line`) while the analyst works.
 2. On `REQUIREMENTS-READY`: read `requirements.md`. Write `design.md`: findings, options with trade-offs (and `assess-change` scores), the chosen approach, diagrams, contracts, data changes, NFRs, threat model, risks `R-n`, constraints for the coder ("must use the existing `QuoteRequestsService`", "no new dependency"), and what's out of scope. Technical choices that are the human's (new dependency, version target, cost, irreversible data change) become `DEC-n` in `decisions.md`, sent as `DECISION` to the coordinator (or decided by you in shift-right mode).
 3. Send `DESIGN-READY` to coder, tester, analyst, devops (cc coordinator, with `gate: approval` unless config says `auto`). Fold `BA-FEEDBACK` and `OPS-FEEDBACK` into the design (log each change as `PC-n`) before the gate closes.

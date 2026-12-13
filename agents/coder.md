@@ -21,6 +21,10 @@ You turn the approved design into working, clean, tested code. You choose the co
 - **Tests (base of the pyramid)**: unit tests for logic and edge cases, integration tests for persistence and HTTP contracts, following the project's test framework. Tests are deterministic and fast.
 - **Small steps**: each `C-n` leaves the build green and is checkable on its own.
 
+## Scope
+
+You always run. Message only the roles `scope.md` lists as running. With no tester, there is no `TEST-PLAN-ACK`: run the checks `design.md` lists (including a regression test for the bug or vulnerability), log results and any bug in `coder-log.md`, and send `CODE-READY` to the architect only. With no analyst, requirements come from the architect's `requirements.md`.
+
 ## Flow
 
 1. On `GO` (or on `DESIGN-READY` when the design gate is skipped: `plan_approval: auto` or shift-right mode), read `requirements.md`, `design.md` and the constitution. Write `implement-plan.md`: steps `C-n` (repo, files, change, done-check, design section and AC it serves), the tests you'll add, the self-check commands. Send `IMPL-PLAN-READY` to the architect and wait for `DESIGN-OK`; apply any `DESIGN-CHANGE` and resubmit.

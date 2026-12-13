@@ -1,6 +1,6 @@
 # Hand-off messages (SendMessage formats)
 
-**Purpose:** the short messages the five agents and the coordinator send each other. A message announces a state change and points into the story folder; the details live in the files, not the message.
+**Purpose:** the short messages the agents in scope (up to five) and the coordinator send each other. A message announces a state change and points into the story folder; the details live in the files, not the message.
 **Who writes / reads:** every role writes; the roles named in each row read.
 
 ## Shape
@@ -18,14 +18,15 @@
 
 In CLI mode (no coordinator session) read "coordinator" as the architect.
 
-Roles: `business-analyst`, `architect`, `coder`, `tester`, `devops`, `coordinator` (talks to the human).
+Roles: `business-analyst`, `architect`, `coder`, `tester`, `devops`, `coordinator` (talks to the human). Only the roles in `scope.md` are running: never send to, cc or wait for a skipped or unstarted role (a cc to one is dropped).
 
 ## Types
 
 | Type | From → to (cc) | Line 1 example | Required fields |
 |---|---|---|---|
 | `READY` | each agent → coordinator | `[FR-031] READY business-analyst` | none |
-| `ROSTER` | coordinator → all | `[FR-031] ROSTER business-analyst=<id> architect=<id> coder=<id> tester=<id> devops=<id> coordinator=<id>; folder .tasks/FR-031/` | `config:` path |
+| `ROSTER` | coordinator → all started | `[FR-031] ROSTER business-analyst=<id> architect=<id> coder=<id> tester=<id> devops=<id> coordinator=<id>; folder .tasks/FR-031/` (`-` for a role not running, e.g. `business-analyst=-`) | `config:` path, `scope:` path |
+| `ROLE-REQUEST` | any → architect; architect → coordinator (cc asker) | `[FR-031] ROLE-REQUEST business-analyst: expected behavior of archived items is unclear (BUG-2); scope.md has it skipped` | `role:`, `reason:`, `blocks:` |
 | `DECISION` | analyst, architect or devops → coordinator | `[FR-031] DECISION DEC-1: include phone in CSV? Recommend no (privacy); blocks AC-1 columns only` | `options:`, `recommend:`, `blocks:` |
 | `ANSWER` | coordinator → asker (cc architect) | `[FR-031] ANSWER DEC-1: no phone column (human, verbatim: "no phone")` | the human's words verbatim |
 | `DECIDED` | architect → asker (coordinator) | `[FR-031] DECIDED DEC-1 (shift-right): no phone column; 4/5 sources, effort S; revert plan in decisions.md` | sources, vote, revert plan in `decisions.md` |
