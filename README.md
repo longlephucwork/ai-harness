@@ -4,9 +4,10 @@ Skills, agents, scripts and tools exported from [ai-self-learning](https://githu
 
 ## Contents
 
-- **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps, assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment))
+- **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps, assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment)), deliver-story
+- **Agents:** business-analyst (Opus), planner (Opus, architect and lead), coder (Sonnet), tester (Sonnet), devops (Sonnet)
 
-Version 0.2.3.
+Version 0.4.0.
 
 ## Install
 
@@ -14,6 +15,24 @@ This repo is also a one-plugin marketplace. In Claude Code:
 
     /plugin marketplace add <this repo: owner/repo, git URL or local path>
     /plugin install my-claude-plugin@my-claude-plugin
+
+## Deliver a story with five agents
+
+`/my-claude-plugin:deliver-story <story id>` runs one story from idea to a tested, accepted and deployed change. The session you run it in is the coordinator: it starts five agents (as Claude desktop sessions, or `claude --agent my-claude-plugin:<role>` in five terminals), introduces them, and they message each other directly:
+
+- **Business analyst** turns the story into testable requirements (business rules, Given/When/Then acceptance criteria) and does the final business acceptance.
+- **Planner** is the software architect and lead: chooses the approach (C4/UML, ADRs), sets measurable quality targets (performance, security, reliability, maintainability), owns the project constitution, reviews the coder's plan and code, and rules on every plan change.
+- **Coder** plans and writes clean, tested code inside the design and constitution.
+- **Tester** derives a risk-based test strategy and cases from the requirements, agrees with the coder which run as unit/API tests, and tests in the browser and with curl until everything passes.
+- **DevOps** reviews operability, prepares the release (checks, migrations, rollback) and deploys each environment.
+
+Decisions and three gates (design approval, commit/merge, deploy per environment) go to you; nothing is committed, merged or deployed without your OK.
+
+- Workflow, rules, state machine and a worked example: `skills/deliver-story/SKILL.md`
+- Templates (requirements, design, constitution, implementation and testing plans, test report, bugs, plan changes, release plan, messages, delivery summary, per-project config): `skills/deliver-story/templates/`
+- Sources: `skills/deliver-story/references/sources.md`
+
+Per project, fill `templates/workflow-config.md` once (as `.claude/deliver-story.md` or a `## Story delivery` section in `CLAUDE.md`): repos, docs and tasks folders, commands, app URLs, where seed accounts live, environments and deploy commands, loop limits.
 
 ## Hooks
 
