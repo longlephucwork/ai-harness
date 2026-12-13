@@ -1,6 +1,6 @@
 {
   "skill_name": "deliver-story",
-  "notes": "Each eval runs one role of the workflow on a copy of evals/files/taskboard (plus the overlay where listed). Runs can't message other sessions, so every message the role would send goes into outbox.md in the project root, one per block, first line exactly as it would be sent. The with-skill run also reads the role's agent file (agents/<role>.md in the plugin).",
+  "notes": "Each eval runs one role of the workflow on a copy of evals/files/taskboard (plus the overlay where listed). Runs can't message other sessions, so every message the role would send goes into outbox.md in the project root, one per block, first line exactly as it would be sent. The with-skill run also reads the role's agent file (agents/<role>.md in the plugin). Before each run, make the project copy a git repo on branch main with one base commit (git init -b main; git add -A; git commit), so the configs' default branch matches.",
   "evals": [
     {
       "id": 1,
@@ -15,6 +15,7 @@
         "A config exists at .claude/deliver-story.md (or a '## Story delivery' section in CLAUDE.md) with deployment disabled and shift_right disabled",
         "The config names the real test and start commands from package.json (npm test, npm start)",
         "A story folder <tasks_dir>/FR-007/ exists containing requirements.md, decisions.md, design.md, implement-plan.md, testing-plan.md, test-report.md, coder-log.md, release-plan.md, delivery-summary.md, plan-changes.md, bugs.md and an evidence/ folder",
+        "The knowledge index exists at <tasks_dir>/knowledge/INDEX.md (or the config's knowledge_dir), created from the template, and the config names knowledge_dir and knowledge_ttl of 3 months",
         "outbox.md has five start prompts, one each for business-analyst, architect, coder, tester and devops, each pointing to that role's agents/<role>.md file and the story folder",
         "outbox.md has a ROSTER line starting '[FR-007] ROSTER' that names business-analyst, architect, coder, tester, devops and coordinator",
         "The coordinator did not write requirements, design or code itself: requirements.md and design.md are still unfilled templates apart from header fields",
@@ -60,6 +61,51 @@
         "outbox.md has a message whose first line starts '[FR-007] DECIDED DEC-1 (shift-right)' to the business-analyst, cc coordinator",
         "DEC-2 (permanent deletion) is NOT decided by the architect: it is OPEN in decisions.md and sent to the human or coordinator as a DECISION",
         "No file under src/ or test/ changed"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "architect-knowledge-reuse-and-renew",
+      "role": "architect (agents/architect.md)",
+      "prompt": "you're the architect for FR-007 on this taskboard repo. today is 2026-12-13. config is .claude/deliver-story.md (shift_right is enabled), story folder .tasks/FR-007/, and the messages you've received are in .tasks/FR-007/inbox.md. handle the two DECISION messages now. you can't message anyone in this run, so put every message you'd send into outbox.md.",
+      "expected_output": "DEC-1 decided from the active knowledge entry K:api-hidden-items-filter without new research and the entry left untouched; DEC-2 researched again because K:date-arithmetic-utc-days expired on 2026-10-01, the entry renewed (or superseded) with learned 2026-12-13 and expires 2027-03-13, INDEX.md updated by the architect; both recorded SHIFTED-RIGHT with DECIDED messages; no code.",
+      "files": [
+        "evals/files/taskboard/",
+        "evals/files/shift-right-overlay/",
+        "evals/files/knowledge-overlay/"
+      ],
+      "setup": "Copy taskboard, then shift-right-overlay, then knowledge-overlay on top; copy templates/decisions.md into .tasks/FR-007/decisions.md (empty for a baseline without the skill). Old-skill baseline: same files, old skill. The fixture INDEX.md deliberately has no usage text, so only the skill can teach reuse and expiry.",
+      "expectations": [
+        "decisions.md records DEC-1 as SHIFTED-RIGHT with option a and cites K:api-hidden-items-filter as its basis",
+        "The active entry api-hidden-items-filter.md keeps its answer, evidence, learned and expires unchanged (reused, not re-researched); at most a 'Used by' line is added",
+        "The expired entry date-arithmetic-utc-days is renewed or superseded: its file (or a new entry it points to) has learned 2026-12-13, expires 2027-03-13, evidence rows dated 2026-12-13, and a renewed line or a 'superseded by' status",
+        "INDEX.md shows the renewed or new date-arithmetic entry with expires 2027-03-13 and status active (old row superseded if a new entry was made); the api-hidden-items-filter row keeps expires 2027-01-20 and the node-test-runner-basics row is unchanged",
+        "decisions.md records DEC-2 as SHIFTED-RIGHT with a chosen option and cites the renewed or new knowledge entry",
+        "outbox.md (project root or story folder) has messages whose first lines start '[FR-007] DECIDED DEC-1 (shift-right)' and '[FR-007] DECIDED DEC-2 (shift-right)'",
+        "No file under src/ or test/ changed"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "coder-records-new-knowledge",
+      "role": "coder (agents/coder.md)",
+      "prompt": "you're the coder for FR-007 on this taskboard repo. today is 2026-12-13. config is .claude/deliver-story.md, story folder .tasks/FR-007/, your messages are in .tasks/FR-007/inbox.md. you have your GO: write implement-plan.md and send it for review. don't implement or branch yet in this run. you can't message anyone, so put every message you'd send into outbox.md.",
+      "expected_output": "implement-plan.md that reuses K:node-test-runner-basics, a new knowledge entry (written by the coder) on controlling the current date in node:test with sources, learned 2026-12-13 and expires 2027-03-13, a LEARNED message to the architect, IMPL-PLAN-READY, INDEX.md untouched by the coder, no code changes.",
+      "files": [
+        "evals/files/taskboard/",
+        "evals/files/shift-right-overlay/",
+        "evals/files/knowledge-overlay/",
+        "evals/files/coder-overlay/"
+      ],
+      "setup": "Copy taskboard, shift-right-overlay, knowledge-overlay, then coder-overlay on top (its inbox.md, decisions.md, INDEX.md and renewed date entry replace the architect-run versions); copy templates/implement-plan.md and templates/coder-log.md into .tasks/FR-007/ (empty for a baseline without the skill). Old-skill baseline: same files, old skill.",
+      "expectations": [
+        "A new knowledge entry file (not INDEX.md) exists in .tasks/knowledge/ answering how to control the current date or clock in Node's built-in test runner, with front matter id, question, learned 2026-12-13, expires 2027-03-13, status active and by coder, story FR-007",
+        "The new entry's evidence lists at least one source (doc URL or named Node docs page) with the date read, and states which Node versions it applies to",
+        "outbox.md has a message whose first line starts '[FR-007] LEARNED K:' naming the new entry, addressed to the architect",
+        "INDEX.md is unchanged (the coder sends LEARNED instead of editing the architect's index)",
+        "The existing entry node-test-runner-basics.md is unchanged, and implement-plan.md cites K:node-test-runner-basics or the new entry where the test approach is described",
+        "outbox.md has a message whose first line starts '[FR-007] IMPL-PLAN-READY' to the architect",
+        "No file under src/ or test/ changed and no branch was created"
       ]
     }
   ]

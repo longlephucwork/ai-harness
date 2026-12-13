@@ -11,6 +11,7 @@ Delete these comments when filling it in.
 - Project root: `<abs path>`
 - Repos (name: path, default branch): `api: ntp-api (main)`, `ui: ntp-ui (main)`
 - Tasks folder (story folders go here): `<repo>/.tasks/`
+- Knowledge base: `knowledge_dir: <tasks folder>/knowledge/` (tracked in git, committed with each story) · `knowledge_ttl: 3 months` (default lifetime of a learned entry)
 - Constitution: `<docs>/constitution.md`
 - Docs wiki: `<path>`
   - analyst: stories `…/Stories/`, requirements `…`, glossary `…`, backlog `…`
