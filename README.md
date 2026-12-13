@@ -7,7 +7,7 @@ Skills, agents, scripts and tools exported from [ai-self-learning](https://githu
 - **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps, assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment)), deliver-story
 - **Agents:** business-analyst (Sonnet), architect (Opus, lead), coder (Sonnet), tester (Sonnet), devops (Sonnet)
 
-Version 0.6.1.
+Version 0.6.2.
 
 ## Install
 
@@ -18,7 +18,7 @@ This repo is also a one-plugin marketplace. In Claude Code:
 
 ## Deliver a story with five agents
 
-`/my-claude-plugin:deliver-story <story id>` runs one story from idea to a tested, accepted and deployed change. The session you run it in is the coordinator: it starts five agents (as Claude desktop sessions, or `claude --agent my-claude-plugin:<role>` in five terminals), introduces them, and they message each other directly:
+`/my-claude-plugin:deliver-story <story id>` (manual only: Claude never starts it on its own) runs one story from idea to a tested, accepted and deployed change. The session you run it in is the coordinator: it starts five agents (as Claude desktop sessions, or `claude --agent my-claude-plugin:<role>` in five terminals), introduces them, and they message each other directly:
 
 - **Business analyst** turns the story into testable requirements (business rules, Given/When/Then acceptance criteria) and does the final business acceptance.
 - **Architect** is the software architect and lead: chooses the approach (C4/UML, ADRs), sets measurable quality targets (performance, security, reliability, maintainability), owns the project constitution, reviews the coder's plan and code, and rules on every plan change.
