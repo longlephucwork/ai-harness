@@ -1,7 +1,7 @@
 <!--
 Template: delivery summary (final report to the human).
 Purpose: let the human decide in a few minutes whether to commit, merge and deploy: what changed, proof it works, what's left.
-Writer: planner, after ACCEPTED, DESIGN-OK final and RELEASE-READY; devops appends deploy results later in release-plan.md.
+Writer: architect, after ACCEPTED, DESIGN-OK final and RELEASE-READY; devops appends deploy results later in release-plan.md.
 Readers: human, coordinator.
 IDs: refers to AC-n, BR-n, NFR-n, C-n, T-n, BUG-n, PC-n, DEC-n, S-n; never introduces new ones.
 Delete these comments when filling it in.
@@ -48,7 +48,7 @@ DEC-n: question → answer (date).
 
 Only when `shift_right: enabled`. Say "keep DEC-n" or "revert DEC-n" for each; details and revert plans are in `decisions.md`.
 
-| DEC | Question | Planner's choice | Sources / votes | Effort | Revert affects |
+| DEC | Question | Architect's choice | Sources / votes | Effort | Revert affects |
 |---|---|---|---|---|---|
 | DEC-n | | | | | |
 

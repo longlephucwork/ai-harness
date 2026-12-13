@@ -1,7 +1,7 @@
 <!--
 Template: release plan for one story.
 Purpose: how the accepted change reaches each environment and how to take it back out.
-Writer: devops only. Readers: planner (delivery), coordinator and human (approve each deploy), tester (post-deploy checks).
+Writer: devops only. Readers: architect (delivery), coordinator and human (approve each deploy), tester (post-deploy checks).
 IDs: D-n (deploy steps), S-n (smoke checks), RB-n (rollback steps); refers to NFR-n, R-n.
 Never write secret values here; name the variables and where they're set.
 Delete these comments when filling it in.

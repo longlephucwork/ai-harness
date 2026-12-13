@@ -5,9 +5,9 @@ Skills, agents, scripts and tools exported from [ai-self-learning](https://githu
 ## Contents
 
 - **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps, assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment)), deliver-story
-- **Agents:** business-analyst (Sonnet), planner (Opus, architect and lead), coder (Sonnet), tester (Sonnet), devops (Sonnet)
+- **Agents:** business-analyst (Sonnet), architect (Opus, lead), coder (Sonnet), tester (Sonnet), devops (Sonnet)
 
-Version 0.5.0.
+Version 0.6.0.
 
 ## Install
 
@@ -21,12 +21,12 @@ This repo is also a one-plugin marketplace. In Claude Code:
 `/my-claude-plugin:deliver-story <story id>` runs one story from idea to a tested, accepted and deployed change. The session you run it in is the coordinator: it starts five agents (as Claude desktop sessions, or `claude --agent my-claude-plugin:<role>` in five terminals), introduces them, and they message each other directly:
 
 - **Business analyst** turns the story into testable requirements (business rules, Given/When/Then acceptance criteria) and does the final business acceptance.
-- **Planner** is the software architect and lead: chooses the approach (C4/UML, ADRs), sets measurable quality targets (performance, security, reliability, maintainability), owns the project constitution, reviews the coder's plan and code, and rules on every plan change.
+- **Architect** is the software architect and lead: chooses the approach (C4/UML, ADRs), sets measurable quality targets (performance, security, reliability, maintainability), owns the project constitution, reviews the coder's plan and code, and rules on every plan change.
 - **Coder** plans and writes clean, tested code inside the design and constitution.
 - **Tester** derives a risk-based test strategy and cases from the requirements, agrees with the coder which run as unit/API tests, and tests in the browser and with curl until everything passes.
 - **DevOps** reviews operability, prepares the release (checks, migrations, rollback) and, only when the config sets `deployment: enabled`, deploys each environment. Deployment is off by default.
 
-Set `shift_right: enabled` (off by default) to let the planner settle open questions itself by research, choosing the option most sources recommend with the least effort; each is marked shifted right for your later review and can be reverted on request. Otherwise decisions and the gates (design approval, commit/merge, and deploy per environment when enabled) go to you; nothing is committed, merged or deployed without your OK.
+Set `shift_right: enabled` (off by default) to let the architect settle open questions itself by research, choosing the option most sources recommend with the least effort; each is marked shifted right for your later review and can be reverted on request. Otherwise decisions and the gates (design approval, commit/merge, and deploy per environment when enabled) go to you; nothing is committed, merged or deployed without your OK.
 
 - Workflow, rules, state machine and a worked example: `skills/deliver-story/SKILL.md`
 - Templates (requirements, design, constitution, implementation and testing plans, test report, bugs, plan changes, release plan, messages, delivery summary, per-project config): `skills/deliver-story/templates/`

@@ -2,7 +2,7 @@
 Template: test report (test log per run + completion summary, after ISO/IEC/IEEE 29119-3).
 Purpose: what was run, on which code, with what result and evidence; the loop counts.
 Writer: tester only. Append a new RUN-n block per round; don't rewrite earlier runs.
-Readers: coder (what failed), planner (stop conditions, delivery), human.
+Readers: coder (what failed), architect (stop conditions, delivery), human.
 IDs: RUN-n, results by T-n, bugs by BUG-n. Evidence under evidence/RUN-n/.
 Delete these comments when filling it in.
 -->

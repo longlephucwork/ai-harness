@@ -1,13 +1,13 @@
 # Decisions: <STORY>
 
 Purpose: one log of every open question the human would normally answer (`DEC-n`), and how it was settled.
-Writer: planner only. Other agents raise questions as `DECISION` messages. The coder records where a shifted-right decision lands in code in `coder-log.md`.
+Writer: architect only. Other agents raise questions as `DECISION` messages. The coder records where a shifted-right decision lands in code in `coder-log.md`.
 IDs: DEC-n (never renumbered); links to AC-n, BR-n, NFR-n, PC-n, T-n.
 
 Status values:
 - `OPEN`: waiting for the human.
 - `ANSWERED`: the human decided (their words verbatim).
-- `SHIFTED-RIGHT`: the planner decided under shift-right mode; the human has not reviewed it yet.
+- `SHIFTED-RIGHT`: the architect decided under shift-right mode; the human has not reviewed it yet.
 - `CONFIRMED`: the human reviewed a shifted-right decision and kept it.
 - `REVERTED`: the human asked to undo it; see the PC-n that did.
 
@@ -15,7 +15,7 @@ Status values:
 
 | DEC | Question | Raised by | Status | Choice | Blocks / affects | PC |
 |---|---|---|---|---|---|---|
-| DEC-1 | | analyst / planner / devops | OPEN | | AC-?, T-? | |
+| DEC-1 | | analyst / architect / devops | OPEN | | AC-?, T-? | |
 
 ## DEC-n: <question>
 
@@ -25,7 +25,7 @@ Status values:
   2. …
 - Human answer (verbatim, date), if ANSWERED:
 
-Shift-right record (only when the planner decided):
+Shift-right record (only when the architect decided):
 - Research: sources consulted (link, kind: official docs / standard / widely used reference / this codebase), and which option each recommends.
 - Votes: option → number of sources recommending it.
 - Chosen: the option most sources recommend that fits the constitution and context; ties go to the smaller effort.

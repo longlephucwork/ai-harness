@@ -1,7 +1,7 @@
 <!--
 Template: project constitution (one per project, not per story; path set in the workflow config).
 Purpose: the non-negotiable engineering principles every story follows. Each article is declarative and checkable.
-Writer: planner, created on the first story and amended only through an ADR the human approves.
+Writer: architect, created on the first story and amended only through an ADR the human approves.
 Readers: coder (must follow), tester and devops (verify), analyst, human.
 IDs: articles ART-n, cited in reviews as "constitution ART-n".
 Delete these comments and replace the examples with the project's real rules.

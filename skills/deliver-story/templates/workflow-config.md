@@ -14,7 +14,7 @@ Delete these comments when filling it in.
 - Constitution: `<docs>/constitution.md`
 - Docs wiki: `<path>`
   - analyst: stories `…/Stories/`, requirements `…`, glossary `…`, backlog `…`
-  - planner: ADRs `…/ADR/`, architecture `…`, dev log `…`
+  - architect: ADRs `…/ADR/`, architecture `…`, dev log `…`
   - devops: runbooks `…`, release notes `…`
 
 ## Ownership of code-like files
@@ -45,8 +45,8 @@ Delete these comments when filling it in.
 - Monitoring: health `<url>`, logs `<where>`, metrics/alerts `<where>`; watch window `<n>` min
 
 ## Workflow
-- Models: business-analyst `sonnet`, planner `opus`, coder `sonnet`, tester `sonnet`, devops `sonnet`
+- Models: business-analyst `sonnet`, architect `opus`, coder `sonnet`, tester `sonnet`, devops `sonnet`
 - plan_approval: required | auto (auto: GO is implicit when no DEC-n is open)
-- shift_right: disabled | enabled (default disabled. enabled: the planner decides open questions by research, marks them SHIFTED-RIGHT for your later review, and reverts any on request; git, deploy, credentials, money, irreversible data and security stay with you)
+- shift_right: disabled | enabled (default disabled. enabled: the architect decides open questions by research, marks them SHIFTED-RIGHT for your later review, and reverts any on request; git, deploy, credentials, money, irreversible data and security stay with you)
 - max_fix_rounds: 3 (per bug) · max_test_runs: 5 (per story)
 - Coordinator session: the one that ran the deliver-story skill

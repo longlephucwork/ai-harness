@@ -1,8 +1,8 @@
 <!--
 Template: technical design (approach) for one story.
 Purpose: the architect's chosen approach, quality targets and constraints. It is not a code task list: the coder
-derives implement-plan.md from it and the planner reviews that plan against it.
-Writer: planner only (changes after DESIGN-READY: PC-n in plan-changes.md).
+derives implement-plan.md from it and the architect reviews that plan against it.
+Writer: architect only (changes after DESIGN-READY: PC-n in plan-changes.md).
 Readers: coder (implements within it), tester (NFRs, risks), analyst (business fit), devops (operability), human (gate).
 IDs: NFR-n (quality targets), R-n (risks), DEC-n (human decisions), ADR refs; traces to AC-n / BR-n / BN-n.
 Delete these comments when filling it in.

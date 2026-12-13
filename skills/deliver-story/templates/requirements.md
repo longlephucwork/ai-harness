@@ -2,8 +2,8 @@
 Template: business requirements for one story.
 Purpose: what the story must do and why, testable and unambiguous, so the architect can choose an approach
 and the tester can derive cases without guessing.
-Writer: analyst only (changes after REQUIREMENTS-READY go through the planner as PC-n).
-Readers: planner, tester, coder, devops, human.
+Writer: analyst only (changes after REQUIREMENTS-READY go through the architect as PC-n).
+Readers: architect, tester, coder, devops, human.
 IDs: AC-n (acceptance criteria), BR-n (business rules), BN-n (business quality needs), DEC-n (questions for the human).
 Delete these comments when filling it in.
 -->

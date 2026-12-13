@@ -1,8 +1,8 @@
 <!--
 Template: testing plan (a light version of the ISO/IEC/IEEE 29119-3 test plan + test case specification).
 Purpose: the strategy and cases that prove every AC/BR holds at the quality the NFRs set, and nothing regressed.
-Writer: tester only (changes after TEST-PLAN-READY: PC-n via the planner).
-Readers: coder (runs coder-owned cases), analyst (business coverage), planner (NFR/risk coverage), human.
+Writer: tester only (changes after TEST-PLAN-READY: PC-n via the architect).
+Readers: coder (runs coder-owned cases), analyst (business coverage), architect (NFR/risk coverage), human.
 IDs: T-n (T-0 = baseline before the change), X-n (exploratory charters); traces to AC-n, BR-n, NFR-n, R-n.
 Delete these comments when filling it in.
 -->

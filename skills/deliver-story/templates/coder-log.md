@@ -1,8 +1,8 @@
 <!--
 Template: coder log.
-Purpose: what the coder did per step, the self-check results, and each bug's cause and fix, so the tester and planner
+Purpose: what the coder did per step, the self-check results, and each bug's cause and fix, so the tester and architect
 don't need to read the diff to follow along.
-Writer: coder only. Readers: tester, planner, human.
+Writer: coder only. Readers: tester, architect, human.
 IDs: C-n steps, BUG-n fixes, RUN-n handoffs.
 Delete these comments when filling it in.
 -->

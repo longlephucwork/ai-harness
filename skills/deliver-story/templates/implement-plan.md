@@ -1,8 +1,8 @@
 <!--
 Template: implementation plan (code level).
-Purpose: the coder's breakdown of the approved design into small, checkable code steps, reviewed by the planner
+Purpose: the coder's breakdown of the approved design into small, checkable code steps, reviewed by the architect
 before coding starts (IMPL-PLAN-READY → DESIGN-OK).
-Writer: coder only. Readers: planner (reviews against design and constitution), tester (context), human.
+Writer: coder only. Readers: architect (reviews against design and constitution), tester (context), human.
 IDs: C-n (code steps); cites design sections, NFR-n, AC-n and constitution ART-n.
 Delete these comments when filling it in.
 -->
@@ -29,6 +29,6 @@ Each step leaves the build green and can be checked alone. Note any library API 
 
 From config: install, build, typecheck, lint, unit, integration.
 
-## Questions for the planner
+## Questions for the architect
 
 Anything in the design that can't be implemented as written (send as QUESTION; record the answer and PC-n here).
