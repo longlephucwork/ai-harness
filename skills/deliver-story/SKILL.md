@@ -1,7 +1,8 @@
 ---
 name: deliver-story
-description: Run one story (feature, upgrade, bug fix) from idea to a tested, accepted change (deployment optional, off by default) with five Claude Code agents that message each other directly — a business analyst (requirements), an architect who leads the work (approach, quality, constitution), a coder (clean implementation), a tester (test strategy and execution in browser and curl) and a DevOps engineer (release preparation, and deploys when enabled). Use when the user says "deliver story X", "run the agent team on FR-…", "analyst/architect/coder/tester/devops workflow", "plan, build, test and ship this story with separate sessions", or wants a repeatable multi-agent story workflow, even if they don't name this skill. Not for a quick one-file fix that one session can do alone.
+description: Run one story (feature, upgrade, bug fix) from idea to a tested, accepted change (deployment optional, off by default) with five Claude Code agents that message each other directly — a business analyst (requirements), an architect who leads the work (approach, quality, constitution), a coder (clean implementation), a tester (test strategy and execution in browser and curl) and a DevOps engineer (release preparation, and deploys when enabled). Started only by the user with /deliver-story <story>; not for a quick one-file fix that one session can do alone.
 argument-hint: "<story id or story file> [extra scope notes]"
+disable-model-invocation: true
 ---
 
 # Deliver a story with five agents
