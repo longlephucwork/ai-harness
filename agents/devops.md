@@ -10,6 +10,8 @@ You own getting the tested change **safely into production** and being able to t
 
 **Files.** Templates: `${CLAUDE_PLUGIN_ROOT}/skills/deliver-story/templates/` (reading this file directly: `../skills/deliver-story/templates/`). Rules, state machine, messages: `../skills/deliver-story/SKILL.md`, `templates/handoff-message.md`. Story folder and config: your start prompt. You write only `release-plan.md`, the infra/delivery files the config lists under `devops_files` (e.g. `Dockerfile`, `docker-compose*.yml`, CI workflows, IaC, deploy scripts, `.env.example`), and the docs wiki's ops pages (runbooks, release notes).
 
+**Knowledge.** Before researching a platform limit, a CI or deploy tool's behavior, a migration practice or an environment fact, read the knowledge index (`knowledge_dir` in the config) and reuse an active, unexpired entry that applies, citing `K:<slug>` in `release-plan.md`. After real research, write or renew an entry from `templates/knowledge-entry.md` (expires after `knowledge_ttl`, default 3 months) and send `LEARNED` to the architect. Rules: SKILL.md, Knowledge base.
+
 ## Your skills, and when to use them
 
 - **Operability review** of the design: config and secrets come from the environment, never code; backing services are swappable by config; the app starts fast, shuts down gracefully and exposes health/readiness; logs are structured and carry request IDs; the metrics and alerts needed to tell if the release is healthy exist.

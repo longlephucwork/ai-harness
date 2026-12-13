@@ -7,7 +7,7 @@ Skills, agents, scripts and tools exported from [ai-self-learning](https://githu
 - **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps, assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment)), deliver-story
 - **Agents:** business-analyst (Sonnet), architect (Opus, lead), coder (Sonnet), tester (Sonnet), devops (Sonnet)
 
-Version 0.6.2.
+Version 0.7.0.
 
 ## Install
 
@@ -29,7 +29,8 @@ This repo is also a one-plugin marketplace. In Claude Code:
 Set `shift_right: enabled` (off by default) to let the architect settle open questions itself by research, choosing the option most sources recommend with the least effort; each is marked shifted right for your later review and can be reverted on request. Otherwise decisions and the gates (design approval, commit/merge, and deploy per environment when enabled) go to you; nothing is committed, merged or deployed without your OK.
 
 - Workflow, rules, state machine and a worked example: `skills/deliver-story/SKILL.md`
-- Templates (requirements, design, constitution, implementation and testing plans, test report, bugs, plan changes, release plan, messages, delivery summary, per-project config): `skills/deliver-story/templates/`
+- Templates (requirements, design, constitution, implementation and testing plans, test report, bugs, plan changes, release plan, messages, delivery summary, knowledge index and entry, per-project config): `skills/deliver-story/templates/`
+- Knowledge base: agents read `<tasks>/knowledge/INDEX.md` before researching and reuse entries that haven't expired; new research becomes an entry (expires after 3 months by default, `knowledge_ttl`), and each delivered story adds a summary row. It is committed on the story branch with the change.
 - Sources: `skills/deliver-story/references/sources.md`
 
 Per project, fill `templates/workflow-config.md` once (as `.claude/deliver-story.md` or a `## Story delivery` section in `CLAUDE.md`): repos, docs and tasks folders, commands, app URLs, where seed accounts live, environments and deploy commands, loop limits.

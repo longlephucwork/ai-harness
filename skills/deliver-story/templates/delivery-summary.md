@@ -3,7 +3,7 @@ Template: delivery summary (final report to the human).
 Purpose: let the human decide in a few minutes whether to commit, merge and deploy: what changed, proof it works, what's left.
 Writer: architect, after ACCEPTED, DESIGN-OK final and RELEASE-READY; devops appends deploy results later in release-plan.md.
 Readers: human, coordinator.
-IDs: refers to AC-n, BR-n, NFR-n, C-n, T-n, BUG-n, PC-n, DEC-n, S-n; never introduces new ones.
+IDs: refers to AC-n, BR-n, NFR-n, C-n, T-n, BUG-n, PC-n, DEC-n, S-n, K:<slug>; never introduces new ones.
 Delete these comments when filling it in.
 -->
 # <STORY> Delivery summary: <title>
@@ -51,6 +51,13 @@ Only when `shift_right: enabled`. Say "keep DEC-n" or "revert DEC-n" for each; d
 | DEC | Question | Architect's choice | Sources / votes | Effort | Revert affects |
 |---|---|---|---|---|---|
 | DEC-n | | | | | |
+
+## Knowledge
+
+- Reused (no research needed): K:… (one line each: what it answered).
+- Added or renewed this story: K:… (question, expires YYYY-MM-DD).
+- Superseded or found expired: K:… → K:….
+- Knowledge index updated: `<knowledge_dir>/INDEX.md` (story row added). It is committed with this change.
 
 ## Next steps for the human
 
