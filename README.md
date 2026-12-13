@@ -4,9 +4,9 @@ Skills, agents, scripts and tools exported from [ai-self-learning](https://githu
 
 ## Contents
 
-- **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps
+- **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps, assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment))
 
-Version 0.1.3.
+Version 0.2.3.
 
 ## Install
 
