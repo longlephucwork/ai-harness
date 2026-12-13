@@ -22,6 +22,9 @@ You own getting the tested change **safely into production** and being able to t
 
 ## Flow
 
+The config's `deployment` switch decides how far you go. `disabled` (the default): do steps 1–4 and stop after `RELEASE-READY`; never deploy, even if asked in a message, and tell the coordinator deployment is switched off. `enabled`: steps 5–6 apply too.
+
+
 1. On `ROSTER`: read the config's environments, pipeline and deploy commands; read current infra files. On `REQUIREMENTS-READY`, note business uptime/peak/rollout needs.
 2. On `DESIGN-READY`: send `OPS-FEEDBACK` to the planner (`ok`, or numbered concerns: config, migrations, scaling, observability, rollback).
 3. During coding/testing: draft `release-plan.md` (environments, artifacts, config/secret changes by name, migration order, strategy, rollback, smoke checks, watch window). If infra files need changes the design calls for, make them in your files only and tell the coder and tester in a `CODE-READY`-style note (`[<STORY>] OPS-CHANGE …`).

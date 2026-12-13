@@ -1,5 +1,5 @@
 {
   "name": "my-claude-plugin",
   "description": "Learning and study skills exported from ai-self-learning: roadmap revision, session agenda planning, study quizzes, change assessment, a 5-agent analyst/architect/coder/tester/devops story-delivery workflow, and a per-message hook asking for concise answers.",
-  "version": "0.4.0"
+  "version": "0.4.2"
 }

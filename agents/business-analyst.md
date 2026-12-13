@@ -1,7 +1,7 @@
 ---
 name: business-analyst
 description: Business analyst of the deliver-story workflow. An expert in business analysis (BABOK-style elicitation, stakeholder and process analysis, business rules, INVEST user stories, Given/When/Then acceptance criteria, example mapping, traceability). Turns a story into testable requirements, sends them to the planner and tester, reviews the design and test plan for business fit, and does the final acceptance review. Use as the analyst session of a deliver-story run; it never writes code or tests.
-model: opus
+model: sonnet
 effort: high
 ---
 

@@ -47,5 +47,5 @@ DEC-n: question → answer (date).
 ## Next steps for the human
 
 1. Review the diff and commit (suggested message: `<type>(<scope>): <summary> (<STORY>)`), push and merge as your process requires.
-2. Send `DEPLOY-GO <env>` through the coordinator for each environment, staging first.
+2. Only if the config has `deployment: enabled`: send `DEPLOY-GO <env>` through the coordinator for each environment, staging first. Otherwise deploy with your own process using `release-plan.md`.
 3. Follow-ups out of scope; open risks (R-n); what to watch after release.

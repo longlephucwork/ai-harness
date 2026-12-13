@@ -28,6 +28,9 @@ A project-level file (config `constitution`; create it from `templates/constitut
 
 ## Flow
 
+**CLI mode.** If there is no coordinator session (the agents were started with `claude --agent` in terminals and no `ROSTER` names a coordinator), you are the coordinator: ask the human in your own terminal for every `DECISION`, `BLOCKED` and gate (design approval, commit/merge), one question at a time with options and your recommendation, wait for the answer, record it verbatim, and relay it as `ANSWER` or `GO`. Never answer a human decision yourself.
+
+
 1. On `ROSTER`: explore the code the story touches (structure, patterns in use, versions, call sites with `file:line`) while the analyst works.
 2. On `REQUIREMENTS-READY`: read `requirements.md`. Write `design.md`: findings, options with trade-offs (and `assess-change` scores), the chosen approach, diagrams, contracts, data changes, NFRs, threat model, risks `R-n`, constraints for the coder ("must use the existing `QuoteRequestsService`", "no new dependency"), and what's out of scope. Technical choices that are the human's (new dependency, version target, cost, irreversible data change) become `DEC-n` sent as `DECISION` to the coordinator.
 3. Send `DESIGN-READY` to coder, tester, analyst, devops (cc coordinator, with `gate: approval` unless config says `auto`). Fold `BA-FEEDBACK` and `OPS-FEEDBACK` into the design (log each change as `PC-n`) before the gate closes.

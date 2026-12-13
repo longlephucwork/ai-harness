@@ -37,6 +37,7 @@ Delete these comments when filling it in.
 - Only local or test hosts for testing; never production.
 
 ## Environments and delivery
+- deployment: disabled | enabled (default disabled: DevOps stops at RELEASE-READY, nothing is deployed)
 - Environments in order: local → staging `<url>` → production `<url>`
 - CI: `<pipeline file / service>`; deploy on push? yes | no
 - Deploy commands or pipeline per environment: `…` (uses the human's existing logins; agents never handle credentials)
@@ -44,7 +45,7 @@ Delete these comments when filling it in.
 - Monitoring: health `<url>`, logs `<where>`, metrics/alerts `<where>`; watch window `<n>` min
 
 ## Workflow
-- Models: analyst `opus`, planner `opus`, coder `sonnet`, tester `sonnet`, devops `sonnet`
+- Models: business-analyst `sonnet`, planner `opus`, coder `sonnet`, tester `sonnet`, devops `sonnet`
 - plan_approval: required | auto (auto: GO is implicit when no DEC-n is open)
 - max_fix_rounds: 3 (per bug) · max_test_runs: 5 (per story)
 - Coordinator session: the one that ran the deliver-story skill

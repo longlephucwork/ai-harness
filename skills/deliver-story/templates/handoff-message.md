@@ -16,6 +16,8 @@
 - One message per event; no acknowledgements unless the table asks for one.
 - Never paste credentials, tokens or seed passwords.
 
+In CLI mode (no coordinator session) read "coordinator" as the planner.
+
 Roles: `business-analyst`, `planner`, `coder`, `tester`, `devops`, `coordinator` (talks to the human).
 
 ## Types

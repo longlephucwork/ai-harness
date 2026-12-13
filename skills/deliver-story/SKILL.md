@@ -16,11 +16,11 @@ Why this shape: strong models where judgment matters (business analysis, archite
 
 | Role | Agent | Model | Owns (only writer) | Main output |
 |---|---|---|---|---|
-| Business analyst | `business-analyst` | opus | `requirements.md`; docs: stories, requirements, glossary, backlog | testable AC/BR, business acceptance |
+| Business analyst | `business-analyst` | sonnet | `requirements.md`; docs: stories, requirements, glossary, backlog | testable AC/BR, business acceptance |
 | Planner / architect, lead | `planner` | opus | `design.md`, `plan-changes.md`, `delivery-summary.md`, constitution; docs: ADRs, architecture | approach, NFRs, reviews, change authority |
 | Coder | `coder` | sonnet | app source + unit/integration tests + app config; `implement-plan.md`, `coder-log.md` | working code, self-checks |
 | Tester | `tester` | sonnet | `testing-plan.md`, `test-report.md`, `bugs.md`, `evidence/`, e2e test dir | strategy, cases, results, bugs |
-| DevOps | `devops` | sonnet | `release-plan.md`, infra/CI/deploy files; docs: runbooks, release notes | release checks, deploys, rollback |
+| DevOps | `devops` | sonnet | `release-plan.md`, infra/CI/deploy files; docs: runbooks, release notes | release checks, release plan; deploys only when `deployment: enabled` |
 | Coordinator | (this session) | any | `workflow-config` (once per project) | human interface |
 
 Agent files: `${CLAUDE_PLUGIN_ROOT}/agents/<role>.md`, where `<role>` is `business-analyst`, `planner`, `coder`, `tester` or `devops`; the same names are the role keys in messages. Models can be changed in the config.
@@ -34,7 +34,7 @@ Agent files: `${CLAUDE_PLUGIN_ROOT}/agents/<role>.md`, where `<role>` is `busine
 5. **Every message's first line is self-contained**: `[<STORY>] <TYPE> <summary>` (formats in `templates/handoff-message.md`).
 6. **IDs trace across files** and are never renumbered: `AC/BR/BN` (analyst), `NFR/R` (planner), `C` (coder), `T/X/BUG/RUN` (tester), `D/S/RB` (devops), `PC/DEC` (shared), `ART` (constitution).
 7. **Loop limits**: `max_fix_rounds` per bug (default 3) and `max_test_runs` per story (default 5); past either, `BLOCKED` to the human.
-8. **Decisions go to the human, not guessed**: business (analyst), technical (planner), operational (devops) questions are `DECISION` messages to the coordinator; work they don't block continues.
+8. **Decisions go to the human, not guessed**: business (analyst), technical (planner), operational (devops) questions are `DECISION` messages to the coordinator; work they don't block continues. **CLI mode** (agents started with `claude --agent` in terminals, no coordinator session): the planner is the coordinator. Every `DECISION`, `BLOCKED` and gate goes to the planner, who asks the human in its own terminal, one question at a time with a recommendation, waits for the answer, and relays it verbatim as `ANSWER`/`GO`. The other agents never act on a decision themselves while waiting.
 9. **Wait explicitly**: `WAITING for <TYPE> from <role>`, then end the turn. No polling or sleep loops.
 10. **No secrets** in files or messages; seed accounts are named by the file that defines them; deploys use access the human already set up.
 
@@ -90,7 +90,9 @@ ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-
 | Gate 2 | human | DELIVERED | human commits/merges (or tells an agent to) |
 | Gate 3 + DEPLOY | human; devops | `DEPLOY-GO <env>`, one per environment | `DEPLOYED <env>` / `ROLLED-BACK <env>` |
 
-**Done** (Definition of Done, mirrors constitution): every AC/BR accepted by the analyst; every non-struck `T-n` PASS or waived by the human; no open `BUG-n`; NFR targets measured; architecture review OK; coder self-checks green on final code; release plan ready; docs updated; delivery summary written. The story is **shipped** when DevOps reports `DEPLOYED production` (or the human stops at a lower environment).
+**Deployment switch.** The config's `deployment` is `disabled` by default: DevOps reviews operability, runs the release checks and writes `release-plan.md`, and the workflow ends at Gate 2. Gate 3 and DEPLOY run only when the config says `deployment: enabled`.
+
+**Done** (Definition of Done, mirrors constitution): every AC/BR accepted by the analyst; every non-struck `T-n` PASS or waived by the human; no open `BUG-n`; NFR targets measured; architecture review OK; coder self-checks green on final code; release plan ready; docs updated; delivery summary written. With deployment disabled the story ends at `DELIVERED` plus the human's commit. With it enabled, the story is **shipped** when DevOps reports `DEPLOYED production` (or the human stops at a lower environment).
 
 **Stops early** with `BLOCKED` when a loop limit is hit, an unanswered `DEC-n` blocks all remaining work, the environment can't be fixed by the agents, or a deploy is rolled back twice.
 
@@ -116,7 +118,7 @@ Story `FR-031` "Staff can export quote requests as CSV". Sessions: analyst `a`, 
 13. a → p (cc d, t): `[FR-031] ACCEPTED AC-1..AC-3 and BR-1..BR-4 met as a staff user would expect`. p reviews the diff → c: `[FR-031] DESIGN-OK final; diff matches design and constitution`
 14. d runs release checks. d → p (cc k): `[FR-031] RELEASE-READY build, audit, config diff pass; no migration; strategy rolling; rollback RB-1`
 15. p updates ADRs and docs, writes `delivery-summary.md`. p → k (cc all): `[FR-031] DELIVERED accepted, 2 runs, 1 bug fixed, 2 plan changes, release ready; uncommitted on story/FR-031`
-16. k shows the summary and diff; the human commits and merges. Human: "deploy to staging". k → d (cc p, t): `[FR-031] DEPLOY-GO staging (human, verbatim: "deploy to staging")`. d → k, p (cc t): `[FR-031] DEPLOYED staging: S-1..S-2 pass, 30 min watch clean`
+16. k shows the summary and diff; the human commits and merges. With `deployment: disabled` (the default) the story ends here. With `deployment: enabled`, human: "deploy to staging". k → d (cc p, t): `[FR-031] DEPLOY-GO staging (human, verbatim: "deploy to staging")`. d → k, p (cc t): `[FR-031] DEPLOYED staging: S-1..S-2 pass, 30 min watch clean`
 17. Human: "go to production". k → d: `[FR-031] DEPLOY-GO production (human, verbatim: "go to production")`. d → k, p: `[FR-031] DEPLOYED production: S-1..S-2 pass, watch clean; release recorded`. All agents: `WAITING for human`.
 
 ## Pitfalls
