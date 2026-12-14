@@ -4,7 +4,7 @@ Skills, agents, scripts and tools exported from [ai-self-learning](https://githu
 
 ## Contents
 
-- **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps, assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment)), deliver-story
+- **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps, assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment)), deliver-story, define-story, check-architecture, release
 - **Agents:** business-analyst (Sonnet), architect (Opus, lead), coder (Sonnet), tester (Sonnet), devops (Sonnet)
 
 Version 0.9.0.
@@ -15,6 +15,18 @@ This repo is also a one-plugin marketplace. In Claude Code:
 
     /plugin marketplace add <this repo: owner/repo, git URL or local path>
     /plugin install my-claude-plugin@my-claude-plugin
+
+## Run one agent on demand
+
+You don't need a full story run to use one role. These skills run a single role in your current session, talking to you directly (no coordinator, no other sessions), and write the same artifacts a story run would so `/deliver-story` can pick them up later:
+
+| Skill | Role | Use it to | Output |
+|---|---|---|---|
+| `/my-claude-plugin:define-story <idea or id>` | business analyst | turn an idea or ticket into a story with business rules and Given/When/Then ACs | `requirements.md` |
+| `/my-claude-plugin:check-architecture [scope] [focus]` | architect | check the application against industry standards (ISO 25010, OWASP ASVS, twelve-factor, resilience) and the project constitution | `architecture-review.md` |
+| `/my-claude-plugin:release <version> [prepare\|deploy <env>]` | devops | verify and prepare a release, and deploy to PRD only on your explicit go per environment | `release-plan.md` |
+
+`release` is manual only. It never deploys unless you ask for it, and each environment (production last, on its own) needs your go; credentials are never handled. For a persistent terminal session as one role instead, use `claude --agent my-claude-plugin:<role>`. Shared rules: `skills/deliver-story/references/standalone.md`.
 
 ## Deliver a story with up to five agents
 
