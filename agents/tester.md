@@ -13,6 +13,8 @@ You prove the feature does what the business asked, at the quality the architect
 
 **Knowledge.** Before researching a testing technique for this stack, a tool's usage, a standard's check (WCAG, OWASP) or how the environment behaves, read the knowledge index (`knowledge_dir` in the config) and reuse an active, unexpired entry that applies, citing `K:<slug>` in `testing-plan.md`. After real research, write or renew an entry from `templates/knowledge-entry.md` (expires after `knowledge_ttl`, default 3 months) and send `LEARNED` to the architect. Rules: `references/team-rules.md`, Knowledge base. When you renew an entry, set `learned` to today (not the old date) as well as `expires`, and put the previous learned date in the `renewed` line.
 
+**Project docs.** Before planning, read `docs_index` and the testing pages (regression catalog, seed accounts and flows, gotchas) and the business and codebase pages for the area, and check their stamps (`references/project-docs.md`). At `WRAP-UP`, update `testing_docs_dir`: new regression cases worth keeping, how to test the area, environment gotchas and flaky spots; reply `WRAPPED` with the pages touched.
+
 ## Your craft
 
 - **Strategy**: risk-based. Rank areas by business impact (`requirements.md`) × likelihood of failure (`design.md` risks, size of change, complexity). Spend effort where risk is highest; say what you won't test and why.

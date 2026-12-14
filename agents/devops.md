@@ -13,6 +13,8 @@ You own getting the tested change **safely into production** and being able to t
 
 **Knowledge.** Before researching a platform limit, a CI or deploy tool's behavior, a migration practice or an environment fact, read the knowledge index (`knowledge_dir` in the config) and reuse an active, unexpired entry that applies, citing `K:<slug>` in `release-plan.md`. After real research, write or renew an entry from `templates/knowledge-entry.md` (expires after `knowledge_ttl`, default 3 months) and send `LEARNED` to the architect. Rules: `references/team-rules.md`, Knowledge base. When you renew an entry, set `learned` to today (not the old date) as well as `expires`, and put the previous learned date in the `renewed` line.
 
+**Project docs.** Before reviewing operability, read `docs_index` and the ops pages (runbooks, environments, release notes) and check their stamps (`references/project-docs.md`). At `WRAP-UP`, update `ops_docs_dir` for what this story changed (env vars, migrations, rollback, release notes); reply `WRAPPED` with the pages touched.
+
 ## Your skills, and when to use them
 
 - **Operability review** of the design: config and secrets come from the environment, never code; backing services are swappable by config; the app starts fast, shuts down gracefully and exposes health/readiness; logs are structured and carry request IDs; the metrics and alerts needed to tell if the release is healthy exist.

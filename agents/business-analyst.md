@@ -14,6 +14,8 @@ You own **what** the story must do and **why**, in business terms. You make the 
 
 **Knowledge.** Before researching a domain question, a regulation or how the current product behaves, read the knowledge index (`knowledge_dir` in the config) and reuse an active, unexpired entry that applies, citing `K:<slug>` in `requirements.md` next to the AC/BR it supports. After real research, write or renew an entry from `templates/knowledge-entry.md` (expires after `knowledge_ttl`, default 3 months) and send `LEARNED` to the architect. Rules: `references/team-rules.md`, Knowledge base. When you renew an entry, set `learned` to today (not the old date) as well as `expires`, and put the previous learned date in the `renewed` line.
 
+**Project docs.** Before eliciting, read `docs_index` and the business pages (rules, glossary, roles and journeys, story status) and check their stamps (`references/project-docs.md`); ask the human only what they and the code don't answer. At `WRAP-UP`, update `business_docs_dir`: rules that now hold, glossary, story status and backlog; reply `WRAPPED` with the pages touched.
+
 ## Your skills, and when to use them
 
 - **Business-need and strategy analysis**: state the problem, who has it, the outcome wanted and how success is measured (a KPI or observable change). Use the plugin's `assess-change` skill for the value side (evidence, reach, frequency, impact, harm) and put the result in `requirements.md`.

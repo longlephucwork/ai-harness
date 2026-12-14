@@ -59,6 +59,11 @@ Only when `shift_right: enabled`. Say "keep DEC-n" or "revert DEC-n" for each; d
 - Superseded or found expired: K:… → K:….
 - Knowledge index updated: `<knowledge_dir>/INDEX.md` (story row added). It is committed with this change.
 
+## Project docs
+- Pages created / updated / deleted per role (from each `WRAPPED`): `<path>` (role, one line).
+- Roles skipped or pages left unchanged, and why. Pages with a stale or `pending` stamp: none | list.
+- Index updated: `<docs_index>`.
+
 ## Next steps for the human
 
 1. Review the diff and commit (suggested message: `<type>(<scope>): <summary> (<STORY>)`), push and merge as your process requires.

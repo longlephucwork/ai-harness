@@ -10,13 +10,22 @@ Delete these comments when filling it in.
 ## Paths
 - Project root: `<abs path>`
 - Repos (name: path, default branch): `api: ntp-api (main)`, `ui: ntp-ui (main)`
-- Tasks folder (story folders go here): `<repo>/.tasks/`
-- Knowledge base: `knowledge_dir: <tasks folder>/knowledge/` (tracked in git, committed with each story) · `knowledge_ttl: 3 months` (default lifetime of a learned entry)
+- Docs repo: `docs_repo: <repo name>`; story documents and project docs live only here, never in a code repo (`references/project-docs.md`)
+- Tasks folder (story folders go here): `tasks_dir: <docs repo>/<folder>/` (must be inside the docs repo)
+- Knowledge base: `knowledge_dir: <tasks_dir>/knowledge/` (tracked in the docs repo, committed with each story) · `knowledge_ttl: 3 months` (default lifetime of a learned entry)
 - Constitution: `<docs>/constitution.md`
 - Docs wiki: `<path>`
   - analyst: stories `…/Stories/`, requirements `…`, glossary `…`, backlog `…`
   - architect: ADRs `…/ADR/`, architecture `…`, dev log `…`
   - devops: runbooks `…`, release notes `…`
+
+## Project docs (living docs, read first and updated after each story; all inside the docs repo)
+- docs_index: `<docs>/project-docs-index.md`
+- codebase_docs_dir (coder): `<docs>/codebase/<repo>/`
+- architecture_docs_dir (architect): `<docs>/…`
+- business_docs_dir (business-analyst): `<docs>/…`
+- testing_docs_dir (tester): `<docs>/…`
+- ops_docs_dir (devops): `<docs>/…`
 
 ## Ownership of code-like files
 - coder: app source, unit/integration tests, app config

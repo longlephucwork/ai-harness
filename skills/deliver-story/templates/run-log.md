@@ -17,10 +17,10 @@ Runs: <n> | bugs found/fixed/open: <n>/<n>/<n> | plan changes: PC-1..PC-n | deci
 Gate or question, the human's words verbatim, time.
 
 ## Docs written
-Path, owner role, one line on what changed.
+Project-doc pages and story files: path, owner role, one line on what changed. Story files are in the docs repo only; confirm none in a code repo.
 
 ## Commits
-Repo, branch, subject line (the hash is in `git log`; this file is committed with the change). Nothing pushed, merged, tagged or deployed unless the human said so below.
+Repo (docs repo last), branch, subject line, code commit hashes used for the doc stamps (the hash is in `git log`; this file is committed with the change). Nothing pushed, merged, tagged or deployed unless the human said so below.
 
 ## Agents closed
 Role, how it was closed, confirmation received (`CLOSED`) or not.

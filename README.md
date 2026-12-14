@@ -38,7 +38,7 @@ You don't need a full story run to use one role. These skills run a single role 
 - **Tester** derives a risk-based test strategy and cases from the requirements, agrees with the coder which run as unit/API tests, and tests in the browser and with curl until everything passes.
 - **DevOps** reviews operability, prepares the release (checks, migrations, rollback) and, only when the config sets `deployment: enabled`, deploys each environment. Deployment is off by default.
 
-The last step (wrap-up) has every agent write its pending docs and logs, writes a `run-log.md`, commits the whole story on the story branch once you approve at the diff review (push, merge and deploy stay separate asks), then closes all agents.
+The last step (wrap-up) has every agent write its pending docs and logs, writes a `run-log.md`, commits the whole story on the story branch once you approve at the diff review (push, merge and deploy stay separate asks), then closes all agents. Story documents live in the docs repo, never in a code repo, and each role updates living project docs there (coder: codebase; architect: architecture; analyst: business; tester: testing; devops: ops) that later stories read instead of rescanning the code.
 
 ### Scoping: which agents run
 
