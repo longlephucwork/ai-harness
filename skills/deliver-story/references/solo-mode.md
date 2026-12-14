@@ -31,7 +31,9 @@ Roles `skipped` or not started (`optional`) in `scope.md` are left out and colla
 | 11 | analyst acceptance against `requirements.md`; architect final review of the diff | `ACCEPTED`, `DESIGN-OK final` |
 | 12 | devops release checks and `release-plan.md`, if in scope | `RELEASE-READY` |
 | 13 | architect: `delivery-summary.md`, knowledge index row | `DELIVERED` |
+| 13b | each hat with pending docs writes them (analyst: stories, glossary; architect: ADRs, architecture; devops: runbooks, release notes); log `WRAPPED` | `WRAPPED` |
 | 14 | **Gate 2**: present the summary, `git status` and diff; ask about commit. Gate 3 only if `deployment: enabled`. | |
+| 15 | after the human's commit OK: write `run-log.md` (`templates/run-log.md`, coordinator), then commit everything the story produced on the story branch, one commit per repo. No agents to close; say so in the log. Push, merge, tag, PR and deploy stay separate asks. | `CLOSED` |
 
 Questions and changes during the work (`QUESTION`, `PLAN-GAP`, `CHANGE-REQUEST`, `DESIGN-CHANGE`, `ROLE-REQUEST`) are hat switches to the architect, who logs a `PC-n` as usual. A role missing from scope is added the same way: the architect logs the `PC-n`, you create that role's files and wear its hat from then on.
 

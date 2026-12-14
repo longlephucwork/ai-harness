@@ -4,7 +4,7 @@ Skills, agents, scripts and tools exported from [ai-self-learning](https://githu
 
 ## Contents
 
-- **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps, assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment)), deliver-story
+- **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps, assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment)), deliver-story, define-story, check-architecture, release
 - **Agents:** business-analyst (Sonnet), architect (Opus, lead), coder (Sonnet), tester (Sonnet), devops (Sonnet)
 
 Version 0.9.0.
@@ -16,6 +16,18 @@ This repo is also a one-plugin marketplace. In Claude Code:
     /plugin marketplace add <this repo: owner/repo, git URL or local path>
     /plugin install my-claude-plugin@my-claude-plugin
 
+## Run one agent on demand
+
+You don't need a full story run to use one role. These skills run a single role in your current session, talking to you directly (no coordinator, no other sessions), and write the same artifacts a story run would so `/deliver-story` can pick them up later:
+
+| Skill | Role | Use it to | Output |
+|---|---|---|---|
+| `/my-claude-plugin:define-story <idea or id>` | business analyst | turn an idea or ticket into a story with business rules and Given/When/Then ACs | `requirements.md` |
+| `/my-claude-plugin:check-architecture [scope] [focus]` | architect | check the application against industry standards (ISO 25010, OWASP ASVS, twelve-factor, resilience) and the project constitution | `architecture-review.md` |
+| `/my-claude-plugin:release <version> [prepare\|deploy <env>]` | devops | verify and prepare a release, and deploy to PRD only on your explicit go per environment | `release-plan.md` |
+
+`release` is manual only. It never deploys unless you ask for it, and each environment (production last, on its own) needs your go; credentials are never handled. For a persistent terminal session as one role instead, use `claude --agent my-claude-plugin:<role>`. Shared rules: `skills/deliver-story/references/standalone.md`.
+
 ## Deliver a story with up to five agents
 
 `/my-claude-plugin:deliver-story <story id>` (manual only: Claude never starts it on its own) runs one story from idea to a tested, accepted and deployed change. The session you run it in is the coordinator: it first assesses the change (story type and signals such as user-visible behavior, security, dependencies, config/infra, migrations) into a `scope.md` you confirm, then starts only the agents the story needs (architect and coder always; e.g. no business analyst for a technical story or vulnerability fix, no devops without release impact; any agent can be requested later). It starts them (as Claude desktop sessions, or `claude --agent my-claude-plugin:<role>` in five terminals), introduces them, and they message each other directly (or, with `/deliver-story <story> solo`, one session plays every role in turn: cheaper, no extra sessions, less independent testing):
@@ -25,6 +37,8 @@ This repo is also a one-plugin marketplace. In Claude Code:
 - **Coder** plans and writes clean, tested code inside the design and constitution.
 - **Tester** derives a risk-based test strategy and cases from the requirements, agrees with the coder which run as unit/API tests, and tests in the browser and with curl until everything passes.
 - **DevOps** reviews operability, prepares the release (checks, migrations, rollback) and, only when the config sets `deployment: enabled`, deploys each environment. Deployment is off by default.
+
+The last step (wrap-up) has every agent write its pending docs and logs, writes a `run-log.md`, commits the whole story on the story branch once you approve at the diff review (push, merge and deploy stay separate asks), then closes all agents.
 
 ### Scoping: which agents run
 

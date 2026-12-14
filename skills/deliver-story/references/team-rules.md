@@ -5,7 +5,7 @@ Shared by every role in a deliver-story run. The coordinator-only steps live in 
 ## Rules every agent follows
 
 0. **Only the agents in `scope.md` exist for this story.** Never message, wait for or cc a role that is `skipped` or not yet started; its duty goes where `scope.md` says. A missing need is a `ROLE-REQUEST` (Step 1), not a guess.
-1. **No commit, push, merge, tag, PR or deploy** without the human's explicit OK in chat for that action (and, for deploys, that environment). The coordinator forwards approvals verbatim.
+1. **No commit, push, merge, tag, PR or deploy** without the human's explicit OK in chat for that action (and, for deploys, that environment). The coordinator forwards approvals verbatim. The human's commit OK at Gate 2 lets the coordinator (only) make the story's commit at wrap-up; it covers nothing else.
 2. **Story branch, never the default branch.** The coder creates `story_branch` off the current HEAD; anything unexpected in `git status` is a question first.
 3. **One writer per file set** (table above). To change someone else's file, message its owner; changes to agreed documents go through the architect as `PC-n`.
 4. Coder doesn't touch docs or infra; tester doesn't change app code; analyst and architect write no code; DevOps doesn't change app logic.
@@ -66,6 +66,8 @@ ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-
 | RELEASE-PREP | devops | ACCEPTED | `RELEASE-READY` |
 | DELIVERY | architect | ACCEPTED + DESIGN-OK final + RELEASE-READY | `DELIVERED` (knowledge index updated with this story's row) |
 | Gate 2 | human | DELIVERED | human commits/merges (or tells an agent to) |
+| WRAP-UP | all started roles | DELIVERED | `WRAPPED` from each: pending docs and logs written |
+| COMMIT + CLOSE | coordinator | human's commit OK at Gate 2 + all `WRAPPED` | `run-log.md` written, change committed, `CLOSED` from each, sessions ended |
 | Gate 3 + DEPLOY | human; devops | `DEPLOY-GO <env>`, one per environment | `DEPLOYED <env>` / `ROLLED-BACK <env>` |
 
 **Scoped runs.** The states above apply to the roles in `scope.md`; a skipped role's states collapse into its replacement:
@@ -77,6 +79,8 @@ ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-
 
 **Deployment switch.** The config's `deployment` is `disabled` by default: DevOps reviews operability, runs the release checks and writes `release-plan.md`, and the workflow ends at Gate 2. Gate 3 and DEPLOY run only when the config says `deployment: enabled`.
 
-**Done** (Definition of Done, mirrors constitution; items owned by a skipped role are replaced as in Scoped runs): every AC/BR accepted by the analyst (or the architect when skipped); every non-struck `T-n` PASS or waived by the human; no open `BUG-n`; NFR targets measured; architecture review OK; new research recorded as knowledge entries and the story's row added to the knowledge index; coder self-checks green on final code; release plan ready; docs updated; delivery summary written. With deployment disabled the story ends at `DELIVERED` plus the human's commit. With it enabled, the story is **shipped** when DevOps reports `DEPLOYED production` (or the human stops at a lower environment).
+**Done** (Definition of Done, mirrors constitution; items owned by a skipped role are replaced as in Scoped runs): every AC/BR accepted by the analyst (or the architect when skipped); every non-struck `T-n` PASS or waived by the human; no open `BUG-n`; NFR targets measured; architecture review OK; new research recorded as knowledge entries and the story's row added to the knowledge index; coder self-checks green on final code; release plan ready; docs updated; delivery summary written; after the human's commit OK, `run-log.md` written, the change committed and all agents closed. With deployment disabled the story ends there. With it enabled, the story is **shipped** when DevOps reports `DEPLOYED production` (or the human stops at a lower environment).
+
+**Wrap-up.** The run ends with docs, log, commit and closure, in that order. On `DELIVERED` the coordinator sends `WRAP-UP`; each role writes the docs it owns that are still pending and saves its logs, then replies `WRAPPED`. The coordinator writes `run-log.md` (`templates/run-log.md`), shows the diff, and on the human's commit OK commits everything the story produced on the story branch (agents never commit; push, merge, tag, PR and deploy stay separate human asks). Then it sends `CLOSE`; a role replies `CLOSED` once nothing it owns is unsaved, and the coordinator ends the sessions. With deployment enabled, devops stays until its last environment is done. A role that gets `WRAP-UP` or `CLOSE` does only that, and no new work starts after `CLOSE`.
 
 **Stops early** with `BLOCKED` when a loop limit is hit, an unanswered `DEC-n` blocks all remaining work, the environment can't be fixed by the agents, or a deploy is rolled back twice.
