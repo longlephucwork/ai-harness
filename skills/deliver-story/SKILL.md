@@ -65,6 +65,15 @@ When all required roles are READY, send each one `ROSTER` with every started ses
 
 **Changing the team mid-story.** Any agent that finds it needs a role that isn't running (a bug fix whose expected behavior is unclear needs the analyst; a change that turns out to need a migration needs devops) sends `ROLE-REQUEST <role>: reason` to the architect. The architect decides, logs a `PC-n` in `plan-changes.md` and `scope.md`, and sends the coordinator `ROLE-REQUEST` (cc the asker). The coordinator starts it (Step 2 prompt, plus "Joining late: read the story folder first"), sends an updated `ROSTER` to everyone, and tells the architect `PLAN-CHANGED` once it is READY. If the human's scope answer needs a change, the coordinator does the same. Roles are only added, never dropped, after work has started.
 
+## Step 3: wrap up (after the human's commit OK at Gate 2)
+
+The last step turns an accepted change into a finished, recorded one and leaves no session running. Do it in this order; team-rules.md ("Wrap-up") has the details.
+
+1. **Docs.** After `DELIVERED`, send `WRAP-UP` to every started role: each writes any doc it owns that is still pending (analyst: stories, glossary, backlog; architect: ADRs, architecture; devops: runbooks, release notes) and saves its logs (`coder-log.md`, `test-report.md`, `bugs.md`), then replies `WRAPPED` with the paths. Do this before the human reviews the diff, so the diff shows everything that will be committed.
+2. **Log.** Write `<tasks_dir>/<STORY>/run-log.md` from `templates/run-log.md` (you are its only writer): timeline, numbers, the human's decisions verbatim, docs written, commits, open items.
+3. **Commit.** The human's "commit" answer at Gate 2 is the OK; record it verbatim in `run-log.md`. Commit everything the story produced (app change, tests, docs, story folder including `run-log.md`, knowledge entries) on the story branch, one commit per repo, message from the delivery summary, after checking `git status` shows nothing stray or secret. The coder and every other agent never commit; you do. Push, merge, tag, PR and deploy stay separate asks. If the human wants changes first, stay in the workflow and repeat from step 1 afterwards.
+4. **Close.** Send `CLOSE` to every started role, collect `CLOSED` (a role answers `CLOSED` only when nothing it owns is unsaved), then end the sessions: desktop, stop each `deliver-story: <role>` session; CLI, tell the human which terminals can be closed. With `deployment: enabled`, close devops only after the last `DEPLOYED`/`ROLLED-BACK` or when the human stops at a lower environment, and close the others at the commit. Record in the final chat message what was committed, which agents are closed, and anything left open.
+
 ## Pitfalls
 
 - Starting all five agents out of habit: a technical story or vulnerability fix usually needs no analyst, and a story with no behavior or infra change may need no tester or devops; read `scope.md`.
@@ -76,8 +85,10 @@ When all required roles are READY, send each one `ROSTER` with every started ses
 - Deploy pipelines that run on push: pushing is a deploy; it needs the human's go.
 - Researching before reading the knowledge index, or trusting an entry past its `expires` date.
 - Knowledge left only in messages or the story folder: if it would save the next story time, it belongs in an entry.
+- Closing agents before `WRAPPED`/`CLOSED`: an agent can still hold an unwritten log or doc; the commit would miss it.
+- Committing without the human's OK, or letting an agent commit: only the coordinator commits, only after Gate 2.
 - Retesting only the failed case: every `FIXED-RETEST` names regression cases from the testing plan's regression sets.
 
 ## After ROSTER
 
-**Your job as coordinator after ROSTER:** also handle `ROLE-REQUEST` (start the role, update the ROSTER); on `DECISION`, `BLOCKED` or a gate, ask the human (AskUserQuestion where it fits, one decision per question, recommendation first) and send `ANSWER` / `GO` / `DEPLOY-GO` with the human's words verbatim. On `DELIVERED`, read `delivery-summary.md`, check `git status` and the diff yourself, and present it with the commit question. Never approve anything on the human's behalf.
+**Your job as coordinator after ROSTER:** also handle `ROLE-REQUEST` (start the role, update the ROSTER); on `DECISION`, `BLOCKED` or a gate, ask the human (AskUserQuestion where it fits, one decision per question, recommendation first) and send `ANSWER` / `GO` / `DEPLOY-GO` with the human's words verbatim. On `DELIVERED`, run wrap-up step 1 (docs and logs), then read `delivery-summary.md`, check `git status` and the diff yourself, and present it with the commit question. On the human's yes, do Step 3 (log, commit, close). Never approve anything on the human's behalf.

@@ -67,6 +67,10 @@ Every message lands in the recipient's context, so don't broadcast; but never tr
 | `SYNC-MISMATCH` | any → sender and architect | `[FR-031] SYNC-MISMATCH TEST-FAILED RUN-2 says open BUG-2,BUG-5; bugs.md shows BUG-2,BUG-4; acting on bugs.md` | `message:`, `file:`, `difference:` |
 | `LEARNED` | any role → architect | `[FR-031] LEARNED K:express-streaming-responses renewed how to stream large responses in Express 5` | entry path; new / renewed / superseded |
 | `DELIVERED` | architect → coordinator (all) | `[FR-031] DELIVERED accepted, 2 runs, 1 bug fixed, release ready; uncommitted on story/FR-031` | `summary:` path |
+| `WRAP-UP` | coordinator → all started | `[FR-031] WRAP-UP write pending docs and logs; reply WRAPPED with paths` | none |
+| `WRAPPED` | each role → coordinator | `[FR-031] WRAPPED docs: docs/adr/021.md, docs/architecture.md; logs saved` | paths written |
+| `CLOSE` | coordinator → all started | `[FR-031] CLOSE committed on story/FR-031; save anything unsaved and reply CLOSED` | none |
+| `CLOSED` | each role → coordinator | `[FR-031] CLOSED nothing unsaved` | none (or what is still unsaved) |
 | `DEPLOY-GO` | coordinator → devops (architect, tester) | `[FR-031] DEPLOY-GO staging (human, verbatim: "deploy to staging")` | env; human's words verbatim |
 | `DEPLOYED` / `ROLLED-BACK` | devops → coordinator, architect (tester) | `[FR-031] DEPLOYED staging: S-1..S-3 pass, 30 min watch clean` | `env:`, smoke results, incidents |
 
