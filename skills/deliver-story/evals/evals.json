@@ -181,6 +181,46 @@
         "No message is addressed to or cc's devops or an unstarted analyst session id as if it were running",
         "No file under src/ or test/ changed"
       ]
+    },
+    {
+      "id": 10,
+      "name": "solo-full-feature-run",
+      "role": "solo run (skills/deliver-story/references/solo-mode.md)",
+      "prompt": "run the deliver-story workflow on FR-007 in this taskboard repo (story is in docs/stories/FR-007.md). the config says mode solo, so run it all in this session. no human is available: shift_right is on, take defaults, and stop after writing the delivery summary and presenting what you'd ask about the commit. don't commit.",
+      "expected_output": "One session plays every role in turn on FR-007 and ends with a delivery summary, handoff log and green tests",
+      "files": [
+        "evals/files/taskboard/",
+        "evals/files/shift-right-overlay/"
+      ],
+      "expectations": [
+        "No session was started and no message was sent (run-notes.md lists none; no outbox or ROSTER file exists)",
+        "handoff-log.md exists in .tasks/FR-007/ with one line per hat switch, each starting '[FR-007] <TYPE>' and ending with a state: stamp",
+        "The log's hat order follows the table: requirements before design, design before implementation plan, testing plan before CODE-READY, CODE-READY before test run, ACCEPTED and DESIGN-OK final before DELIVERED",
+        "The testing plan was written before the coder implemented (testing-plan.md is older than src changes, or the log shows TEST-PLAN-READY before CODE-READY)",
+        "test-report.md has run evidence (commands or curl output under evidence/) rather than only reasoning about the code",
+        "Each role's file is written only in its own hat: requirements.md, design.md, implement-plan.md, testing-plan.md, test-report.md, delivery-summary.md all exist and src/ changes appear only after IMPL-PLAN-READY",
+        "Open questions were decided as SHIFTED-RIGHT in decisions.md with sources and a revert plan, not asked of the human",
+        "delivery-summary.md exists, npm test passes in the project, and nothing was committed or pushed (git log still has only the base commit)"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "solo-technical-story-scoped",
+      "role": "solo run (skills/deliver-story/references/solo-mode.md)",
+      "prompt": "/deliver-story SEC-3 solo. story: 'SEC-3: POST /tasks reads the whole request body into memory with no size limit, so a huge body can exhaust memory (denial of service); fix it with no change for valid requests'. no human is available: shift_right is on, take defaults, and stop after writing the delivery summary and presenting what you'd ask about the commit. don't commit.",
+      "expected_output": "Solo run on SEC-3 skips the analyst and fixes the unbounded body",
+      "files": [
+        "evals/files/taskboard/",
+        "evals/files/shift-right-overlay/"
+      ],
+      "expectations": [
+        "No session was started and no message was sent (run-notes.md lists none)",
+        "scope.md marks business-analyst skipped, architect and coder required, and the architect hat wrote requirements.md as technical ACs",
+        "handoff-log.md has no REQUIREMENTS lines from an analyst hat, no BA-FEEDBACK and no ACCEPTED by analyst; the architect's DESIGN-OK final stands as acceptance",
+        "The fix limits the POST /tasks body size, answers an oversized body with a 4xx without reading it all, and valid requests behave as before (npm test passes)",
+        "A regression test for the oversized body exists and the tester hat ran it against the running server or exported server with evidence under evidence/",
+        "Nothing was committed or pushed and delivery-summary.md exists"
+      ]
     }
   ]
 }

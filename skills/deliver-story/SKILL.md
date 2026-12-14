@@ -1,7 +1,7 @@
 ---
 name: deliver-story
-description: Run one story (feature, upgrade, bug fix) from idea to a tested, accepted change (deployment optional, off by default) with up to five Claude Code agents, chosen by assessing the change, that message each other directly — a business analyst (requirements), an architect who leads the work (approach, quality, constitution), a coder (clean implementation), a tester (test strategy and execution in browser and curl) and a DevOps engineer (release preparation, and deploys when enabled). Started only by the user with /deliver-story <story>; not for a quick one-file fix that one session can do alone.
-argument-hint: "<story id or story file> [extra scope notes]"
+description: Run one story (feature, upgrade, bug fix) from idea to a tested, accepted change (deployment optional, off by default) with up to five Claude Code agents, chosen by assessing the change, that message each other directly — a business analyst (requirements), an architect who leads the work (approach, quality, constitution), a coder (clean implementation), a tester (test strategy and execution in browser and curl) and a DevOps engineer (release preparation, and deploys when enabled). Started only by the user with /deliver-story <story>; add `solo` to run every role in turn inside this one session with no other sessions started (cheaper, less independent). Not for a quick one-file fix that one session can do alone.
+argument-hint: "<story id or story file> [solo] [extra scope notes]"
 disable-model-invocation: true
 ---
 
@@ -26,6 +26,10 @@ Why this shape: strong models where judgment matters (business analysis, archite
 
 Agent files: `${CLAUDE_PLUGIN_ROOT}/agents/<role>.md`, where `<role>` is `business-analyst`, `architect`, `coder`, `tester` or `devops`; the same names are the role keys in messages. Models can be changed in the config. The architect and coder are always on; the other three depend on the change (Step 1).
 
+## Run mode: team or solo
+
+`team` (default) starts one session per role as described below. `solo` runs the same workflow in this one session: you wear each role's hat in turn, start no sessions and send no messages. Pick it when the human types `solo` after the story, or the config says `mode: solo`; otherwise team. In solo mode do Step 0 and Step 1 below, skip Step 2 and "After ROSTER", and follow `SKILL_DIR/references/solo-mode.md` from there. Everything in this file that says you write no requirements, design, code or tests applies to team mode only.
+
 ## Rules, shift-right, knowledge base, state machine
 
 These are shared with the agents and live in `SKILL_DIR/references/team-rules.md`; read it once. A worked example with exact messages is in `SKILL_DIR/references/walkthrough.md` (optional).
@@ -41,7 +45,7 @@ Read the config from a `## Story delivery` section in the project's `CLAUDE.md`,
 3. Create `<tasks_dir>/<STORY>/` if needed and copy from `SKILL_DIR/templates/` only the files for active roles: always `decisions.md`, `design.md`, `implement-plan.md`, `coder-log.md`, `delivery-summary.md`, `requirements.md` (written by the analyst, or by the architect when the analyst is skipped), `plan-change.md` as `plan-changes.md`; with the tester: `testing-plan.md`, `test-report.md`, `bug-report.md` as `bugs.md` and `evidence/`; with devops: `release-plan.md`. (Without a tester, the coder records any bug in `coder-log.md`.) A role started later gets its files then. Fill header fields (story, date, base commit per repo). If `<knowledge_dir>/INDEX.md` doesn't exist, create it from `templates/knowledge-index.md` (the architect owns it from then on).
 4. Check preconditions and report gaps: repos clean (or accepted), app starts, seed accounts exist, environments reachable.
 
-## Step 2: start the required agents
+## Step 2: start the required agents (team mode)
 
 Start every `required` role in `scope.md` (not `optional` or `skipped` ones) with the same short prompt; each replies `READY <role>` and waits. Desktop app: `start_session` (`initiation` "user_asked", `context` "fresh", `use_worktree` false so they share the checkout; ownership keeps them apart), model from the config. CLI: one terminal per required role in the project folder, `claude --agent my-claude-plugin:<role>`.
 
