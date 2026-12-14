@@ -26,6 +26,20 @@ This repo is also a one-plugin marketplace. In Claude Code:
 - **Tester** derives a risk-based test strategy and cases from the requirements, agrees with the coder which run as unit/API tests, and tests in the browser and with curl until everything passes.
 - **DevOps** reviews operability, prepares the release (checks, migrations, rollback) and, only when the config sets `deployment: enabled`, deploys each environment. Deployment is off by default.
 
+### Scoping: which agents run
+
+Before starting anyone, the coordinator assesses the change and writes `<tasks>/<STORY>/scope.md`: a profile (user-visible behavior, unclear behavior, UI/API change, security, dependency change, config/infra/CI, migration, behavior-must-stay-the-same) and a status per role, which you confirm in one question.
+
+| Story type | Business analyst | Tester | DevOps |
+|---|---|---|---|
+| Feature | required | required | optional |
+| Bug fix | optional (required if expected behavior is unclear) | required | optional |
+| Technical (refactor, upgrade, performance) | skipped | required | optional |
+| Vulnerability fix | skipped | required | required if a dependency or config changes |
+| Infra/config | skipped | optional | required |
+
+The architect and coder always run. DevOps becomes required when a dependency, config/infra/CI file or migration changes. When a role is skipped, its duty moves: the architect writes `requirements.md` as technical ACs and its final review counts as acceptance (no analyst); the coder runs the design's checks and logs them (no tester); the architect notes "no release impact" (no DevOps). If a skipped or optional role turns out to be needed, any agent sends `ROLE-REQUEST` to the architect, who logs a plan change and asks the coordinator to start it; roles are added, never dropped, mid-story. Set `scope: all` in the config to always run all five.
+
 Set `shift_right: enabled` (off by default) to let the architect settle open questions itself by research, choosing the option most sources recommend with the least effort; each is marked shifted right for your later review and can be reverted on request. Otherwise decisions and the gates (design approval, commit/merge, and deploy per environment when enabled) go to you; nothing is committed, merged or deployed without your OK.
 
 - Workflow, rules, state machine and a worked example: `skills/deliver-story/SKILL.md`
