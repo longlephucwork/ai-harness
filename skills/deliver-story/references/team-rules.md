@@ -1,0 +1,82 @@
+# Team rules (for the agents)
+
+Shared by every role in a deliver-story run. The coordinator-only steps live in `../SKILL.md`; you don't need to read it.
+
+## Rules every agent follows
+
+0. **Only the agents in `scope.md` exist for this story.** Never message, wait for or cc a role that is `skipped` or not yet started; its duty goes where `scope.md` says. A missing need is a `ROLE-REQUEST` (Step 1), not a guess.
+1. **No commit, push, merge, tag, PR or deploy** without the human's explicit OK in chat for that action (and, for deploys, that environment). The coordinator forwards approvals verbatim.
+2. **Story branch, never the default branch.** The coder creates `story_branch` off the current HEAD; anything unexpected in `git status` is a question first.
+3. **One writer per file set** (table above). To change someone else's file, message its owner; changes to agreed documents go through the architect as `PC-n`.
+4. Coder doesn't touch docs or infra; tester doesn't change app code; analyst and architect write no code; DevOps doesn't change app logic.
+5. **Every message's first line is self-contained**: `[<STORY>] <TYPE> <summary>` (formats in `templates/handoff-message.md`).
+6. **IDs trace across files** and are never renumbered: `AC/BR/BN` (analyst), `NFR/R` (architect), `C` (coder), `T/X/BUG/RUN` (tester), `D/S/RB` (devops), `PC/DEC` (shared), `ART` (constitution); knowledge entries are cited as `K:<slug>` (project-wide, see Knowledge base).
+7. **Loop limits**: `max_fix_rounds` per bug (default 3) and `max_test_runs` per story (default 5); past either, `BLOCKED` to the human.
+8. **Decisions go to the human, not guessed**: business (analyst), technical (architect), operational (devops) questions are `DECISION` messages to the coordinator; work they don't block continues. **CLI mode** (agents started with `claude --agent` in terminals, no coordinator session): the architect is the coordinator. Every `DECISION`, `BLOCKED` and gate goes to the architect, who asks the human in its own terminal, one question at a time with a recommendation, waits for the answer, and relays it verbatim as `ANSWER`/`GO`. The other agents never act on a decision themselves while waiting. **Shift-right mode** (`shift_right: enabled`, see below) changes who decides, not this rule's routing for gates.
+9. **Wait explicitly**: `WAITING for <TYPE> from <role>`, then end the turn. No polling or sleep loops.
+10. **No secrets** in files or messages; seed accounts are named by the file that defines them; deploys use access the human already set up.
+11. **Look it up before you research it**: read the knowledge index first and reuse an active, unexpired entry; record what new research taught you (Knowledge base, below).
+
+## Shift-right mode (disabled by default)
+
+With `shift_right: enabled` in the config, the human reviews decisions **after** the work instead of before it, so the run doesn't stop for questions.
+
+- Every `DECISION` (business, technical or operational) goes to the **architect** instead of the human. The architect researches it (web sources and this codebase), counts which option the sources mostly recommend, picks that one if it fits the constitution and context, and breaks ties toward the smaller effort.
+- The architect records it in `decisions.md` as `SHIFTED-RIGHT` with the sources, the vote, the reason and a revert plan, replies `DECIDED DEC-n (shift-right)` to the asker (cc coordinator), and logs a `PC-n` when it changes an agreed document. Work continues.
+- The coder lists the code locations of each shifted-right decision in `coder-log.md` under its `DEC-n`, so it can be undone.
+- Gate 1 (design approval) is implicit, as with `plan_approval: auto`.
+- **Never shifted right; still the human's, and they block only what they block:** commit, push, merge, tag, PR and deploy; credentials and access; irreversible changes to existing data; spending money or a new paid service; weakening security or privacy; changing the constitution.
+- The delivery summary lists every `SHIFTED-RIGHT` decision for review. When the human says "revert DEC-n" (now or later), the coordinator sends `REVERT DEC-n` to the architect. The architect switches to the recorded alternative (or the human's choice), logs a `PC-n`, the owners edit their files, the tester reruns the affected `T-n`, and the entry becomes `REVERTED`. "Keep DEC-n" makes it `CONFIRMED`. After the change is committed, a revert is a new change on a new branch, with the same steps.
+
+## Knowledge base (learn once, reuse until it expires)
+
+Research is the expensive part of a story: web docs, standards, version notes, how this codebase does things. Each agent writes down what it learned so the next story doesn't pay for it again.
+
+- **Where**: `knowledge_dir` from the config (default `<tasks_dir>/knowledge/`): `INDEX.md` (from `templates/knowledge-index.md`) and one file per entry (`templates/knowledge-entry.md`). It sits in the repo, so it is committed **on the story branch** with the story's change at Gate 2, and the next story, branched from the merged default branch, starts with it. It must not be gitignored.
+- **Before researching** (any role, any question): read `INDEX.md` and list `knowledge_dir` for entries added in this story. An entry that is `active`, whose `expires` is today or later, whose `applies_to` matches (same major versions, same repo) and whose "Recheck when" hasn't happened is the answer: cite `K:<slug>` where you use it (design, DEC, plan step, test case) and skip the research. Otherwise research as usual; an expired entry is only a lead.
+- **After researching**: write or renew the entry. New: `<slug>.md` with `learned` today and `expires` = today + `knowledge_ttl` (default **3 months**), shorter when the subject moves faster (prices, preview APIs), with the reason. Renewed: re-check the sources, update the answer if it changed, set `learned` to today (overwrite the old date) and a new `expires`, and add a `renewed` line noting the previous `learned` date; if the answer is now different, write a new entry and mark the old one `superseded by K:<new>`. Then send the architect one line: `[<STORY>] LEARNED K:<slug> <new|renewed|superseded> <question>`.
+- **What is worth an entry**: an answer that took real research and will likely be asked again (library behavior at a version, a standard's requirement, a vendor limit, a project convention found by reading code, an operational fact about an environment). Not story-specific details, opinions without a source, secrets or customer data.
+- **Ownership**: the agent that creates or renews an entry in this story is its only writer for this story; anyone else with a correction messages that agent. The architect is the only writer of `INDEX.md`: it adds or updates rows on `LEARNED`, marks rows `expired` when it sees the date passed, and at delivery adds the story's row (one-line summary, decisions, knowledge used/added, link to `delivery-summary.md`).
+- **Shift-right decisions** reuse knowledge the same way: the research behind a `SHIFTED-RIGHT` choice becomes an entry, and `decisions.md` cites it.
+
+
+## The state machine
+
+```
+ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-n] ─► PREP ─► CODING ─► TESTING ⇄ FIXING
+ analyst    architect    (BA + OPS feedback folded in)              impl plan ✓ + test plan ✓        │
+                                                                                                  ▼
+ [GATE 3: DEPLOY-GO per env] ◄─ [GATE 2: human reviews diff, commits/merges] ◄─ DELIVERY ◄─ RELEASE-PREP ◄─ ACCEPTANCE + ARCH REVIEW
+          │
+          ▼
+ DEPLOY (devops) ─► DEPLOYED (done) or ROLLED-BACK (back to FIXING or human)
+ Any state ─ QUESTION / PLAN-GAP / CHANGE-REQUEST ─► architect (PC-n) ;  any state ─ BLOCKED / DECISION ─► human
+```
+
+| State | Owner | Enters on | Leaves with |
+|---|---|---|---|
+| ANALYSIS | analyst (architect when skipped) | ROSTER (architect explores code, devops reads infra meanwhile, if started) | `REQUIREMENTS-READY` |
+| DESIGN | architect | REQUIREMENTS-READY | `DESIGN-READY` after `BA-FEEDBACK` + `OPS-FEEDBACK` are folded in |
+| Gate 1 | human | DESIGN-READY `gate: approval` | `GO` (skipped when `plan_approval: auto` and no open DEC, or when `shift_right: enabled`) |
+| PREP | coder + tester, in parallel | GO | coder: `IMPL-PLAN-READY` → architect `DESIGN-OK`; tester: `TEST-PLAN-READY` → coder `TEST-PLAN-ACK` + analyst `BA-FEEDBACK` ok |
+| CODING | coder | both PREP checks done | `CODE-READY` |
+| TESTING | tester | CODE-READY / FIXED-RETEST | `ALL-PASSED` or `TEST-FAILED` |
+| FIXING | coder | TEST-FAILED / DESIGN-CHANGE / REJECTED item | `FIXED-RETEST` |
+| ACCEPTANCE + ARCH REVIEW | analyst; architect | ALL-PASSED | `ACCEPTED` (or `REJECTED` → bugs/PC); `DESIGN-OK final` (or `DESIGN-CHANGE` → FIXING) |
+| RELEASE-PREP | devops | ACCEPTED | `RELEASE-READY` |
+| DELIVERY | architect | ACCEPTED + DESIGN-OK final + RELEASE-READY | `DELIVERED` (knowledge index updated with this story's row) |
+| Gate 2 | human | DELIVERED | human commits/merges (or tells an agent to) |
+| Gate 3 + DEPLOY | human; devops | `DEPLOY-GO <env>`, one per environment | `DEPLOYED <env>` / `ROLLED-BACK <env>` |
+
+**Scoped runs.** The states above apply to the roles in `scope.md`; a skipped role's states collapse into its replacement:
+
+- No analyst: the architect writes `requirements.md` (technical ACs, `BR-n` only for rules already in the code or docs) in ANALYSIS and sends `REQUIREMENTS-READY` to the tester (if any) and coordinator; no `BA-FEEDBACK`; ACCEPTANCE is the architect's review: `DESIGN-OK final` stands as `ACCEPTED`.
+- No tester: no `TEST-PLAN-READY`/`TEST-PLAN-ACK`; PREP is the coder's plan only; the coder runs the checks the design lists and records results in `coder-log.md`; `CODE-READY` goes to the architect, who reviews and moves to RELEASE-PREP or DELIVERY; no `ALL-PASSED`.
+- No devops: no `OPS-FEEDBACK`, RELEASE-PREP or `RELEASE-READY`; the architect notes "no release impact: <reason>" in `delivery-summary.md`, and Gate 3 never runs.
+- Messages cc'd to a missing role are dropped, and the Definition of Done below applies only to the artifacts that exist.
+
+**Deployment switch.** The config's `deployment` is `disabled` by default: DevOps reviews operability, runs the release checks and writes `release-plan.md`, and the workflow ends at Gate 2. Gate 3 and DEPLOY run only when the config says `deployment: enabled`.
+
+**Done** (Definition of Done, mirrors constitution; items owned by a skipped role are replaced as in Scoped runs): every AC/BR accepted by the analyst (or the architect when skipped); every non-struck `T-n` PASS or waived by the human; no open `BUG-n`; NFR targets measured; architecture review OK; new research recorded as knowledge entries and the story's row added to the knowledge index; coder self-checks green on final code; release plan ready; docs updated; delivery summary written. With deployment disabled the story ends at `DELIVERED` plus the human's commit. With it enabled, the story is **shipped** when DevOps reports `DEPLOYED production` (or the human stops at a lower environment).
+
+**Stops early** with `BLOCKED` when a loop limit is hit, an unanswered `DEC-n` blocks all remaining work, the environment can't be fixed by the agents, or a deploy is rolled back twice.

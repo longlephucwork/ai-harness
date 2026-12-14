@@ -20,6 +20,19 @@ In CLI mode (no coordinator session) read "coordinator" as the architect.
 
 Roles: `business-analyst`, `architect`, `coder`, `tester`, `devops`, `coordinator` (talks to the human). Only the roles in `scope.md` are running: never send to, cc or wait for a skipped or unstarted role (a cc to one is dropped).
 
+## Keep messages cheap without losing state
+
+Every message lands in the recipient's context, so don't broadcast; but never trade away correctness. The file is the record, the message is the pointer.
+
+- **Write the file first, then send.** A message that announces a bug, plan change, decision, scope change or test result is sent only after the owner has written it to the story folder (`bugs.md`, `plan-changes.md`, `decisions.md`, `scope.md`, `test-report.md`). Line 1 carries the IDs, so the recipient can open the exact entry; nothing is only in a message.
+- **The table's cc's are the required floor for these state-changing types; keep them all:** `TEST-FAILED`, `FIXED-RETEST`, `CODE-READY`, `ALL-PASSED`, `REJECTED`, `DESIGN-CHANGE`, `PLAN-CHANGED`, `DECIDED`/`ANSWER`, `ROLE-REQUEST`, `BLOCKED`. Dropping a cc here is what lets the coder, tester and architect disagree about which bugs are open.
+- **Trim only on informational types** (`READY`, `TEST-PLAN-ACK`, `BA-FEEDBACK` ok, `OPS-FEEDBACK` ok, `LEARNED`, `OPS-CHANGE`): send to the roles that act on it; others read the folder when they need it. The coordinator is cc'd only where the table lists it.
+- **Sync stamp on every state-changing message.** Field line `state:` lists the counts and IDs the sender's file shows right now: `open bugs: BUG-2,BUG-5 | closed: BUG-1 | RUN-3 | PC: 1..4 | DEC open: DEC-2`. Include only the families the message touches, but always the full list for those (never "and the rest").
+- **Receiver verifies before acting.** Compare the stamp with the file named in it. If they differ, or the recipient's own record differs, do not act on the message: send `SYNC-MISMATCH` (below) to the sender and the architect, and continue only on what the file says. The file always wins.
+- **When unsure whether to cc, cc.** An extra cc costs tokens; a missing one costs a wrong bug list.
+- **Messages never carry a fact that isn't in a file.** If a message says something the story folder doesn't, the sender writes it to the right file first, or the fact doesn't exist.
+- **Pass IDs, not prose, but never drop a fact the recipient needs to act:** put severity, the failing `T-n` and the file path in line 1 or a field line; don't paste logs.
+
 ## Types
 
 | Type | From → to (cc) | Line 1 example | Required fields |
@@ -51,6 +64,7 @@ Roles: `business-analyst`, `architect`, `coder`, `tester`, `devops`, `coordinato
 | `ACCEPTED` / `REJECTED` | analyst → architect (devops, tester) | `[FR-031] ACCEPTED AC-1..AC-3 and BR-1..BR-4 met as a staff user would expect` | reasons citing AC/BR if rejected |
 | `RELEASE-READY` | devops → architect (coordinator) | `[FR-031] RELEASE-READY build, scans, migration dry run pass; strategy rolling; rollback RB-1..RB-2` | `checks:`, `envs:` |
 | `BLOCKED` | any → architect; architect → coordinator | `[FR-031] BLOCKED BUG-2 reopened 3 times (limit 3); need human: accept, descope T-6, or redesign` | `reason:`, `options:`, `counts:` |
+| `SYNC-MISMATCH` | any → sender and architect | `[FR-031] SYNC-MISMATCH TEST-FAILED RUN-2 says open BUG-2,BUG-5; bugs.md shows BUG-2,BUG-4; acting on bugs.md` | `message:`, `file:`, `difference:` |
 | `LEARNED` | any role → architect | `[FR-031] LEARNED K:express-streaming-responses renewed how to stream large responses in Express 5` | entry path; new / renewed / superseded |
 | `DELIVERED` | architect → coordinator (all) | `[FR-031] DELIVERED accepted, 2 runs, 1 bug fixed, release ready; uncommitted on story/FR-031` | `summary:` path |
 | `DEPLOY-GO` | coordinator → devops (architect, tester) | `[FR-031] DEPLOY-GO staging (human, verbatim: "deploy to staging")` | env; human's words verbatim |
