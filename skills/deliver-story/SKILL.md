@@ -50,10 +50,14 @@ You are the <ROLE> for story <STORY> in the deliver-story workflow.
 Read and follow your role file: ${CLAUDE_PLUGIN_ROOT}/agents/<role>.md
 Story folder: <tasks_dir>/<STORY>/   Config: <config path>
 Message formats: ${CLAUDE_PLUGIN_ROOT}/skills/deliver-story/templates/handoff-message.md
-Reply "READY <role>" and wait. I will send you the other agents' session ids.
+Reply "READY <role>" and wait. I will send you the exact names to use as SendMessage `to` for the other agents.
 ```
 
-When all required roles are READY, send each one `ROSTER` with every started session id, `-` for `skipped`/`optional` roles, and the `scope.md` path. That starts the analysis (the architect starts it when the analyst is skipped).
+When all required roles are READY, send each one `ROSTER` with every started session's exact address, `-` for `skipped`/`optional` roles, and the `scope.md` path. That starts the analysis (the architect starts it when the analyst is skipped).
+
+**Addresses.** Sessions can only be messaged by their displayed title, not by a short `name`. Start each desktop session with `title` `deliver-story: <role>`, run `ListAgents` once all are READY, and put those exact titles (quoted) in the ROSTER; tell agents to use them verbatim as `to`. Names invented in a start prompt don't resolve.
+
+**Token cost.** Desktop `start_session` sessions load every connected tool (about 25k tokens of MCP tools each) and ignore the agents' `tools:` allowlists. For the lean setup, use the CLI: one terminal per required role running `claude --agent my-claude-plugin:<role>`; the allowlist then applies and only the tester gets browser tools.
 
 **Changing the team mid-story.** Any agent that finds it needs a role that isn't running (a bug fix whose expected behavior is unclear needs the analyst; a change that turns out to need a migration needs devops) sends `ROLE-REQUEST <role>: reason` to the architect. The architect decides, logs a `PC-n` in `plan-changes.md` and `scope.md`, and sends the coordinator `ROLE-REQUEST` (cc the asker). The coordinator starts it (Step 2 prompt, plus "Joining late: read the story folder first"), sends an updated `ROSTER` to everyone, and tells the architect `PLAN-CHANGED` once it is READY. If the human's scope answer needs a change, the coordinator does the same. Roles are only added, never dropped, after work has started.
 
