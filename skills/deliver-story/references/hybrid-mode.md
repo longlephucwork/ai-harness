@@ -11,9 +11,8 @@ Follow the step table in `solo-mode.md`, with these changes:
 | Solo step | Hybrid |
 |---|---|
 | 1-7 analyst, devops read, architect design, gate 1, coder plan, plan review | unchanged, in this session |
-| 8 tester plan, 9 coder implements, 10 tester runs | steps 9 first (this session implements and self-checks), then **one tester subagent** writes the testing plan and runs it (below) |
-| 10b fix loop | this session fixes; **resume the same tester** (`SendMessage` to it) to retest, instead of a new run |
-| 11 acceptance and final review | **one reviewer subagent** (below) |
+| 8 tester plan, 9 coder implements, 10 tester runs, 11 acceptance and final review | step 9 first (this session implements, runs the "break it" pass and self-checks), then the **tester and reviewer subagents start together** (below), because both only read the code and write their own files |
+| 10b fix loop | **one batched round**: collect every bug and review finding from both, fix them all together, then resume each subagent once for the changed parts |
 | 12-15 release checks, delivery, docs, gate 2, commit | unchanged, in this session; run `check_gate.py` before logging |
 
 ## The tester subagent (one run: plan, then run)
@@ -23,21 +22,21 @@ Spawn `Agent` with `subagent_type: my-claude-plugin:tester` after `CODE-READY` a
 ```
 You are the tester for story <STORY>. Read ${CLAUDE_PLUGIN_ROOT}/agents/tester.md.
 Story folder: <tasks_dir>/<STORY>/   Config: <config path>   Scope: <tasks_dir>/<STORY>/scope.md
-Hybrid mode: you are a subagent; don't use SendMessage, don't ask the human. Read "send X to Y" as: write the file, then append the one-line X entry to handoff-log.md.
+Hybrid mode: you are a subagent; don't use SendMessage, don't ask the human. Run every command under a timeout and stop servers you start. Cover the design's "Failure modes" section. Read "send X to Y" as: write the file, then append the one-line X entry to handoff-log.md.
 1. FIRST write testing-plan.md from requirements.md and the NFRs in design.md only. Do not open src/ or the diff until the plan is written. Any AC or BR you cannot turn into a test case (vague, untestable, contradictory) is not guessed at: list it under "Untestable requirements" in testing-plan.md and log `PLAN-GAP`.
 2. Then run the plan (curl or the browser as the config says; local only; stop any server you start by PID), write test-report.md, bugs.md, evidence/, and log ALL-PASSED or TEST-FAILED.
 3. Update your testing docs page; return your docs-index row in the reply, don't edit docs_index.
 Reply in at most 5 lines: the log line, bugs, files written.
 ```
 
-## The reviewer subagent (one run: acceptance and final review)
+## The reviewer subagent (architecture review in parallel, then acceptance)
 
-Spawn `Agent` with `subagent_type: my-claude-plugin:architect` after `ALL-PASSED` and a passing `all-passed` gate. It judges cold:
+Spawn `Agent` with `subagent_type: my-claude-plugin:architect` in the same message as the tester, after `CODE-READY`. It starts with part (b), the architecture review of the diff, while the tester runs; when the tester logs `ALL-PASSED` (and the `all-passed` gate passes) resume it with `SendMessage` for part (a), acceptance against `test-report.md`. It judges cold:
 
 ```
 You are the independent reviewer for story <STORY>. Read ${CLAUDE_PLUGIN_ROOT}/agents/architect.md and business-analyst.md (acceptance part only).
 Story folder: <tasks_dir>/<STORY>/   Config: <config path>
-Hybrid mode: you are a subagent; don't use SendMessage, don't ask the human, write no code.
+Hybrid mode: you are a subagent; don't use SendMessage, don't ask the human, write no code. You run beside the tester: report every finding in one pass (not one at a time), including design drift from `design.md`, the "Failure modes" section, and whether each regression test would fail without the fix.
 Read only requirements.md, design.md, decisions.md, the constitution, test-report.md and `git diff` on the story branch. Do NOT open coder-log.md or implement-plan.md unless a finding needs them.
 Assume it is wrong: look for the failing case first. (a) Acceptance: each AC/BR against test-report.md evidence, as a business user would judge. (b) Architecture review of the diff against design.md, NFRs and constitution.
 Write findings in a "Review" section of delivery-summary.md (numbered, citing AC/ART/NFR ids); log ACCEPTED/REJECTED and DESIGN-OK final/DESIGN-CHANGE in handoff-log.md. Reply in at most 5 lines.
@@ -45,7 +44,18 @@ Write findings in a "Review" section of delivery-summary.md (numbered, citing AC
 
 A `PLAN-GAP` for an untestable requirement comes back to this session: switch to the analyst hat, fix `requirements.md` (or raise a `DEC-n`), then resume the tester. This is the independent look at the requirements; no separate analyst run is needed.
 
-A `REJECTED` or `DESIGN-CHANGE` goes back to this session as a fix (hat switch to coder), then a re-run of the reviewer (resume it with `SendMessage`) for the changed parts.
+A `REJECTED` or `DESIGN-CHANGE` joins the same batched fix (hat switch to coder); resume the reviewer once with `SendMessage` for the changed parts.
+
+## Few rounds, not many
+
+The aim is one fix round, rarely two. What makes that work:
+
+- **Design lists the failure modes** (`edge-cases.md`) and the coder attacks its own diff with them before `CODE-READY`, so the independent checks find the leftovers, not the first obvious cases.
+- **Tester and reviewer run in parallel** on the same `CODE-READY` code. Wait for both before touching code.
+- **Fix in one batch.** Do not fix and retest bug by bug. Group findings by root cause (one fix often closes several), fix, run unit tests once, then resume each subagent once with the list of what changed. Retest and re-review only the changed parts plus the regression set.
+- **A second round is the limit** (a third goes to `BLOCKED`, or the remainder is a low-severity known limit recorded as a shifted-right `DEC-n` with the revert plan). A tester's "waived" is not a decision; you decide it in the architect hat.
+- **Prove before you decide.** A shifted-right choice that changes runtime behavior (a limit, a cap, a timeout) gets one quick measurement before it is logged (a 10-line script against the running app), so it isn't reverted later. DEC-3 on SEC-3 (a drain cap) lost the 413 for 22 of 72 requests and was reverted; one measurement would have shown it.
+- **Tests that hang cost more than any bug.** Run every test and server command under a timeout (`timeout 60`, or on macOS, which has none, `perl -e 'alarm 60; exec @ARGV' <cmd>`), and kill what you started. A leaked server fails fast, never waits.
 
 ## Notes
 
