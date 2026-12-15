@@ -29,7 +29,7 @@ Roles `skipped` or not started (`optional`) in `scope.md` are left out and colla
 | 9 | coder: implement, run self-checks | `CODE-READY` |
 | 10 | tester: run the plan, write evidence and bugs | `ALL-PASSED` or `TEST-FAILED` |
 | 10b | on `TEST-FAILED`: coder fixes, tester retests the failed case plus the plan's regression set | `FIXED-RETEST` then back to 10 |
-| 11 | analyst acceptance against `requirements.md`; architect final review of the diff | `ACCEPTED`, `DESIGN-OK final` |
+| 11 | (risky story: fresh-context reset first, see below) analyst acceptance against `requirements.md`; architect final review of the diff | `ACCEPTED`, `DESIGN-OK final` |
 | 12 | devops release checks and `release-plan.md`, if in scope | `RELEASE-READY` |
 | 13 | architect: `delivery-summary.md`, knowledge index row | `DELIVERED` |
 | 13b | each hat updates the project docs it owns (`references/project-docs.md`: coder codebase, architect architecture, analyst business, tester testing, devops ops) and the index; log `WRAPPED` | `WRAPPED` |
@@ -45,6 +45,7 @@ Author and tester separation is the point of the roles; in one session you keep 
 - **Tester hat starts from requirements, not from the code.** Build the plan and cases from `requirements.md`, `design.md` NFRs and the story, before opening the diff. Then run them as written; a case you wish you had written after seeing the code is an exploratory case `X-n`, logged as such.
 - **Test with the running thing**, as the tester role says (browser tools, curl, the real commands), never by reading your own code and concluding it works.
 - **Acceptance reads requirements and results, not `coder-log.md`.** The analyst hat checks each AC/BR against `test-report.md` evidence. The architect hat reads the diff cold against `design.md` and the constitution.
+- **Fresh-context review for risky stories.** When `scope.md` has S4 (security), S7 (irreversible data) or the story touches money, the author's context is the main source of bias, so reset before step 11: run the `all-passed` gate, log `ALL-PASSED`, then tell the human in one line: "Risky story: run /clear, then say `resume <STORY>` so acceptance and the final review start without the coding history." In the new context follow "Context and resuming" below and read only `scope.md`, `requirements.md`, `design.md`, `constitution`, `test-report.md` and the diff; leave `coder-log.md` and `implement-plan.md` closed until a finding needs them. It costs one reset and re-reading those files, far less than a second agent. With no human to ask (unattended), skip the reset and write "fresh-context review skipped: unattended" in `delivery-summary.md`.
 - **Assume it is wrong** when wearing tester, analyst or architect: look for the failing case first.
 - **Bugs get written down before they are fixed**: tester hat adds `BUG-n` to `bugs.md` with evidence, then the coder hat fixes. No silent fixes during testing.
 
