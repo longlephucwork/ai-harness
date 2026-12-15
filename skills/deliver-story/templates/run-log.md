@@ -3,7 +3,7 @@
 **Purpose:** the coordinator's closing record of the run, written at wrap-up and committed with the story. It summarizes; the detail stays in the other story files.
 **Who writes / reads:** coordinator writes (only writer); the human and the next story read.
 
-- Story: <STORY>   Date: <YYYY-MM-DD>   Mode: team | solo   Branch: <story branch>
+- Story: <STORY>   Date: <YYYY-MM-DD>   Mode: solo   Branch: <story branch>
 - Scope: <roles run, from scope.md; skipped roles and why>
 - Outcome: delivered | stopped early (<BLOCKED reason>)
 

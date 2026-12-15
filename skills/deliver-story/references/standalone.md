@@ -2,11 +2,11 @@
 
 The skills `define-story`, `check-architecture` and `release` run a single deliver-story role directly in the current session, on demand, with no story run, coordinator, roster or other agents. Use this file for what they share.
 
-Why: in a team run a role is one of up to five sessions that message each other. Often you only need one role's judgment (a clear story, a standards check, a release). The role's craft is the same; only the plumbing changes: you talk to the human directly instead of through a coordinator.
+Why: in a story run a role is one of up to five. Often you only need one role's judgment (a clear story, a standards check, a release). The role's craft is the same; only the plumbing changes: you talk to the human directly instead of through a coordinator.
 
 ## What to take from the role file
 
-Read `${CLAUDE_PLUGIN_ROOT}/agents/<role>.md` and take its expertise ("Your skills", "Your standards", the Knowledge section, the Rules about boundaries). Ignore the team plumbing: `ROSTER`, `SendMessage`, `WAITING for ...`, message types, `scope.md`, `PC-n` change control, shift-right. Where the role file says "send X to Y", write the content into your output file instead.
+Read `${CLAUDE_PLUGIN_ROOT}/agents/<role>.md` and take its expertise ("Your skills", "Your standards", the Knowledge section, the Rules about boundaries). Ignore the run plumbing: `handoff-log.md` lines, message types, `scope.md`, `PC-n` change control, shift-right. Where the role file says "send X to Y" or "log X", write the content into your output file instead.
 
 ## Working rules
 

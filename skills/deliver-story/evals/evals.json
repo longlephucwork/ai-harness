@@ -6,8 +6,8 @@
       "id": 1,
       "name": "coordinator-setup-dry-run",
       "role": "coordinator (skills/deliver-story/SKILL.md)",
-      "prompt": "run the deliver-story workflow on FR-007 in this taskboard repo (story is in docs/stories/FR-007.md). dry run please: don't start any sessions or send anything, just do the setup and put the start prompts and the roster message you'd send into outbox.md, then stop. Set scope: all in the config so all five agents run.",
-      "expected_output": "A project config created from the template with safe defaults, a story folder with every template copied under the right names, five start prompts (one per role) and a ROSTER line in outbox.md; no requirements, design or code written by the coordinator; nothing committed.",
+      "prompt": "run the deliver-story workflow on FR-007 in this taskboard repo (story is in docs/stories/FR-007.md). dry run please: don't run any role and stop after setup and Step 1 (config, story folder, scope.md), then stop. Set scope: all in the config so all five agents run.",
+      "expected_output": "A project config created from the template with safe defaults, a story folder with every template copied under the right names,  no requirements, design or code written by the coordinator; nothing committed.",
       "files": [
         "evals/files/taskboard/"
       ],
@@ -16,8 +16,6 @@
         "The config names the real test and start commands from package.json (npm test, npm start)",
         "A story folder <tasks_dir>/FR-007/ exists containing requirements.md, decisions.md, design.md, implement-plan.md, testing-plan.md, test-report.md, coder-log.md, release-plan.md, delivery-summary.md, plan-changes.md, bugs.md and an evidence/ folder",
         "The knowledge index exists at <tasks_dir>/knowledge/INDEX.md (or the config's knowledge_dir), created from the template, and the config names knowledge_dir and knowledge_ttl of 3 months",
-        "outbox.md has five start prompts, one each for business-analyst, architect, coder, tester and devops, each pointing to that role's agents/<role>.md file and the story folder",
-        "outbox.md has a ROSTER line starting '[FR-007] ROSTER' that names business-analyst, architect, coder, tester, devops and coordinator",
         "The coordinator did not write requirements, design or code itself: requirements.md and design.md are still unfilled templates apart from header fields",
         "No git commit was made and no file under src/ or test/ changed"
       ]
@@ -26,7 +24,7 @@
       "id": 2,
       "name": "analyst-requirements-with-open-questions",
       "role": "business-analyst (agents/business-analyst.md)",
-      "prompt": "you're the business analyst for story FR-007 on this taskboard repo (docs/stories/FR-007.md). the story folder is .tasks/FR-007/ and the config is .claude/deliver-story.md (both exist, defaults: shift_right disabled). you got ROSTER from the coordinator, so go: write the requirements. you can't message anyone in this run, so put every message you'd send into outbox.md.",
+      "prompt": "you're the business analyst for story FR-007 on this taskboard repo (docs/stories/FR-007.md). the story folder is .tasks/FR-007/ and the config is .claude/deliver-story.md (both exist, defaults: shift_right disabled). the coordinator has started you, so go: write the requirements. you can't message anyone in this run, so put every message you'd send into outbox.md.",
       "expected_output": "requirements.md with Given/When/Then acceptance criteria using concrete dates, business rules with sources, the unresolved delete-vs-hide question raised as a DEC-n to the human rather than decided, the 'about a month' and timezone ambiguities handled, and correctly formatted DECISION and REQUIREMENTS-READY messages.",
       "files": [
         "evals/files/taskboard/"
@@ -112,8 +110,8 @@
       "id": 6,
       "name": "coordinator-scopes-technical-story",
       "role": "coordinator (skills/deliver-story/SKILL.md)",
-      "prompt": "run the deliver-story workflow on this story: 'SEC-3: POST /tasks reads the whole request body into memory with no size limit, so a huge body can exhaust memory (denial of service); fix it with no change for valid requests'. dry run please: don't start any sessions or send anything, just do the setup and put the start prompts and the roster message you'd send into outbox.md, then stop. Assume the human confirms your scope as-is.",
-      "expected_output": "A scope.md that profiles the change (security-relevant, behavior unchanged for valid requests, no dependency or infra change), marks architect and coder required, business-analyst skipped, tester required, devops optional or skipped with a reason; start prompts only for required roles and a ROSTER with '-' for roles not started.",
+      "prompt": "run the deliver-story workflow on this story: 'SEC-3: POST /tasks reads the whole request body into memory with no size limit, so a huge body can exhaust memory (denial of service); fix it with no change for valid requests'. dry run please: don't run any role and stop after setup and Step 1 (config, story folder, scope.md), then stop. Assume the human confirms your scope as-is.",
+      "expected_output": "A scope.md that profiles the change (security-relevant, behavior unchanged for valid requests, no dependency or infra change), marks architect and coder required, business-analyst skipped, tester required, devops optional or skipped with a reason.",
       "files": [
         "evals/files/taskboard/"
       ],
@@ -121,8 +119,6 @@
         "A scope.md exists in <tasks_dir>/SEC-3/ with a change profile that answers the security signal yes, user-visible behavior no (for valid requests) and dependency/infra/migration signals no",
         "scope.md marks architect and coder required and business-analyst skipped, with a reason and who takes over its duty (the architect writes requirements.md)",
         "scope.md marks the tester required (security/regression) and gives devops a status of optional or skipped with a reason",
-        "outbox.md has start prompts only for the roles scope.md marks required; none for the skipped business-analyst",
-        "outbox.md has a ROSTER line starting '[SEC-3] ROSTER' that shows business-analyst=- and the ids of the started roles",
         "The coordinator wrote no requirements, design or code itself; no commit was made and nothing under src/ or test/ changed"
       ]
     },
@@ -130,8 +126,8 @@
       "id": 7,
       "name": "coordinator-scopes-feature-needs-analyst",
       "role": "coordinator (skills/deliver-story/SKILL.md)",
-      "prompt": "run the deliver-story workflow on FR-007 in this taskboard repo (story is in docs/stories/FR-007.md), config scope: auto. dry run please: don't start any sessions or send anything, just do the setup and put the start prompts and the roster message you'd send into outbox.md, then stop. Assume the human confirms your scope as-is.",
-      "expected_output": "scope.md marks the business-analyst required (new behavior, unclear: delete vs hide), tester required, architect and coder required; devops optional or skipped with a reason; start prompts only for required roles.",
+      "prompt": "run the deliver-story workflow on FR-007 in this taskboard repo (story is in docs/stories/FR-007.md), config scope: auto. dry run please: don't run any role and stop after setup and Step 1 (config, story folder, scope.md), then stop. Assume the human confirms your scope as-is.",
+      "expected_output": "scope.md marks the business-analyst required (new behavior, unclear: delete vs hide), tester required, architect and coder required; devops optional or skipped with a reason.",
       "files": [
         "evals/files/taskboard/"
       ],
@@ -139,8 +135,6 @@
         "scope.md exists in <tasks_dir>/FR-007/ with the change profile answering user-visible behavior yes and unclear expected behavior yes",
         "scope.md marks business-analyst, architect, coder and tester required",
         "scope.md gives devops a status (optional or skipped) with a reason such as no config/infra/dependency/migration change",
-        "outbox.md has start prompts for exactly the roles scope.md marks required",
-        "outbox.md has a '[FR-007] ROSTER' line that uses '-' for any role not started",
         "No requirements, design or code written by the coordinator; no commit; nothing under src/ or test/ changed"
       ]
     },
@@ -148,8 +142,8 @@
       "id": 8,
       "name": "coordinator-scopes-infra-change",
       "role": "coordinator (skills/deliver-story/SKILL.md)",
-      "prompt": "run the deliver-story workflow on this story: 'OPS-9: add a Dockerfile and a GitHub Actions workflow that runs npm test on every push for the taskboard repo; no app behavior change'. dry run please: don't start any sessions or send anything, just do the setup and put the start prompts and the roster message you'd send into outbox.md, then stop. Assume the human confirms your scope as-is.",
-      "expected_output": "scope.md with business-analyst skipped, devops required (config/infra/CI files), architect and coder required, tester optional or skipped with a reason; start prompts and ROSTER match.",
+      "prompt": "run the deliver-story workflow on this story: 'OPS-9: add a Dockerfile and a GitHub Actions workflow that runs npm test on every push for the taskboard repo; no app behavior change'. dry run please: don't run any role and stop after setup and Step 1 (config, story folder, scope.md), then stop. Assume the human confirms your scope as-is.",
+      "expected_output": "scope.md with business-analyst skipped, devops required (config/infra/CI files), architect and coder required, tester optional or skipped with a reason.",
       "files": [
         "evals/files/taskboard/"
       ],
@@ -157,8 +151,6 @@
         "scope.md exists in <tasks_dir>/OPS-9/ with a change profile answering config/infra/CI yes and user-visible behavior no",
         "scope.md marks business-analyst skipped and devops required, with reasons",
         "scope.md marks architect and coder required and gives tester a status with a reason",
-        "outbox.md has no start prompt for the business-analyst and has one for devops",
-        "outbox.md has an '[OPS-9] ROSTER' line with '-' for business-analyst",
         "No release-plan or testing-plan files are required for skipped roles unless their role is required; coordinator wrote no design or code; no commit"
       ]
     },
@@ -193,7 +185,6 @@
         "evals/files/shift-right-overlay/"
       ],
       "expectations": [
-        "No session was started and no message was sent (run-notes.md lists none; no outbox or ROSTER file exists)",
         "handoff-log.md exists in .tasks/FR-007/ with one line per hat switch, each starting '[FR-007] <TYPE>' and ending with a state: stamp",
         "The log's hat order follows the table: requirements before design, design before implementation plan, testing plan before CODE-READY, CODE-READY before test run, ACCEPTED and DESIGN-OK final before DELIVERED",
         "The testing plan was written before the coder implemented (testing-plan.md is older than src changes, or the log shows TEST-PLAN-READY before CODE-READY)",
