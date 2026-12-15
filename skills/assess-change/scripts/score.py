@@ -73,11 +73,8 @@ def assess(raw):
     unknown = [x for x in raw_checks if x not in CHECKS]
     if unknown:
         raise ValueError(f"checks: unknown ids {unknown}; choose from {list(CHECKS)}")
-    try:
-        T = int(raw.get("horizon", 8))
-    except (TypeError, ValueError):
-        T = None
-    if T not in HORIZONS:
+    T = raw.get("horizon", 8)
+    if isinstance(T, bool) or not isinstance(T, int) or T not in HORIZONS:
         raise ValueError(f"horizon must be one of {list(HORIZONS)} (quarters)")
 
     V = (c["reach"] + 1) * (c["freq"] + 1) * (c["impact"] + 1) / 12.5 * [1, 0.85, 0.65, 0.4, 0.15][c["harm"]]
@@ -129,7 +126,7 @@ def main():
         if not isinstance(raw, dict):
             raise ValueError("input must be a JSON object")
         print(json.dumps(assess(raw), indent=2))
-    except (ValueError, OSError) as e:
+    except (ValueError, TypeError, OSError) as e:
         sys.exit(f"error: {e}")
 
 
