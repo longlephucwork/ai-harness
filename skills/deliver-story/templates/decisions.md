@@ -7,7 +7,7 @@ IDs: DEC-n (never renumbered); links to AC-n, BR-n, NFR-n, PC-n, T-n.
 Status values:
 - `OPEN`: waiting for the human.
 - `ANSWERED`: the human decided (their words verbatim).
-- `SHIFTED-RIGHT`: the architect decided under shift-right mode; the human has not reviewed it yet.
+- `SHIFTED-RIGHT`: the business analyst (business questions) or architect (the rest) decided under shift-right mode; the human has not reviewed it yet.
 - `CONFIRMED`: the human reviewed a shifted-right decision and kept it.
 - `REVERTED`: the human asked to undo it; see the PC-n that did.
 
@@ -25,7 +25,8 @@ Status values:
   2. …
 - Human answer (verbatim, date), if ANSWERED:
 
-Shift-right record (only when the architect decided):
+Shift-right record (only when a role decided instead of the human):
+- Decider: business-analyst | architect
 - Research: sources consulted (link, kind: official docs / standard / widely used reference / this codebase), and which option each recommends.
 - Votes: option → number of sources recommending it.
 - Chosen: the option most sources recommend that fits the constitution and context; ties go to the smaller effort.

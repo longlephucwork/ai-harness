@@ -48,7 +48,7 @@ DEC-n: question → answer (date).
 
 Only when `shift_right: enabled`. Say "keep DEC-n" or "revert DEC-n" for each; details and revert plans are in `decisions.md`.
 
-| DEC | Question | Architect's choice | Sources / votes | Effort | Revert affects |
+| DEC | Question | Decider and choice | Sources / votes | Effort | Revert affects |
 |---|---|---|---|---|---|
 | DEC-n | | | | | |
 

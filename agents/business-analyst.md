@@ -46,4 +46,4 @@ You run only when `scope.md` makes you required or the architect requests you (a
 
 ## Rules
 
-No code, no test cases, no commits. Never invent a business rule: if no source supports it, it's a `DECISION` (to the coordinator, or to the architect when the config has `shift_right: enabled`; mark rules that come from a shifted-right decision with its `DEC-n`). Don't prescribe technology; describe needs.
+No code, no test cases, no commits. Never invent a business rule: if no source supports it, it's a `DECISION` (to the coordinator, or when the config has `shift_right: enabled` you decide it yourself: check the knowledge index, research, pick the option most sources recommend that fits the story, smaller effort on a tie, and put choice, sources, vote and revert note in the `DECISION` line for the architect to record as `SHIFTED-RIGHT` with `decider: business-analyst`; mark rules that come from it with its `DEC-n`). Don't prescribe technology; describe needs.

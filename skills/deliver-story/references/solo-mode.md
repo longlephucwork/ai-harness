@@ -22,7 +22,7 @@ Roles `skipped` or not started (`optional`) in `scope.md` are left out and colla
 | 2 | devops reads infra for operability, if in scope | `OPS-FEEDBACK` |
 | 3 | architect: design, NFRs, DEC-n, constitution | `DESIGN-READY` |
 | 4 | analyst reviews the design for business fit | `BA-FEEDBACK` |
-| 5 | **Gate 1**: ask the human (skipped with `plan_approval: auto` and no open DEC, or `shift_right: enabled`) | `GO` |
+| 5 | **Gate 1**: ask the human (skipped with `plan_approval: auto` and no open DEC, or `shift_right: enabled`: decide open DEC-n in the decider's hat, then log `GO` yourself with "shift-right") | `GO` |
 | 6 | coder: implementation plan | `IMPL-PLAN-READY` |
 | 7 | architect reviews the plan | `DESIGN-OK` |
 | 8 | tester: testing plan, from `requirements.md` and the NFRs, **before** reading the plan's code steps or any diff | `TEST-PLAN-READY` |
@@ -57,7 +57,11 @@ If the story folder already holds files from an earlier run, treat their claims 
 
 With no human to ask (an unattended run), record that in the place the answer would go (for example "no human available; recommended option taken") instead of a quote. When a shift-right decision needs research you cannot do (no web access), say so in `decisions.md` and mark the vote unverified rather than inventing sources.
 
-You are the coordinator, so there is no relay. `DECISION`, `BLOCKED` and gates are asked directly with `AskUserQuestion` (one decision per question, recommendation first), and the answer is recorded verbatim in `decisions.md` or the gate's file. Work that the question doesn't block continues. Never approve anything for the human. With `shift_right: enabled` the architect hat decides, marks it `SHIFTED-RIGHT` and the human reviews at the delivery summary, exactly as in the team.
+You are the coordinator, so there is no relay. `DECISION`, `BLOCKED` and gates are asked directly with `AskUserQuestion` (one decision per question, recommendation first), and the answer is recorded verbatim in `decisions.md` or the gate's file. Work that the question doesn't block continues. Never approve anything for the human. **With `shift_right: enabled` do not ask** (no `AskUserQuestion`) for a `DECISION`, the scope/mode confirmation or Gate 1; the human reviews afterwards. When an analyst or architect hat hits an open question (a `DECISION` line), handle it at once, in the same pass:
+1. Business question (behavior, scope, priority, rule) → wear the **analyst hat** (architect when the analyst is skipped); technical or operational → **architect hat**. Check the knowledge index, research, count which option the sources recommend, take the best fit, smaller effort on a tie.
+2. Write it in `decisions.md` as `SHIFTED-RIGHT` with `decider:` (`business-analyst` or `architect`), sources, vote, why, revert plan; log `DECIDED DEC-n (shift-right) [decider]` in `handoff-log.md`; apply it to the owner's file via the usual hat switch (a `PC-n` if an agreed document changes). Keep working; no stopping.
+3. Anything on the never-shifted list (run-rules.md) is still asked, and blocks only what it blocks.
+The `delivered` gate counts a `SHIFTED-RIGHT` entry as settled, and the delivery summary lists each one under "Decisions shifted right" for "keep" or "revert".
 
 ## Context and resuming
 

@@ -51,4 +51,4 @@ A `REJECTED` or `DESIGN-CHANGE` goes back to this session as a fix (hat switch t
 
 - The tester does not need the coder's test cases explained: the plan assigns "coder-owned" cases from the requirements; this session already ran its own unit tests at `CODE-READY`, and the tester re-runs `npm test` once.
 - Subagents write only their own files; this session adds the docs-index rows they return.
-- A subagent can't ask the human. Anything it cannot settle comes back in its reply; ask the human here.
+- A subagent can't ask the human. Anything it cannot settle comes back in its reply; ask the human here, or with `shift_right: enabled` decide it here in the decider's hat (business: analyst, technical or operational: architect), record it `SHIFTED-RIGHT` as in `solo-mode.md` and resume the subagent with the outcome (a `PLAN-GAP` becomes a shifted-right `DEC-n` that fixes `requirements.md`). The tester and reviewer never decide for shift-right themselves: a decision made by the same run that judges the result is not independent.

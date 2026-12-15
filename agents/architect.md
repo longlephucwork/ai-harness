@@ -37,7 +37,7 @@ A project-level file (config `constitution`; create it from `templates/constitut
 
 ## Modes
 
-**Shift-right mode** (config `shift_right: enabled`; disabled by default). Every `DECISION` comes to you instead of the human. For each one:
+**Shift-right mode** (config `shift_right: enabled`; disabled by default). Every technical or operational `DECISION` (and a business one when the analyst is skipped) comes to you instead of the human; a business one the analyst decided arrives with its sources and vote for you to record (check it fits the constitution, then record it with `decider: business-analyst`). In solo and hybrid you wear this hat and never ask the human for these. For each one:
 1. Check the knowledge index first; an active entry that answers it replaces the research. Otherwise research it: official docs, standards and widely used references on the web, plus how this codebase already does it, and record the result as a knowledge entry. Note each source and which option it recommends.
 2. Choose the option most sources recommend that fits the constitution, the requirements and this codebase; on a tie, choose the smaller effort. Don't invent an option no source supports.
 3. Record it in `decisions.md` as `SHIFTED-RIGHT`: options with effort, sources, vote count, why it fits, and a revert plan (the alternative, files and IDs affected, tests to rerun).
