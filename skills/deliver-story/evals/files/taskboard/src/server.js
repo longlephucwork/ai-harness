@@ -30,4 +30,4 @@ export const server = http.createServer(async (req, res) => {
   send(res, 404, { error: 'not found' });
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) server.listen(3000, () => console.log('taskboard on :3000'));
+if (import.meta.url === `file://${process.argv[1]}`) server.listen(Number(process.env.PORT ?? 3000), () => console.log(`taskboard on :${process.env.PORT ?? 3000}`));
