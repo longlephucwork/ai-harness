@@ -7,7 +7,7 @@ Skills, agents, scripts and tools exported from [ai-self-learning](https://githu
 - **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps, assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment)), deliver-story, define-story, check-architecture, release
 - **Agents:** business-analyst (Sonnet), architect (Opus, lead), coder (Sonnet), tester (Sonnet), devops (Sonnet)
 
-Version 0.18.0. The coder and architect apply a lazy-first "smallest complete change" ladder adapted from [ponytail](https://github.com/DietrichGebert/ponytail) (MIT).
+Version 0.19.0. The coder and architect apply a lazy-first "smallest complete change" ladder adapted from [ponytail](https://github.com/DietrichGebert/ponytail) (MIT).
 
 ## Install
 

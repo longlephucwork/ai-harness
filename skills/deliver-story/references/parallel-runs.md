@@ -31,4 +31,4 @@ At Step 1 list the other active runs (`git worktree list`, folders in `worktrees
 
 ## 5. After the commit
 
-The commit stays on the story branch in its worktree; merging, pushing and removing worktrees are the human's asks. Remove a worktree (`git worktree remove`) only after they say it's merged or dropped.
+The human's yes to "commit and merge?" at Gate 2 covers the merge and the clean-up; pushing stays a separate ask. After the commits, for each repo (code repos first, then docs): in the main checkout `git merge --ff-only <story_branch>` (the branch was rebased in §3; if it is no longer a fast-forward, rebase once more, and stop and ask on a conflict), then `git worktree remove <worktree>` and `git branch -d <story_branch>`. Use `-d`, never `-D`, so an unmerged branch is kept. Stories dropped without a merge are cleaned up the same way only on the human's say-so.
