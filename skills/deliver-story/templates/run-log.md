@@ -8,7 +8,7 @@
 - Outcome: delivered | stopped early (<BLOCKED reason>)
 
 ## Timeline
-One line per milestone, from the hand-off messages (or `handoff-log.md` in solo mode): `<UTC time> <TYPE> <summary>`.
+One line per milestone, from `handoff-log.md`: `<UTC time> <TYPE> <summary>`.
 
 ## Numbers
 Runs: <n> | bugs found/fixed/open: <n>/<n>/<n> | plan changes: PC-1..PC-n | decisions: DEC-1..DEC-n (shifted right: <ids>) | knowledge added/renewed: <K: slugs>
@@ -22,8 +22,9 @@ Project-doc pages and story files: path, owner role, one line on what changed. S
 ## Commits
 Repo (docs repo last), branch, subject line, code commit hashes used for the doc stamps (the hash is in `git log`; this file is committed with the change). Nothing pushed, merged, tagged or deployed unless the human said so below.
 
-## Agents closed
-Role, how it was closed, confirmation received (`CLOSED`) or not.
+## Tokens
+Model: <id> | at start: <n> | at end: <n> | story total: <end - start> | tester runs: <n> | source: <where the figures came from>
+Read the session's usage figure (the app's usage view or `mcp__ccd_session_mgmt__get_usage`, whichever you have) once when the story starts (Step 1) and once at wrap-up. If neither is available write `not available` instead of estimating. The story total is the number to compare across stories and modes (FR-007 solo: about 141k).
 
 ## Open items
 Anything left for the human or the next story.
