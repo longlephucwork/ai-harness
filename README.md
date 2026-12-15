@@ -7,7 +7,7 @@ Skills, agents, scripts and tools exported from [ai-self-learning](https://githu
 - **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps, assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment)), deliver-story, define-story, check-architecture, release
 - **Agents:** business-analyst (Sonnet), architect (Opus, lead), coder (Sonnet), tester (Sonnet), devops (Sonnet)
 
-Version 0.17.3. The coder and architect apply a lazy-first "smallest complete change" ladder adapted from [ponytail](https://github.com/DietrichGebert/ponytail) (MIT).
+Version 0.18.0. The coder and architect apply a lazy-first "smallest complete change" ladder adapted from [ponytail](https://github.com/DietrichGebert/ponytail) (MIT).
 
 ## Install
 
@@ -53,6 +53,8 @@ Before starting anyone, the coordinator assesses the change and writes `<tasks>/
 | Infra/config | skipped | optional | required |
 
 The architect and coder always run. DevOps becomes required when a dependency, config/infra/CI file or migration changes. When a role is skipped, its duty moves: the architect writes `requirements.md` as technical ACs and its final review counts as acceptance (no analyst); the coder runs the design's checks and logs them (no tester); the architect notes "no release impact" (no DevOps). If a skipped or optional role turns out to be needed, any agent sends `ROLE-REQUEST` to the architect, who logs a plan change and asks the coordinator to start it; roles are added, never dropped, mid-story. Set `scope: all` in the config to always run all five.
+
+**Parallel stories.** Run several stories at once, one session per story. Each run works in its own git worktree per repo (`worktrees_dir`, default `.worktrees/<STORY>/<repo>`) on its story branch, uses its own port and data, and rebases the shared docs indexes at wrap-up, so runs never switch or edit each other's checkout. Rules: `skills/deliver-story/references/parallel-runs.md`. Don't run the same story in two sessions at once.
 
 Set `shift_right: enabled` (off by default) to let the architect settle open questions itself by research, choosing the option most sources recommend with the least effort; each is marked shifted right for your later review and can be reverted on request. Otherwise decisions and the gates (design approval, commit/merge, and deploy per environment when enabled) go to you; nothing is committed, merged or deployed without your OK.
 
