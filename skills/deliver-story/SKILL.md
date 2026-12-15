@@ -1,7 +1,7 @@
 ---
 name: deliver-story
-description: Run one story (feature, upgrade, bug fix) from idea to a tested, accepted change (deployment optional, off by default) with up to five Claude Code agents, chosen by assessing the change, that message each other directly — a business analyst (requirements), an architect who leads the work (approach, quality, constitution), a coder (clean implementation), a tester (test strategy and execution in browser and curl) and a DevOps engineer (release preparation, and deploys when enabled). Started only by the user with /deliver-story <story>; add `solo` to run every role in turn inside this one session with no other sessions started (cheaper, less independent). Not for a quick one-file fix that one session can do alone.
-argument-hint: "<story id or story file> [solo] [extra scope notes]"
+description: Run one story (feature, upgrade, bug fix) from idea to a tested, accepted change (deployment optional, off by default) with up to five roles, chosen by assessing the change, played in turn by this one session (default, cheapest) or by separate Claude Code agents that message each other (`team`) — a business analyst (requirements), an architect who leads the work (approach, quality, constitution), a coder (clean implementation), a tester (test strategy and execution in browser and curl) and a DevOps engineer (release preparation, and deploys when enabled). Started only by the user with /deliver-story <story>; add `team` to start one session per role (several times more tokens, more independent testing). Not for a quick one-file fix that one session can do alone.
+argument-hint: "<story id or story file> [solo|team] [extra scope notes]"
 disable-model-invocation: true
 ---
 
@@ -28,7 +28,7 @@ Agent files: `${CLAUDE_PLUGIN_ROOT}/agents/<role>.md`, where `<role>` is `busine
 
 ## Run mode: team or solo
 
-`team` (default) starts one session per role as described below. `solo` runs the same workflow in this one session: you wear each role's hat in turn, start no sessions and send no messages. Pick it when the human types `solo` after the story, or the config says `mode: solo`; otherwise team. In solo mode do Step 0 and Step 1 below, skip Step 2 and "After ROSTER", and follow `SKILL_DIR/references/solo-mode.md` from there. Everything in this file that says you write no requirements, design, code or tests applies to team mode only.
+`solo` (default) runs the workflow in this one session: you wear each role's hat in turn, start no sessions and send no messages. It is the default because team mode costs several times more tokens: each message starts a full turn that re-reads the receiver's whole conversation. `team` starts one session per role as described below; use it only when the human types `team` after the story or the config says `mode: team`, and suggest it (one line, with the cost) for security, data or money-touching stories where an independent tester matters. In solo mode do Step 0 and Step 1 below, skip Step 2 and "After ROSTER", and follow `SKILL_DIR/references/solo-mode.md` from there. Everything in this file that says you write no requirements, design, code or tests applies to team mode only.
 
 ## Rules, shift-right, knowledge base, project docs, state machine
 

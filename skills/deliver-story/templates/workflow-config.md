@@ -56,7 +56,7 @@ Delete these comments when filling it in.
 
 ## Workflow
 - Models: business-analyst `sonnet`, architect `opus`, coder `sonnet`, tester `sonnet`, devops `sonnet`
-- mode: team | solo (default team: one session per role, they message each other. solo: this one session plays every role in turn, no other sessions, see `references/solo-mode.md`; `/deliver-story <story> solo` overrides it for one run)
+- mode: solo | team (default **solo**: this one session plays every role in turn, no other sessions, one conversation, see `references/solo-mode.md`. team: one session per role, they message each other; every message re-reads the receiver's whole context, so it costs several times more tokens. `/deliver-story <story> team` or `solo` overrides it for one run)
 - scope: auto | all (default auto: the coordinator assesses each story and starts only the agents it needs, per `scope.md`; `all`: always start all five)
 - plan_approval: required | auto (auto: GO is implicit when no DEC-n is open)
 - shift_right: disabled | enabled (default disabled. enabled: the architect decides open questions by research, marks them SHIFTED-RIGHT for your later review, and reverts any on request; git, deploy, credentials, money, irreversible data and security stay with you)
