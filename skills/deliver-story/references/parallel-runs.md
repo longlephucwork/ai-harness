@@ -4,7 +4,7 @@ Two runs conflict only where they share something mutable: a working tree (a bra
 
 ## 1. One worktree per repo per run
 
-At Step 1 (after the story ID is known) the coordinator creates, for the docs repo and every code repo the story may change:
+At Step 1 (after the story ID is known) the coordinator creates, for the docs repo (always, even if it is not a code repo and not listed under the config's code repos) and every code repo the story may change, before writing any story file, including `assessment.md`:
 
 ```
 git -C <repo> worktree add <worktrees_dir>/<STORY>/<repo> -b <story_branch> <default branch>
