@@ -56,7 +56,8 @@ Delete these comments when filling it in.
 
 ## Workflow
 - Models: business-analyst `sonnet`, architect `opus`, coder `sonnet`, tester `sonnet`, devops `sonnet`
-- mode: solo | hybrid (default **solo**: this one session plays every role in turn, see `references/solo-mode.md`. hybrid: solo plus an independent tester subagent and a cold reviewer subagent, see `references/hybrid-mode.md`. `/deliver-story <story> hybrid` or `solo` overrides it for one run)
+- mode: auto | solo | hybrid (default **auto**: Step 1 suggests one from the change's complexity and you confirm. solo: this one session plays every role in turn, see `references/solo-mode.md`. hybrid: solo plus an independent tester subagent and a cold reviewer subagent, see `references/hybrid-mode.md`. `/deliver-story <story> hybrid` or `solo` overrides it for one run)
+- assess_gate: on | off (default on: before scoping, `assess-change` scores the story, D = value over effort with maintenance cost, and a Marginal or Avoid score stops the run until you decide)
 - scope: auto | all (default auto: the coordinator assesses each story and starts only the agents it needs, per `scope.md`; `all`: always start all five)
 - plan_approval: required | auto (auto: GO is implicit when no DEC-n is open)
 - shift_right: disabled | enabled (default disabled. enabled: the architect decides open questions by research, marks them SHIFTED-RIGHT for your later review, and reverts any on request; git, deploy, credentials, money, irreversible data and security stay with you)
