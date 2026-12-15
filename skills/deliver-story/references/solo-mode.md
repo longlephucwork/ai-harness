@@ -2,7 +2,7 @@
 
 Use when the run mode is `solo` (`/deliver-story <story> solo`, or `mode: solo` in the config). No other session is started and `SendMessage` is never called. This one session is the coordinator **and** plays each role in turn, wearing one "hat" at a time. Everything else is unchanged: `scope.md`, the story folder, file ownership, IDs, gates, loop limits, shift-right, the knowledge base and the Definition of Done (`team-rules.md`).
 
-Why it works: in the team, the story folder is already the shared record and messages only point into it. Solo mode keeps the record and replaces the messages with a hat switch. Why it is weaker: one mind writes the code and then tests it. The safeguards below exist to keep a fresh look at each step; for security, data or money-touching stories prefer the team.
+Why it works: the story folder is the shared record; the hat switch and `handoff-log.md` replace any messaging. Why it is weaker: one mind writes the code and then tests it. The safeguards below exist to keep a fresh look at each step; for security, data or money-touching stories prefer the team.
 
 ## The hat switch (the only way work moves between roles)
 
@@ -40,7 +40,7 @@ Questions and changes during the work (`QUESTION`, `PLAN-GAP`, `CHANGE-REQUEST`,
 
 ## Keeping the fresh look
 
-Author and tester separation is the point of the team; in one session you keep what you can of it:
+Author and tester separation is the point of the roles; in one session you keep what you can of it:
 
 - **Tester hat starts from requirements, not from the code.** Build the plan and cases from `requirements.md`, `design.md` NFRs and the story, before opening the diff. Then run them as written; a case you wish you had written after seeing the code is an exploratory case `X-n`, logged as such.
 - **Test with the running thing**, as the tester role says (browser tools, curl, the real commands), never by reading your own code and concluding it works.

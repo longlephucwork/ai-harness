@@ -1,0 +1,52 @@
+# Hybrid mode: solo for the work, two fresh subagents for the independent checks
+
+Use when the run mode is `hybrid` (`/deliver-story <story> hybrid`, or `mode: hybrid` in the config). This session does what solo mode does (analyst, architect, coder and devops hats, one context, no messages) and runs only the two steps where independence matters as subagents: **testing** and **review**. Everything else is unchanged: `scope.md`, the story folder, ownership, IDs, gates, `check_gate.py`, loop limits, shift-right, the knowledge base, project docs.
+
+Why: a subagent starts empty, so it can't be biased by how the code was written, but each run costs a cold read of its role file and the story files. Measured on FR-007: solo about 141k tokens, hybrid about 210k (1.5x); a variant with a subagent per role cost 3.6x and found nothing more. Two runs keep the independent tester and reviewer for a small extra read. Parallel writers are avoided on purpose: only this session writes code; the subagents write only their own files and review.
+
+## Order
+
+Follow the step table in `solo-mode.md`, with these changes:
+
+| Solo step | Hybrid |
+|---|---|
+| 1-7 analyst, devops read, architect design, gate 1, coder plan, plan review | unchanged, in this session |
+| 8 tester plan, 9 coder implements, 10 tester runs | steps 9 first (this session implements and self-checks), then **one tester subagent** writes the testing plan and runs it (below) |
+| 10b fix loop | this session fixes; **resume the same tester** (`SendMessage` to it) to retest, instead of a new run |
+| 11 acceptance and final review | **one reviewer subagent** (below) |
+| 12-15 release checks, delivery, docs, gate 2, commit | unchanged, in this session; run `check_gate.py` before logging |
+
+## The tester subagent (one run: plan, then run)
+
+Spawn `Agent` with `subagent_type: my-claude-plugin:tester` after `CODE-READY` and a passing `code-ready` gate. Prompt (short, no pasted documents):
+
+```
+You are the tester for story <STORY>. Read ${CLAUDE_PLUGIN_ROOT}/agents/tester.md.
+Story folder: <tasks_dir>/<STORY>/   Config: <config path>   Scope: <tasks_dir>/<STORY>/scope.md
+Hybrid mode: you are a subagent; don't use SendMessage, don't ask the human. Read "send X to Y" as: write the file, then append the one-line X entry to handoff-log.md.
+1. FIRST write testing-plan.md from requirements.md and the NFRs in design.md only. Do not open src/ or the diff until the plan is written.
+2. Then run the plan (curl or the browser as the config says; local only; stop any server you start by PID), write test-report.md, bugs.md, evidence/, and log ALL-PASSED or TEST-FAILED.
+3. Update your testing docs page; return your docs-index row in the reply, don't edit docs_index.
+Reply in at most 5 lines: the log line, bugs, files written.
+```
+
+## The reviewer subagent (one run: acceptance and final review)
+
+Spawn `Agent` with `subagent_type: my-claude-plugin:architect` after `ALL-PASSED` and a passing `all-passed` gate. It judges cold:
+
+```
+You are the independent reviewer for story <STORY>. Read ${CLAUDE_PLUGIN_ROOT}/agents/architect.md and business-analyst.md (acceptance part only).
+Story folder: <tasks_dir>/<STORY>/   Config: <config path>
+Hybrid mode: you are a subagent; don't use SendMessage, don't ask the human, write no code.
+Read only requirements.md, design.md, decisions.md, the constitution, test-report.md and `git diff` on the story branch. Do NOT open coder-log.md or implement-plan.md unless a finding needs them.
+Assume it is wrong: look for the failing case first. (a) Acceptance: each AC/BR against test-report.md evidence, as a business user would judge. (b) Architecture review of the diff against design.md, NFRs and constitution.
+Write findings in a "Review" section of delivery-summary.md (numbered, citing AC/ART/NFR ids); log ACCEPTED/REJECTED and DESIGN-OK final/DESIGN-CHANGE in handoff-log.md. Reply in at most 5 lines.
+```
+
+A `REJECTED` or `DESIGN-CHANGE` goes back to this session as a fix (hat switch to coder), then a re-run of the reviewer (resume it with `SendMessage`) for the changed parts.
+
+## Notes
+
+- The tester does not need the coder's test cases explained: the plan assigns "coder-owned" cases from the requirements; this session already ran its own unit tests at `CODE-READY`, and the tester re-runs `npm test` once.
+- Subagents write only their own files; this session adds the docs-index rows they return.
+- A subagent can't ask the human. Anything it cannot settle comes back in its reply; ask the human here.
