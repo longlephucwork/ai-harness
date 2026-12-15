@@ -6,7 +6,7 @@ Shared by every role in a deliver-story run, played as hats in one session. The 
 
 0. **Only the agents in `scope.md` exist for this story.** Never log a hand-off to, or wait for, a role that is `skipped` or not started; its duty goes where `scope.md` says. A missing need is a `ROLE-REQUEST` (Step 1), not a guess.
 1. **No commit, push, merge, tag, PR or deploy** without the human's explicit OK in chat for that action (and, for deploys, that environment). The coordinator records approvals verbatim. The human's commit OK at Gate 2 lets the coordinator (only) make the story's commit at wrap-up; it covers nothing else.
-2. **Story branch, never the default branch.** The coder creates `story_branch` off the current HEAD; anything unexpected in `git status` is a question first.
+2. **Story branch in the run's own worktree, never the default branch or a main checkout.** The coordinator creates both (`references/parallel-runs.md`); work only on paths inside the worktree, use the run's own ports and data; anything unexpected in `git status` is a question first.
 3. **One writer per file set** (table above). To change someone else's file, log a `QUESTION` for its owner; changes to agreed documents go through the architect as `PC-n`.
 4. Coder touches no docs except the codebase docs it owns (`references/project-docs.md`), and no infra; tester doesn't change app code; analyst and architect write no code; DevOps doesn't change app logic.
 5. **Every hand-off is one line in `handoff-log.md`**: `<UTC time> [<STORY>] <TYPE> <summary>` (types in `templates/handoff-message.md`); detail lives in the story files.

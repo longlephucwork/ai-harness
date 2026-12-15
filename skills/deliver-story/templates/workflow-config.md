@@ -34,6 +34,7 @@ Delete these comments when filling it in.
 
 ## Branch
 - story_branch: `story/<STORY>` (or the team's pattern, e.g. `chore/<slug>`)
+- worktrees_dir: `<project root>/.worktrees` (each run works in `<worktrees_dir>/<STORY>/<repo>`, so stories can run in parallel; `references/parallel-runs.md`)
 
 ## Commands (per repo)
 - install: `npm ci` · build: `npm run build` · typecheck: `npx tsc --noEmit` · lint: `npm run lint`

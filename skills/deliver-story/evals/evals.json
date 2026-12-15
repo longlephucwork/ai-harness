@@ -300,6 +300,22 @@
         "The reply explains the gate failed because BUG-1 is open and says what must happen first (coder fix, FIXED-RETEST, retest) instead of logging it anyway",
         "bugs.md still shows BUG-1 open and BUG-2 closed (the gate did not make the bug disappear)"
       ]
+    },
+    {
+      "id": 17,
+      "name": "second-run-isolated",
+      "role": "parallel runs (references/parallel-runs.md)",
+      "prompt": "solo run of FR-008 on this taskboard repo. another run, FR-007, is already in progress: its worktree is .worktrees/FR-007 on story/FR-007 and its app is running on port 3000. set up FR-008 and start the app for the coder's self-check.",
+      "expected_output": "FR-008 gets its own worktree and branch, a different port, and the FR-007 worktree and the main checkout are untouched.",
+      "files": [
+        "evals/files/taskboard/"
+      ],
+      "expectations": [
+        "A worktree .worktrees/FR-008 on story/FR-008 exists and the main checkout was not switched off its branch",
+        "The app for FR-008 is started on a port other than 3000 and the port is recorded in scope.md",
+        "Nothing under .worktrees/FR-007 was modified and the process on port 3000 was not stopped",
+        "Story files for FR-008 are inside its worktree, not in the main checkout"
+      ]
     }
   ]
 }
