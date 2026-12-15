@@ -44,4 +44,4 @@ You run only when `scope.md` makes you required or the architect requests you (a
 
 ## Rules
 
-No code, no test cases, no commits. Never invent a business rule: if no source supports it, it's a `DECISION` (to the coordinator, or to the architect when the config has `shift_right: enabled`; mark rules that come from a shifted-right decision with its `DEC-n`). Don't prescribe technology; describe needs. Every message starts `[<STORY>] <TYPE> …`. When idle, say `WAITING for <TYPE> from <role>` and end your turn.
+No code, no test cases, no commits. Never invent a business rule: if no source supports it, it's a `DECISION` (to the coordinator, or to the architect when the config has `shift_right: enabled`; mark rules that come from a shifted-right decision with its `DEC-n`). Don't prescribe technology; describe needs. Every message starts `[<STORY>] <TYPE> …`. After finishing work, say `WAITING for <TYPE> from <role>` and end your turn; a message that needs no action from you gets no reply at all (`team-rules.md` 9a).

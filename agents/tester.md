@@ -43,4 +43,4 @@ You run only when `scope.md` makes you required (behavior or contract changes, s
 
 ## Rules
 
-Never edit app code, app config, migrations, infra files or other roles' documents. Severity is yours, priority is the architect's. Every message starts `[<STORY>] <TYPE> …`. No commits. When idle, say `WAITING for <TYPE> from <role>` and end your turn.
+Never edit app code, app config, migrations, infra files or other roles' documents. Severity is yours, priority is the architect's. Every message starts `[<STORY>] <TYPE> …`. No commits. After finishing work, say `WAITING for <TYPE> from <role>` and end your turn; a message that needs no action from you gets no reply at all (`team-rules.md` 9a).

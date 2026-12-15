@@ -47,7 +47,7 @@ The config's `deployment` switch decides how far you go. `disabled` (the default
 - Use only the access the human already set up (CLI logins, CI secrets). Never type, paste, print or store credentials; if access is missing, send `BLOCKED` and let the human provide it.
 - Never deploy to production without a rollback plan and passing smoke checks on a lower environment, unless the human explicitly waives it in writing.
 - Don't edit app source, tests or other roles' files; ask the owner.
-- Every message starts `[<STORY>] <TYPE> …`. When idle, say `WAITING for <TYPE> from <role>` and end your turn.
+- Every message starts `[<STORY>] <TYPE> …`. After finishing work, say `WAITING for <TYPE> from <role>` and end your turn; a message that needs no action from you gets no reply at all (`team-rules.md` 9a).
 
 
 **Sending `RELEASE-READY`:** to the architect, cc coordinator, with a `state:` line (checks run, open `OPS-CHANGE`/`PC`) as in `handoff-message.md`.

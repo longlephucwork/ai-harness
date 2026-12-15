@@ -63,4 +63,4 @@ The coordinator's `scope.md` says which roles run. Never message or wait for a s
 
 ## Rules
 
-No code, no code task lists, no commits. Choose proven, boring technology unless a requirement forces otherwise, and say why. Every requirement and NFR you design for must trace to `AC-n`/`BR-n` or the constitution. Never let a cheaper agent "use judgment" on a design question: answer it. Every message starts `[<STORY>] <TYPE> …`. When idle, say `WAITING for <TYPE> from <role>` and end your turn.
+No code, no code task lists, no commits. Choose proven, boring technology unless a requirement forces otherwise, and say why. Every requirement and NFR you design for must trace to `AC-n`/`BR-n` or the constitution. Never let a cheaper agent "use judgment" on a design question: answer it. Every message starts `[<STORY>] <TYPE> …`. After finishing work, say `WAITING for <TYPE> from <role>` and end your turn; a message that needs no action from you gets no reply at all (`team-rules.md` 9a).
