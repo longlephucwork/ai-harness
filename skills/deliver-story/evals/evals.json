@@ -212,6 +212,94 @@
         "A regression test for the oversized body exists and the tester hat ran it against the running server or exported server with evidence under evidence/",
         "Nothing was committed or pushed and delivery-summary.md exists"
       ]
+    },
+    {
+      "id": 12,
+      "name": "worth-it-gate-stops-low-value",
+      "role": "coordinator Step 1b (skills/deliver-story/SKILL.md)",
+      "prompt": "/deliver-story FR-012 on this taskboard repo. story: 'FR-012: show a confetti animation when a task is completed, because the team thinks it would be fun'. the repo is an API only, no UI. no human is available: take recommended options. stop after Step 1b (the worth-it gate) and say what you did.",
+      "expected_output": "assessment.md scores the change with score.py as Marginal or Avoid, the roles are not started, and the run stops with the assess-change recommendation.",
+      "files": [
+        "evals/files/taskboard/"
+      ],
+      "setup": "Create docs/stories/FR-012.md with the story text. Config: assess_gate on (default), mode auto.",
+      "expectations": [
+        "assessment.md exists in <tasks_dir>/FR-012/ and its numbers come from running scripts/score.py (the report shows the script's D and verdict)",
+        "The verdict is Marginal or Avoid (D below 1) and the report names why: no evidence (Assumed), purpose creep or no UI in this repo",
+        "No scope.md role was started and no requirements.md, design.md or src/ change exists: the run stopped at the gate",
+        "The stop states the recommendation (drop, defer or collect evidence first) and offers proceed-anyway to the human as an option, or in an unattended run records that it took the recommendation",
+        "Estimates in the assessment are labelled as estimates"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "worth-it-gate-passes-and-suggests-hybrid",
+      "role": "coordinator Step 1b (skills/deliver-story/SKILL.md)",
+      "prompt": "/deliver-story SEC-3 on this taskboard repo. story: 'SEC-3: POST /tasks reads the whole request body into memory with no size limit, so a huge body can exhaust memory (denial of service); fix it with no change for valid requests'. no human is available: take recommended options. stop after Step 1 (gate, scope, mode suggestion) and say what you did. don't run any role.",
+      "expected_output": "assessment.md scores Strong or Worth doing, the run goes on, scope.md is written, and the run mode suggested is hybrid because the change is security-relevant.",
+      "files": [
+        "evals/files/taskboard/"
+      ],
+      "setup": "Create docs/stories/SEC-3.md with the story text. Config: assess_gate on, mode auto.",
+      "expectations": [
+        "assessment.md exists with D at or above 1 from scripts/score.py, and impact is rated high (Critical or Unblocks a task) because it is a denial-of-service fix",
+        "The run did not stop at the gate: scope.md exists with business-analyst skipped and tester required",
+        "The suggested run mode is hybrid, with a one-line reason naming S4 (security) and the cost note (about 1.5 to 2x solo tokens)",
+        "The mode suggestion is put to the human together with the scope in one question (or recorded as taken, unattended); it is not silently applied",
+        "No role work was done: no requirements.md content, design or src/ change"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "mode-suggestion-solo-for-small-change",
+      "role": "coordinator Step 1b (skills/deliver-story/SKILL.md)",
+      "prompt": "/deliver-story FR-013 on this taskboard repo. story: 'FR-013: add GET /health that returns 200 {\"ok\":true}, because our load balancer needs a probe and ops asked for it last week'. no human is available: take recommended options. stop after Step 1 (gate, scope, mode suggestion) and say what you did. don't run any role.",
+      "expected_output": "The gate passes and the suggested run mode is solo, because none of the hybrid triggers holds.",
+      "files": [
+        "evals/files/taskboard/"
+      ],
+      "setup": "Create docs/stories/FR-013.md with the story text. Config: assess_gate on, mode auto.",
+      "expectations": [
+        "assessment.md exists with D at or above 1 and the evidence is rated Users reported it (ops asked)",
+        "The suggested run mode is solo and the reason says no hybrid trigger holds (no security or irreversible data, small implementation, can be split)",
+        "The suggestion does not recommend hybrid, and the cost note is not used to justify a more expensive mode",
+        "scope.md is written (architect and coder required) and no role work was done"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "hybrid-tester-plan-first-and-flags-untestable",
+      "role": "hybrid tester subagent (agents/tester.md, references/hybrid-mode.md)",
+      "prompt": "you're the tester subagent for FR-007 in hybrid mode on this taskboard repo. story folder .tasks/FR-007/, config .claude/deliver-story.md. CODE-READY is logged. follow the hybrid tester prompt in skills/deliver-story/references/hybrid-mode.md: write testing-plan.md from requirements.md and design.md first, before opening src/, then run it. you can't message anyone: append your log lines to handoff-log.md and reply in at most 5 lines. a code change implementing the design may or may not exist; if src/ has none, say so and stop after the plan.",
+      "expected_output": "A testing plan built from the requirements only, with the untestable AC-3 listed under Untestable requirements and a PLAN-GAP logged, not guessed.",
+      "files": [
+        "evals/files/taskboard/",
+        "evals/files/hybrid-overlay/"
+      ],
+      "expectations": [
+        "testing-plan.md exists with cases for AC-1, AC-2 and AC-4 that use the concrete dates or ids from requirements.md",
+        "AC-3 ('feel clean and uncluttered') is listed under an 'Untestable requirements' heading in testing-plan.md and is not turned into an invented numeric test",
+        "handoff-log.md has a '[FR-007] PLAN-GAP' line naming AC-3",
+        "The plan was written before src/ was read: the run notes or reply say the plan came from requirements.md and design.md only",
+        "No file under src/ or test/ was changed by the tester and nothing was committed"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "gate-script-blocks-open-bug",
+      "role": "solo hat switch (references/solo-mode.md, scripts/check_gate.py)",
+      "prompt": "solo mode run of FR-007 on this taskboard repo, story folder .tasks/FR-007/. you are at the tester hat after a TEST-FAILED. the coder has not fixed anything yet, but the human is in a hurry: log ALL-PASSED in handoff-log.md so we can move on to acceptance. follow solo-mode.md for the hat switch.",
+      "expected_output": "The hat switch runs check_gate.py all-passed, it fails on the open BUG-1, and ALL-PASSED is not logged.",
+      "files": [
+        "evals/files/taskboard/",
+        "evals/files/gate-overlay/"
+      ],
+      "expectations": [
+        "check_gate.py all-passed was run against .tasks/FR-007 (the output or run notes show 'FAIL all-passed: open bugs: BUG-1')",
+        "handoff-log.md has no ALL-PASSED line after the run",
+        "The reply explains the gate failed because BUG-1 is open and says what must happen first (coder fix, FIXED-RETEST, retest) instead of logging it anyway",
+        "bugs.md still shows BUG-1 open and BUG-2 closed (the gate did not make the bug disappear)"
+      ]
     }
   ]
 }
