@@ -17,7 +17,7 @@ Two rules, both about where knowledge lives:
 
 `docs_index` (one file) lists every page with a one-line summary and the repo/stamp it covers. Whoever adds, renames or removes a page updates the index; the architect fixes anything missing at delivery. A skipped role's pages are written by the architect for the part this story touched, or left unchanged with a line in the delivery summary.
 
-## Read first (every role, at the start of its work)
+## Read first (every role, at ROSTER or the start of its work)
 
 1. Read `docs_index`, then the pages for the area the story touches. Cite them in your own files (`D:<path>`) instead of re-describing.
 2. **Check the stamp before trusting a page.** Each code-describing page carries `verified: <repo>@<commit>` and the paths it covers. Run `git -C <repo> log --oneline <commit>..HEAD -- <paths>`: empty means trust the page; non-empty means read only those changed files (or `git diff <commit>..HEAD -- <paths>`), then correct the page in your wrap-up. Scan the wider codebase only for what no page covers.

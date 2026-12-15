@@ -1,6 +1,6 @@
-# Hand-off lines (handoff-log.md formats)
+# Hand-off messages (SendMessage formats)
 
-**Purpose:** the one-line hand-off entries the roles log in `handoff-log.md` (solo mode; nothing is sent between sessions). A line announces a state change and points into the story folder; the details live in the files.
+**Purpose:** the short messages the agents in scope (up to five) and the coordinator send each other. A message announces a state change and points into the story folder; the details live in the files, not the message.
 **Who writes / reads:** every role writes; the roles named in each row read.
 
 ## Shape
@@ -13,23 +13,32 @@
 
 - Line 1 is all the recipient's human sees in a preview: include the story, the type and the key fact (counts, IDs, what's needed).
 - Name IDs (`AC-n`, `BR-n`, `NFR-n`, `C-n`, `T-n`, `BUG-n`, `PC-n`, `DEC-n`, `RUN-n`, `S-n`, `K:<slug>`) instead of describing them again.
-- One line per event; no acknowledgement lines.
+- One message per event; no acknowledgements unless the table asks for one.
 - Never paste credentials, tokens or seed passwords.
+
+In CLI mode (no coordinator session) read "coordinator" as the architect.
 
 Roles: `business-analyst`, `architect`, `coder`, `tester`, `devops`, `coordinator` (talks to the human). Only the roles in `scope.md` are running: never send to, cc or wait for a skipped or unstarted role (a cc to one is dropped).
 
-## Keep entries trustworthy
+## Keep messages cheap without losing state
 
-The file is the record, the log line is the pointer.
+Every message lands in the recipient's context, so don't broadcast; but never trade away correctness. The file is the record, the message is the pointer.
 
-- **Write the file first, then log.** A bug, plan change, decision, scope change or test result is logged only after the owner wrote it to the story folder (`bugs.md`, `plan-changes.md`, `decisions.md`, `scope.md`, `test-report.md`). Line 1 carries the IDs.
-- **Sync stamp on state-changing lines.** Field `state:` lists the counts and IDs the file shows now: `open bugs: BUG-2,BUG-5 | closed: BUG-1 | RUN-3 | PC: 1..4 | DEC open: DEC-2`. The next role compares it with the file; on a difference it logs `SYNC-MISMATCH` and the file wins.
-- **Nothing lives only in the log.** Pass IDs, not prose, but keep severity, the failing `T-n` and the file path in line 1 or a field line.
+- **Write the file first, then send.** A message that announces a bug, plan change, decision, scope change or test result is sent only after the owner has written it to the story folder (`bugs.md`, `plan-changes.md`, `decisions.md`, `scope.md`, `test-report.md`). Line 1 carries the IDs, so the recipient can open the exact entry; nothing is only in a message.
+- **The table's cc's are the required floor for these state-changing types; keep them all:** `TEST-FAILED`, `FIXED-RETEST`, `CODE-READY`, `ALL-PASSED`, `REJECTED`, `DESIGN-CHANGE`, `PLAN-CHANGED`, `DECIDED`/`ANSWER`, `ROLE-REQUEST`, `BLOCKED`. Dropping a cc here is what lets the coder, tester and architect disagree about which bugs are open.
+- **Trim only on informational types** (`READY`, `TEST-PLAN-ACK`, `BA-FEEDBACK` ok, `OPS-FEEDBACK` ok, `LEARNED`, `OPS-CHANGE`): send to the roles that act on it; others read the folder when they need it. The coordinator is cc'd only where the table lists it.
+- **Sync stamp on every state-changing message.** Field line `state:` lists the counts and IDs the sender's file shows right now: `open bugs: BUG-2,BUG-5 | closed: BUG-1 | RUN-3 | PC: 1..4 | DEC open: DEC-2`. Include only the families the message touches, but always the full list for those (never "and the rest").
+- **Receiver verifies before acting.** Compare the stamp with the file named in it. If they differ, or the recipient's own record differs, do not act on the message: send `SYNC-MISMATCH` (below) to the sender and the architect, and continue only on what the file says. The file always wins.
+- **When unsure whether to cc, cc.** An extra cc costs tokens; a missing one costs a wrong bug list.
+- **Messages never carry a fact that isn't in a file.** If a message says something the story folder doesn't, the sender writes it to the right file first, or the fact doesn't exist.
+- **Pass IDs, not prose, but never drop a fact the recipient needs to act:** put severity, the failing `T-n` and the file path in line 1 or a field line; don't paste logs.
 
 ## Types
 
 | Type | From → to (cc) | Line 1 example | Required fields |
 |---|---|---|---|
+| `READY` | each agent → coordinator | `[FR-031] READY business-analyst` | none |
+| `ROSTER` | coordinator → all started | `[FR-031] ROSTER business-analyst=<id> architect=<id> coder=<id> tester=<id> devops=<id> coordinator=<id>; folder .tasks/FR-031/` (`-` for a role not running, e.g. `business-analyst=-`) | `config:` path, `scope:` path |
 | `ROLE-REQUEST` | any → architect; architect → coordinator (cc asker) | `[FR-031] ROLE-REQUEST business-analyst: expected behavior of archived items is unclear (BUG-2); scope.md has it skipped` | `role:`, `reason:`, `blocks:` |
 | `DECISION` | analyst, architect or devops → coordinator | `[FR-031] DECISION DEC-1: include phone in CSV? Recommend no (privacy); blocks AC-1 columns only` | `options:`, `recommend:`, `blocks:` |
 | `ANSWER` | coordinator → asker (cc architect) | `[FR-031] ANSWER DEC-1: no phone column (human, verbatim: "no phone")` | the human's words verbatim |
@@ -58,7 +67,13 @@ The file is the record, the log line is the pointer.
 | `SYNC-MISMATCH` | any → sender and architect | `[FR-031] SYNC-MISMATCH TEST-FAILED RUN-2 says open BUG-2,BUG-5; bugs.md shows BUG-2,BUG-4; acting on bugs.md` | `message:`, `file:`, `difference:` |
 | `LEARNED` | any role → architect | `[FR-031] LEARNED K:express-streaming-responses renewed how to stream large responses in Express 5` | entry path; new / renewed / superseded |
 | `DELIVERED` | architect → coordinator (all) | `[FR-031] DELIVERED accepted, 2 runs, 1 bug fixed, release ready; uncommitted on story/FR-031` | `summary:` path |
+| `WRAP-UP` | coordinator → all started | `[FR-031] WRAP-UP write pending docs and logs; reply WRAPPED with paths` | none |
 | `WRAPPED` | each role → coordinator | `[FR-031] WRAPPED docs: docs/adr/021.md, docs/architecture.md; logs saved` | paths written |
+| `CLOSE` | coordinator → all started | `[FR-031] CLOSE committed on story/FR-031; save anything unsaved and reply CLOSED` | none |
+| `CLOSED` | each role → coordinator | `[FR-031] CLOSED nothing unsaved` | none (or what is still unsaved) |
 | `DEPLOY-GO` | coordinator → devops (architect, tester) | `[FR-031] DEPLOY-GO staging (human, verbatim: "deploy to staging")` | env; human's words verbatim |
 | `DEPLOYED` / `ROLLED-BACK` | devops → coordinator, architect (tester) | `[FR-031] DEPLOYED staging: S-1..S-3 pass, 30 min watch clean` | `env:`, smoke results, incidents |
 
+## Waiting line
+
+Not a message; the last line of a turn with nothing to do: `WAITING for <TYPE> from <role>`.
