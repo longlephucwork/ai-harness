@@ -36,7 +36,7 @@ No session ever messages another: the story folder is the record and `handoff-lo
 
 ## Rules, shift-right, knowledge base, project docs, state machine
 
-These live in `SKILL_DIR/references/team-rules.md` and `SKILL_DIR/references/project-docs.md`; read both once.
+These live in `SKILL_DIR/references/run-rules.md` and `SKILL_DIR/references/project-docs.md`; read both once.
 
 ## Step 0: configuration (once per project)
 
@@ -58,7 +58,7 @@ Read the config from a `## Story delivery` section in the project's `CLAUDE.md`,
 
 ## Step 2: wrap up (after the human's commit OK at Gate 2)
 
-The last step turns an accepted change into a finished, recorded one and leaves nothing unsaved. Do it in this order; team-rules.md ("Wrap-up") has the details.
+The last step turns an accepted change into a finished, recorded one and leaves nothing unsaved. Do it in this order; run-rules.md ("Wrap-up") has the details.
 
 1. **Docs.** After `DELIVERED`, have every started role (its hat) update the project docs it owns for what this story changed or learned (`references/project-docs.md`: coder the codebase docs, architect architecture, analyst business, tester testing, devops ops), so the next story reads them instead of scanning code, and saves its logs (`coder-log.md`, `test-report.md`, `bugs.md`) and log `WRAPPED` with the pages created, updated and deleted in `handoff-log.md`. Do this before the human reviews the diff, so the diff shows everything that will be committed.
 2. **Log.** Write `<tasks_dir>/<STORY>/run-log.md` from `templates/run-log.md` (you are its only writer): timeline, numbers, tokens (start and end), the human's decisions verbatim, docs written, commits, open items.
