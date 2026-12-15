@@ -62,7 +62,7 @@ ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-
 | ANALYSIS | analyst (architect when skipped) | `scope.md` confirmed (architect explores code, devops reads infra meanwhile, if started) | `REQUIREMENTS-READY` |
 | DESIGN | architect | REQUIREMENTS-READY | `DESIGN-READY` after `BA-FEEDBACK` + `OPS-FEEDBACK` are folded in |
 | Gate 1 | human | DESIGN-READY `gate: approval` | `GO` (skipped when `plan_approval: auto` and no open DEC, or when `shift_right: enabled`) |
-| PREP | coder + tester, in parallel | GO | coder: `IMPL-PLAN-READY` → architect `DESIGN-OK`; tester: `TEST-PLAN-READY` → coder `TEST-PLAN-ACK` + analyst `BA-FEEDBACK` ok |
+| PREP | coder + tester, in parallel | GO | coder: `IMPL-PLAN-READY` → architect `DESIGN-OK`; tester: `TEST-PLAN-READY` (coder-owned cases listed in the plan) + analyst `BA-FEEDBACK` ok |
 | CODING | coder | both PREP checks done | `CODE-READY` |
 | TESTING | tester | CODE-READY / FIXED-RETEST | `ALL-PASSED` or `TEST-FAILED` |
 | FIXING | coder | TEST-FAILED / DESIGN-CHANGE / REJECTED item | `FIXED-RETEST` |
@@ -77,7 +77,7 @@ ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-
 **Scoped runs.** The states above apply to the roles in `scope.md`; a skipped role's states collapse into its replacement:
 
 - No analyst: the architect writes `requirements.md` (technical ACs, `BR-n` only for rules already in the code or docs) in ANALYSIS and logs `REQUIREMENTS-READY`; no `BA-FEEDBACK`; ACCEPTANCE is the architect's review: `DESIGN-OK final` stands as `ACCEPTED`.
-- No tester: no `TEST-PLAN-READY`/`TEST-PLAN-ACK`; PREP is the coder's plan only; the coder runs the checks the design lists and records results in `coder-log.md`; `CODE-READY` goes to the architect, who reviews and moves to RELEASE-PREP or DELIVERY; no `ALL-PASSED`.
+- No tester: no `TEST-PLAN-READY`; PREP is the coder's plan only; the coder runs the checks the design lists and records results in `coder-log.md`; `CODE-READY` goes to the architect, who reviews and moves to RELEASE-PREP or DELIVERY; no `ALL-PASSED`.
 - No devops: no `OPS-FEEDBACK`, RELEASE-PREP or `RELEASE-READY`; the architect notes "no release impact: <reason>" in `delivery-summary.md`, and Gate 3 never runs.
 - Messages cc'd to a missing role are dropped, and the Definition of Done below applies only to the artifacts that exist.
 

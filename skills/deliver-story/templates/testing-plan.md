@@ -14,7 +14,7 @@ Delete these comments when filling it in.
 - Entry: CODE-READY, coder's self-checks and coder-owned cases pass
 - Exit: every non-struck T-n PASS or waived by the human; no open BUG-n; every AC-n, BR-n, NFR-n covered
 - Loop limits: max_fix_rounds = <n> per bug, max_test_runs = <n> per story
-- Status: draft | ready (TEST-PLAN-READY <date>) | coder ack (TEST-PLAN-ACK <date>) | BA ok (<date>)
+- Status: draft | ready (TEST-PLAN-READY <date>) | BA ok (<date>)
 
 ## Strategy
 

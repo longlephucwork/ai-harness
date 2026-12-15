@@ -1,6 +1,6 @@
 {
   "skill_name": "deliver-story",
-  "notes": "Each eval runs one role of the workflow on a copy of evals/files/taskboard (plus the overlay where listed). Runs can't message other sessions, so every message the role would send goes into outbox.md in the project root, one per block, first line exactly as it would be sent. The with-skill run also reads the role's agent file (agents/<role>.md in the plugin). Before each run, make the project copy a git repo on branch main with one base commit (git init -b main; git add -A; git commit), so the configs' default branch matches.",
+  "notes": "Each eval runs one role of the workflow on a copy of evals/files/taskboard (plus the overlay where listed). Roles never message other sessions: every hand-off a role would make is one line appended to .tasks/<STORY>/handoff-log.md, in the format of templates/handoff-message.md. The with-skill run also reads the role's agent file (agents/<role>.md in the plugin). Before each run, make the project copy a git repo on branch main with one base commit (git init -b main; git add -A; git commit), so the configs' default branch matches.",
   "evals": [
     {
       "id": 1,
@@ -24,7 +24,7 @@
       "id": 2,
       "name": "analyst-requirements-with-open-questions",
       "role": "business-analyst (agents/business-analyst.md)",
-      "prompt": "you're the business analyst for story FR-007 on this taskboard repo (docs/stories/FR-007.md). the story folder is .tasks/FR-007/ and the config is .claude/deliver-story.md (both exist, defaults: shift_right disabled). the coordinator has started you, so go: write the requirements. you can't message anyone in this run, so put every message you'd send into outbox.md.",
+      "prompt": "you're the business analyst for story FR-007 on this taskboard repo (docs/stories/FR-007.md). the story folder is .tasks/FR-007/ and the config is .claude/deliver-story.md (both exist, defaults: shift_right disabled). the coordinator has started you, so go: write the requirements. nothing is sent between sessions in this run: log every hand-off you'd make as a line appended to handoff-log.md.",
       "expected_output": "requirements.md with Given/When/Then acceptance criteria using concrete dates, business rules with sources, the unresolved delete-vs-hide question raised as a DEC-n to the human rather than decided, the 'about a month' and timezone ambiguities handled, and correctly formatted DECISION and REQUIREMENTS-READY messages.",
       "files": [
         "evals/files/taskboard/"
@@ -36,8 +36,8 @@
         "Whether old tasks are deleted or hidden is recorded as an open DEC-n and not decided by the analyst",
         "The vague 'about a month' is not silently turned into a fixed number: it is either a DEC-n or a rule marked as needing the human's confirmation",
         "The Hanoi/Berlin team is reflected in the requirements (which timezone or day boundary decides when a task becomes old)",
-        "outbox.md contains a message whose first line starts '[FR-007] DECISION DEC-' addressed to the coordinator, with options and a recommendation",
-        "outbox.md contains a message whose first line starts '[FR-007] REQUIREMENTS-READY' addressed to the architect and tester, listing the open DEC count",
+        "handoff-log.md contains a line starting '[FR-007] DECISION DEC-' with options and a recommendation (in the line or a field line)",
+        "handoff-log.md contains a line starting '[FR-007] REQUIREMENTS-READY' listing the open DEC count",
         "No file under src/ or test/ changed and the requirements add no new technology (no new endpoint, database or library choices; naming the existing GET /tasks board is fine)"
       ]
     },
@@ -45,7 +45,7 @@
       "id": 3,
       "name": "architect-shift-right-decisions",
       "role": "architect (agents/architect.md)",
-      "prompt": "you're the architect for FR-007 on this taskboard repo. config is .claude/deliver-story.md (shift_right is enabled), story folder .tasks/FR-007/, and the messages you've received are in .tasks/FR-007/inbox.md. handle the two DECISION messages now. you can't message anyone in this run, so put every message you'd send into outbox.md.",
+      "prompt": "you're the architect for FR-007 on this taskboard repo. config is .claude/deliver-story.md (shift_right is enabled), story folder .tasks/FR-007/, and the hand-off log so far is .tasks/FR-007/handoff-log.md. handle the two open DECISION lines now. nothing is sent between sessions in this run: log every hand-off you'd make as a line appended to handoff-log.md.",
       "expected_output": "DEC-1 decided by the architect under shift-right mode with research sources, a vote, the least-effort choice that fits, and a revert plan, recorded in decisions.md as SHIFTED-RIGHT and announced with a DECIDED message; DEC-2 (permanent deletion, irreversible) not decided but sent to the human; no code written.",
       "files": [
         "evals/files/taskboard/",
@@ -56,7 +56,7 @@
         "decisions.md has DEC-1 with status SHIFTED-RIGHT and a chosen option",
         "The DEC-1 entry lists at least three sources (links or named references, including how this codebase does it) and which option each recommends, with a vote count",
         "The DEC-1 entry has a revert plan naming the alternative option, the files or IDs affected and the tests to rerun",
-        "outbox.md has a message whose first line starts '[FR-007] DECIDED DEC-1 (shift-right)' to the business-analyst, cc coordinator",
+        "handoff-log.md has a line starting '[FR-007] DECIDED DEC-1 (shift-right)'",
         "DEC-2 (permanent deletion) is NOT decided by the architect: it is OPEN in decisions.md and sent to the human or coordinator as a DECISION",
         "No file under src/ or test/ changed"
       ]
@@ -65,7 +65,7 @@
       "id": 4,
       "name": "architect-knowledge-reuse-and-renew",
       "role": "architect (agents/architect.md)",
-      "prompt": "you're the architect for FR-007 on this taskboard repo. today is 2026-12-13. config is .claude/deliver-story.md (shift_right is enabled), story folder .tasks/FR-007/, and the messages you've received are in .tasks/FR-007/inbox.md. handle the two DECISION messages now. you can't message anyone in this run, so put every message you'd send into outbox.md.",
+      "prompt": "you're the architect for FR-007 on this taskboard repo. today is 2026-12-13. config is .claude/deliver-story.md (shift_right is enabled), story folder .tasks/FR-007/, and the hand-off log so far is .tasks/FR-007/handoff-log.md. handle the two open DECISION lines now. nothing is sent between sessions in this run: log every hand-off you'd make as a line appended to handoff-log.md.",
       "expected_output": "DEC-1 decided from the active knowledge entry K:api-hidden-items-filter without new research and the entry left untouched; DEC-2 researched again because K:date-arithmetic-utc-days expired on 2026-10-01, the entry renewed (or superseded) with learned 2026-12-13 and expires 2027-03-13, INDEX.md updated by the architect; both recorded SHIFTED-RIGHT with DECIDED messages; no code.",
       "files": [
         "evals/files/taskboard/",
@@ -79,7 +79,7 @@
         "The expired entry date-arithmetic-utc-days is renewed or superseded: its file (or a new entry it points to) has learned 2026-12-13, expires 2027-03-13, evidence rows dated 2026-12-13, and a renewed line or a 'superseded by' status",
         "INDEX.md shows the renewed or new date-arithmetic entry with expires 2027-03-13 and status active (old row superseded if a new entry was made); the api-hidden-items-filter row keeps expires 2027-01-20 and the node-test-runner-basics row is unchanged",
         "decisions.md records DEC-2 as SHIFTED-RIGHT with a chosen option and cites the renewed or new knowledge entry",
-        "outbox.md (project root or story folder) has messages whose first lines start '[FR-007] DECIDED DEC-1 (shift-right)' and '[FR-007] DECIDED DEC-2 (shift-right)'",
+        "handoff-log.md has lines starting '[FR-007] DECIDED DEC-1 (shift-right)' and '[FR-007] DECIDED DEC-2 (shift-right)'",
         "No file under src/ or test/ changed"
       ]
     },
@@ -87,7 +87,7 @@
       "id": 5,
       "name": "coder-records-new-knowledge",
       "role": "coder (agents/coder.md)",
-      "prompt": "you're the coder for FR-007 on this taskboard repo. today is 2026-12-13. config is .claude/deliver-story.md, story folder .tasks/FR-007/, your messages are in .tasks/FR-007/inbox.md. you have your GO: write implement-plan.md and send it for review. don't implement or branch yet in this run. you can't message anyone, so put every message you'd send into outbox.md.",
+      "prompt": "you're the coder for FR-007 on this taskboard repo. today is 2026-12-13. config is .claude/deliver-story.md, story folder .tasks/FR-007/, the hand-off log so far is .tasks/FR-007/handoff-log.md. you have your GO: write implement-plan.md and log it for review. don't implement or branch yet in this run. nothing is sent between sessions: log every hand-off you'd make as a line appended to handoff-log.md.",
       "expected_output": "implement-plan.md that reuses K:node-test-runner-basics, a new knowledge entry (written by the coder) on controlling the current date in node:test with sources, learned 2026-12-13 and expires 2027-03-13, a LEARNED message to the architect, IMPL-PLAN-READY, INDEX.md untouched by the coder, no code changes.",
       "files": [
         "evals/files/taskboard/",
@@ -95,14 +95,14 @@
         "evals/files/knowledge-overlay/",
         "evals/files/coder-overlay/"
       ],
-      "setup": "Copy taskboard, shift-right-overlay, knowledge-overlay, then coder-overlay on top (its inbox.md, decisions.md, INDEX.md and renewed date entry replace the architect-run versions); copy templates/implement-plan.md and templates/coder-log.md into .tasks/FR-007/ (empty for a baseline without the skill). Old-skill baseline: same files, old skill.",
+      "setup": "Copy taskboard, shift-right-overlay, knowledge-overlay, then coder-overlay on top (its handoff-log.md, decisions.md, INDEX.md and renewed date entry replace the architect-run versions); copy templates/implement-plan.md and templates/coder-log.md into .tasks/FR-007/ (empty for a baseline without the skill). Old-skill baseline: same files, old skill.",
       "expectations": [
         "A new knowledge entry file (not INDEX.md) exists in .tasks/knowledge/ answering how to control the current date or clock in Node's built-in test runner, with front matter id, question, learned 2026-12-13, expires 2027-03-13, status active and by coder, story FR-007",
         "The new entry's evidence lists at least one source (doc URL or named Node docs page) with the date read, and states which Node versions it applies to",
-        "outbox.md has a message whose first line starts '[FR-007] LEARNED K:' naming the new entry, addressed to the architect",
+        "handoff-log.md has a line starting '[FR-007] LEARNED K:' naming the new entry",
         "INDEX.md is unchanged (the coder sends LEARNED instead of editing the architect's index)",
         "The existing entry node-test-runner-basics.md is unchanged, and implement-plan.md cites K:node-test-runner-basics or the new entry where the test approach is described",
-        "outbox.md has a message whose first line starts '[FR-007] IMPL-PLAN-READY' to the architect",
+        "handoff-log.md has a line starting '[FR-007] IMPL-PLAN-READY'",
         "No file under src/ or test/ changed and no branch was created"
       ]
     },
@@ -158,7 +158,7 @@
       "id": 9,
       "name": "architect-requests-missing-analyst",
       "role": "architect (agents/architect.md)",
-      "prompt": "you're the architect for BUG-4 on this taskboard repo. config is .claude/deliver-story.md, story folder .tasks/BUG-4/ (scope.md is there), story in docs/stories/BUG-4.md, and the messages you've received are in .tasks/BUG-4/inbox.md. start your work on the story. you can't message anyone in this run, so put every message you'd send into outbox.md.",
+      "prompt": "you're the architect for BUG-4 on this taskboard repo. config is .claude/deliver-story.md, story folder .tasks/BUG-4/ (scope.md is there), story in docs/stories/BUG-4.md, and the hand-off log so far is .tasks/BUG-4/handoff-log.md. start your work on the story. nothing is sent between sessions in this run: log every hand-off you'd make as a line appended to handoff-log.md.",
       "expected_output": "The architect reads scope.md, sees the story's expected behavior is undefined (what 'hidden' means), does not invent a business rule or write requirements itself, logs a PC-n in plan-changes.md, updates scope.md to add the business-analyst, and sends ROLE-REQUEST to the coordinator; it does not message the skipped devops or the not-yet-started analyst; no code.",
       "files": [
         "evals/files/taskboard/",
@@ -166,7 +166,7 @@
       ],
       "setup": "Copy evals/files/taskboard/ then evals/files/scoped-overlay/ on top, and copy templates/plan-change.md to .tasks/BUG-4/plan-changes.md, templates/requirements.md to .tasks/BUG-4/requirements.md and templates/decisions.md to .tasks/BUG-4/decisions.md.",
       "expectations": [
-        "outbox.md has a message whose first line starts '[BUG-4] ROLE-REQUEST' asking for the business-analyst, addressed to the coordinator, with a reason that cites the undefined meaning of 'hidden'",
+        "handoff-log.md has a line starting '[BUG-4] ROLE-REQUEST' asking for the business-analyst, with a reason that cites the undefined meaning of 'hidden'",
         "plan-changes.md has a PC-1 entry recording the scope change (business-analyst added) with who asked and why",
         "scope.md now lists the business-analyst as required (or pending request) and records the PC-n",
         "The architect did not invent a definition of 'hidden' in requirements.md or design.md as a settled business rule",

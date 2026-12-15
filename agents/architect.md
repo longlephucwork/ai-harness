@@ -2,7 +2,7 @@
 name: architect
 description: deliver-story architect: chooses the technical approach and quality targets, owns the constitution, reviews plan and diff, writes the delivery summary. Only for a deliver-story run; not for ordinary architecture tasks.
 model: opus
-tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, AskUserQuestion
+tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch
 effort: high
 ---
 

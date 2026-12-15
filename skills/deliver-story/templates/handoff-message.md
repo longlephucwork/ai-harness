@@ -43,7 +43,6 @@ The file is the record, the log line is the pointer.
 | `IMPL-PLAN-READY` | coder | `[FR-031] IMPL-PLAN-READY C-1..C-5 in implement-plan.md; please review` | none |
 | `DESIGN-OK` / `DESIGN-CHANGE` | architect | `[FR-031] DESIGN-CHANGE C-3: stream rows instead of loading all (design §Approach, ART-11)` | numbered changes citing design/ART |
 | `TEST-PLAN-READY` | tester | `[FR-031] TEST-PLAN-READY T-0..T-9, X-1; coder owns T-0..T-3` | `coder:` cases |
-| `TEST-PLAN-ACK` | coder | `[FR-031] TEST-PLAN-ACK coder runs T-0..T-3 (T-1,T-2 unit, T-0,T-3 API)` | cases with levels |
 | `QUESTION` | anyone | `[FR-031] QUESTION C-3: design says res.attachment() but route uses @Res passthrough; which?` | `blocks:`, `suggest:` |
 | `PLAN-GAP` / `CHANGE-REQUEST` | anyone | `[FR-031] PLAN-GAP no test for empty export; propose T-7 (header-only CSV)` | `propose:` |
 | `PLAN-CHANGED` | architect | `[FR-031] PLAN-CHANGED PC-1: tester adds T-7 to testing-plan.md; no code change` | `affects:`, `owners:` |
