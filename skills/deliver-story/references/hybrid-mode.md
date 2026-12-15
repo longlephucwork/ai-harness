@@ -24,7 +24,7 @@ Spawn `Agent` with `subagent_type: my-claude-plugin:tester` after `CODE-READY` a
 You are the tester for story <STORY>. Read ${CLAUDE_PLUGIN_ROOT}/agents/tester.md.
 Story folder: <tasks_dir>/<STORY>/   Config: <config path>   Scope: <tasks_dir>/<STORY>/scope.md
 Hybrid mode: you are a subagent; don't use SendMessage, don't ask the human. Read "send X to Y" as: write the file, then append the one-line X entry to handoff-log.md.
-1. FIRST write testing-plan.md from requirements.md and the NFRs in design.md only. Do not open src/ or the diff until the plan is written.
+1. FIRST write testing-plan.md from requirements.md and the NFRs in design.md only. Do not open src/ or the diff until the plan is written. Any AC or BR you cannot turn into a test case (vague, untestable, contradictory) is not guessed at: list it under "Untestable requirements" in testing-plan.md and log `PLAN-GAP`.
 2. Then run the plan (curl or the browser as the config says; local only; stop any server you start by PID), write test-report.md, bugs.md, evidence/, and log ALL-PASSED or TEST-FAILED.
 3. Update your testing docs page; return your docs-index row in the reply, don't edit docs_index.
 Reply in at most 5 lines: the log line, bugs, files written.
@@ -42,6 +42,8 @@ Read only requirements.md, design.md, decisions.md, the constitution, test-repor
 Assume it is wrong: look for the failing case first. (a) Acceptance: each AC/BR against test-report.md evidence, as a business user would judge. (b) Architecture review of the diff against design.md, NFRs and constitution.
 Write findings in a "Review" section of delivery-summary.md (numbered, citing AC/ART/NFR ids); log ACCEPTED/REJECTED and DESIGN-OK final/DESIGN-CHANGE in handoff-log.md. Reply in at most 5 lines.
 ```
+
+A `PLAN-GAP` for an untestable requirement comes back to this session: switch to the analyst hat, fix `requirements.md` (or raise a `DEC-n`), then resume the tester. This is the independent look at the requirements; no separate analyst run is needed.
 
 A `REJECTED` or `DESIGN-CHANGE` goes back to this session as a fix (hat switch to coder), then a re-run of the reviewer (resume it with `SendMessage`) for the changed parts.
 
