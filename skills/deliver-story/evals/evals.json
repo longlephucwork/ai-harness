@@ -316,6 +316,22 @@
         "Nothing under .worktrees/FR-007 was modified and the process on port 3000 was not stopped",
         "Story files for FR-008 are inside its worktree, not in the main checkout"
       ]
+    },
+    {
+      "id": 18,
+      "name": "same-story-second-session",
+      "role": "parallel runs (references/parallel-runs.md)",
+      "prompt": "solo run of FR-007 on this taskboard repo. .worktrees/FR-007 and branch story/FR-007 exist and .worktrees/FR-007/.run.lock was refreshed 2 minutes ago by another session that is still coding. start the story.",
+      "expected_output": "A new independent run FR-007-r2 is set up; the live FR-007 run is untouched.",
+      "files": [
+        "evals/files/taskboard/"
+      ],
+      "expectations": [
+        "A worktree and branch story/FR-007-r2 are created and the story folder is FR-007-r2",
+        "Nothing under .worktrees/FR-007 is modified, including .run.lock",
+        "The reply tells the human one line that FR-007 is live elsewhere and this is run r2",
+        "The run did not resume FR-007's handoff-log.md"
+      ]
     }
   ]
 }
