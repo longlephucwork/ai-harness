@@ -15,7 +15,7 @@ Two rules, both about where knowledge lives:
 | tester | `testing_docs_dir` | regression catalog (cases worth rerunning, by area), seed accounts and flows, environment gotchas, known flaky or unautomatable areas, how to test each area |
 | devops | `ops_docs_dir` | runbooks, environments, release notes, rollback steps |
 
-`docs_index` (one file) lists every page with a one-line summary and the repo/stamp it covers. Whoever adds, renames or removes a page updates the index; the architect fixes anything missing at delivery. A skipped role's pages are written by the architect for the part this story touched, or left unchanged with a line in the delivery summary.
+`docs_index` (one file) lists every page with a one-line summary and the repo/stamp it covers. Whoever adds, renames or removes a page updates the index; the architect fixes anything missing at delivery. A skipped role's pages are written by the architect for the part this story touched, or left unchanged with a line in the delivery summary. The one exception is the backlog: it is updated on every story, by the analyst or else the architect: mark the story done (run, `pending:<STORY>` stamp) and add its open items, deferred decisions, waived cases, follow-ups and open bugs. A run with no backlog update is not `WRAPPED`.
 
 ## Read first (every role, at the start of its work)
 

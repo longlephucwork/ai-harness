@@ -14,6 +14,7 @@ Delete these comments when filling it in.
 - Tasks folder (story folders go here): `tasks_dir: <docs repo>/<folder>/` (must be inside the docs repo)
 - Knowledge base: `knowledge_dir: <tasks_dir>/knowledge/` (tracked in the docs repo, committed with each story) · `knowledge_ttl: 3 months` (default lifetime of a learned entry)
 - Constitution: `<docs>/constitution.md`
+- Backlog: `backlog: <docs>/…/backlog.md` (updated at every wrap-up, see `references/project-docs.md`)
 - Docs wiki: `<path>`
   - analyst: stories `…/Stories/`, requirements `…`, glossary `…`, backlog `…`
   - architect: ADRs `…/ADR/`, architecture `…`, dev log `…`

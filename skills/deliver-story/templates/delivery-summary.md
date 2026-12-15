@@ -27,7 +27,7 @@ Architecture review: DESIGN-OK final <date>; constitution deviations: none | ART
 
 - Branch `<story_branch>` in `<repo>` (uncommitted): `git diff --stat` summary, steps C-1..C-n.
 - Dependencies / config / migrations / infra: …
-- Docs: requirements/story status, ADR-…, architecture pages, runbook, backlog, log (paths).
+- Docs: requirements/story status, ADR-…, architecture pages, runbook, backlog (always updated), log (paths).
 
 ## Testing
 
