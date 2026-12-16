@@ -33,8 +33,8 @@ Roles `skipped` or not started (`optional`) in `scope.md` are left out and colla
 | 12 | devops release checks and `release-plan.md`, if in scope | `RELEASE-READY` |
 | 13 | architect: `delivery-summary.md`, knowledge index row | `DELIVERED` |
 | 13b | each hat updates the project docs it owns (`references/project-docs.md`: coder codebase, architect architecture, analyst business, tester testing, devops ops) and the index; log `WRAPPED` | `WRAPPED` |
-| 14 | **Gate 2**: present the summary, `git status` and diff; ask "commit and merge into the default branch?". Gate 3 only if `deployment: enabled`. | |
-| 15 | after the human's commit OK: write `run-log.md` (`templates/run-log.md`, coordinator), then commit by repo: code repos code only, then fill the doc stamps with the real hashes, then the docs repo (story folder, knowledge, project docs). No agents to close; say so in the log. Then merge each story branch (`--ff-only`), remove its worktree and delete the branch (parallel-runs.md §5). Push, tag, PR and deploy stay separate asks. | `CLOSED` |
+| 14 | changes are final: write `run-log.md` (`templates/run-log.md`, coordinator), then commit by repo without asking: code repos code only, then fill the doc stamps with the real hashes, then the docs repo (story folder, knowledge, project docs). | |
+| 15 | **Gate 2**: present the summary and `git diff <default branch>...<story_branch>`; ask "merge into the default branch?". On yes merge each story branch (`--ff-only`), remove its worktree and delete the branch (parallel-runs.md §5). No agents to close; say so in the log. Push, tag, PR and deploy stay separate asks. Gate 3 only if `deployment: enabled`. | `CLOSED` |
 
 Questions and changes during the work (`QUESTION`, `PLAN-GAP`, `CHANGE-REQUEST`, `DESIGN-CHANGE`, `ROLE-REQUEST`) are hat switches to the architect, who logs a `PC-n` as usual. A role missing from scope is added the same way: the architect logs the `PC-n`, you create that role's files and wear its hat from then on.
 

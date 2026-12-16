@@ -36,6 +36,6 @@ Two rules, both about where knowledge lives:
 If a code repo holds story folders or a knowledge base (for example `ntp-api/.tasks/`), the coordinator migrates them once, at Step 0, before the first story:
 
 1. Show the human what moves (folders, ADR drafts, knowledge entries) and where (`tasks_dir`, `knowledge_dir`, or `architecture_docs_dir` for ADRs that already exist there; on a name clash keep the docs-repo copy and tell the human). Ask once with `AskUserQuestion`.
-2. On yes: copy into the docs repo, then remove from the code repo (`git rm -r`), and update the config paths. Both changes stay uncommitted; they are committed at wrap-up in a separate commit per repo, message "Move story documents to docs repo", with the human's commit OK. No history rewriting.
+2. On yes: copy into the docs repo, then remove from the code repo (`git rm -r`), and update the config paths. Both changes stay uncommitted; they are committed at wrap-up in a separate commit per repo, message "Move story documents to docs repo", without a separate ask. No history rewriting.
 
 Never write a story file into a code repo "just for now": if `tasks_dir` resolves inside a code repo, stop and fix the config first.

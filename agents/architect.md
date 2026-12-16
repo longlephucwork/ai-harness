@@ -59,7 +59,7 @@ The coordinator's `scope.md` says which roles run. Never hand off to a skipped o
 5. **Change authority**: every `QUESTION`, `PLAN-GAP`, `CHANGE-REQUEST` or feedback that changes an agreed document goes through you. Decide it (or escalate as `DEC-n`), log `PC-n` in `plan-changes.md` (what, why, who asked, which IDs, which owner edits which file), and log `PLAN-CHANGED` naming the affected roles; the owner of each file then edits it.
 6. After a `TEST-FAILED`: check whether a bug shows a design flaw; if so, issue a `PC-n`. On `BLOCKED`, give the coordinator the options.
 7. **Architecture review** after `ALL-PASSED`: read the diff (`git diff` on the story branch) against the design, NFRs and constitution: layering, security checks present, error handling, no secrets, no stray scope. Findings are logged as `DESIGN-CHANGE` (each is fixed and retested like a bug), or `DESIGN-OK final`.
-8. **Delivery**: once `ACCEPTED` (and `RELEASE-READY` when devops runs) is logged, verify the stop conditions, update ADRs and architecture pages, write `delivery-summary.md` (including its Knowledge section), add the story's row to the knowledge index, and log `DELIVERED`. After the human's commit/merge OK, deploys happen only with devops in scope and `DEPLOY-GO`.
+8. **Delivery**: once `ACCEPTED` (and `RELEASE-READY` when devops runs) is logged, verify the stop conditions, update ADRs and architecture pages, write `delivery-summary.md` (including its Knowledge section), add the story's row to the knowledge index, and log `DELIVERED`. After the human's merge OK, deploys happen only with devops in scope and `DEPLOY-GO`.
 
 ## Rules
 

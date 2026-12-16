@@ -7,7 +7,7 @@ Skills, agents, scripts and tools exported from [ai-self-learning](https://githu
 - **Skills:** learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps, assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment)), deliver-story, define-story, check-architecture, release
 - **Agents:** business-analyst (Sonnet), architect (Opus, lead), coder (Sonnet), tester (Sonnet), devops (Sonnet)
 
-Version 0.19.3. The coder and architect apply a lazy-first "smallest complete change" ladder adapted from [ponytail](https://github.com/DietrichGebert/ponytail) (MIT).
+Version 0.20.0. The coder and architect apply a lazy-first "smallest complete change" ladder adapted from [ponytail](https://github.com/DietrichGebert/ponytail) (MIT).
 
 ## Install
 
@@ -38,7 +38,7 @@ You don't need a full story run to use one role. These skills run a single role 
 - **Tester** derives a risk-based test strategy and cases from the requirements, agrees with the coder which run as unit/API tests, and tests in the browser and with curl until everything passes.
 - **DevOps** reviews operability, prepares the release (checks, migrations, rollback) and, only when the config sets `deployment: enabled`, deploys each environment. Deployment is off by default.
 
-The last step (wrap-up) has every agent write its pending docs and logs, writes a `run-log.md`, commits the whole story on the story branch once you approve at the diff review (push, merge and deploy stay separate asks), then closes all agents. Story documents live in the docs repo, never in a code repo, and each role updates living project docs there (coder: codebase; architect: architecture; analyst: business; tester: testing; devops: ops) that later stories read instead of rescanning the code.
+The last step (wrap-up) has every agent write its pending docs and logs, writes a `run-log.md`, commits the whole story on the story branch once the changes are final, then asks you to review the diff and merge (push and deploy stay separate asks), then closes all agents. Story documents live in the docs repo, never in a code repo, and each role updates living project docs there (coder: codebase; architect: architecture; analyst: business; tester: testing; devops: ops) that later stories read instead of rescanning the code.
 
 ### Scoping: which agents run
 
@@ -56,7 +56,7 @@ The architect and coder always run. DevOps becomes required when a dependency, c
 
 **Parallel stories.** Run several stories at once, one session per story. Each run works in its own git worktree per repo (`worktrees_dir`, default `.worktrees/<STORY>/<repo>`) on its story branch, uses its own port and data, and rebases the shared docs indexes at wrap-up, so runs never switch or edit each other's checkout. Rules: `skills/deliver-story/references/parallel-runs.md`. Don't run the same story in two sessions at once. A session may start the other stories through the Skill tool when you ask it to.
 
-Set `shift_right: enabled` (off by default) to let the architect settle open questions itself by research, choosing the option most sources recommend with the least effort; each is marked shifted right for your later review and can be reverted on request. Otherwise decisions and the gates (design approval, commit/merge, and deploy per environment when enabled) go to you; nothing is committed, merged or deployed without your OK.
+Set `shift_right: enabled` (off by default) to let the architect settle open questions itself by research, choosing the option most sources recommend with the least effort; each is marked shifted right for your later review and can be reverted on request. Otherwise decisions and the gates (design approval, merge, and deploy per environment when enabled) go to you; final changes are committed on the story branch, but nothing is merged, pushed or deployed without your OK.
 
 - Workflow, rules, state machine and a worked example: `skills/deliver-story/SKILL.md`
 - Templates (requirements, design, constitution, implementation and testing plans, test report, bugs, plan changes, release plan, messages, delivery summary, knowledge index and entry, per-project config): `skills/deliver-story/templates/`

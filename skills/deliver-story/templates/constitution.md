@@ -43,5 +43,5 @@ Version <n> · ratified <date> by <human> · amendments: ADR-…
 - ART-18 Bugs get a regression test at the lowest level that reproduces them.
 
 ## Delivery
-- ART-19 Work on a story branch; nothing is committed, merged or deployed without the human's OK.
+- ART-19 Work on a story branch; the coordinator commits final changes there; nothing is merged or deployed without the human's OK.
 - ART-20 Definition of Done: ACs accepted by the analyst, all planned tests pass or are waived by the human, no open bugs, architecture review OK, release plan ready, docs updated.

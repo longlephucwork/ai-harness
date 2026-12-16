@@ -8,7 +8,7 @@ Delete these comments when filling it in.
 -->
 # <STORY> Release plan
 
-- Branch / commit: `<story_branch>` @ `<sha>` (after the human commits); version/tag: `<…>`
+- Branch / commit: `<story_branch>` @ `<sha>` (after the wrap-up commit); version/tag: `<…>`
 - Environments in order: local → staging → production (from config)
 - Strategy: rolling | blue-green | canary <n>% | feature flag `<name>` (deploy dark, release by flag); why
 - Status: draft | ready (RELEASE-READY <date>) | deployed <env> <date> | rolled back <env> <date>

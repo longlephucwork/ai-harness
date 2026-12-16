@@ -13,7 +13,7 @@ Follow the step table in `solo-mode.md`, with these changes:
 | 1-7 analyst, devops read, architect design, gate 1, coder plan, plan review | unchanged, in this session |
 | 8 tester plan, 9 coder implements, 10 tester runs, 11 acceptance and final review | step 9 first (this session implements, runs the "break it" pass and self-checks), then the **tester and reviewer subagents start together** (below), because both only read the code and write their own files |
 | 10b fix loop | **one batched round**: collect every bug and review finding from both, fix them all together, then resume each subagent once for the changed parts |
-| 12-15 release checks, delivery, docs, gate 2, commit | unchanged, in this session; run `check_gate.py` before logging |
+| 12-15 release checks, delivery, docs, commit, gate 2 | unchanged, in this session; run `check_gate.py` before logging |
 
 ## The tester subagent (one run: plan, then run)
 

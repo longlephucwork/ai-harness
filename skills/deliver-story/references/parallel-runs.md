@@ -29,6 +29,6 @@ Before the app is started for the first time, pick a free port per service (`lso
 
 At Step 1 list the other active runs (`git worktree list`, folders in `worktrees_dir`). If another run's `design.md` or branch diff touches files this story will change, record it in `scope.md` ("Overlaps") and tell the human in the scope question; suggest running them in order. Disjoint stories need no coordination.
 
-## 5. After the commit
+## 5. After Gate 2
 
-The human's yes to "commit and merge?" at Gate 2 covers the merge and the clean-up; pushing stays a separate ask. After the commits, for each repo (code repos first, then docs): in the main checkout `git merge --ff-only <story_branch>` (the branch was rebased in §3; if it is no longer a fast-forward, rebase once more, and stop and ask on a conflict), then `git worktree remove <worktree>` and `git branch -d <story_branch>`. Use `-d`, never `-D`, so an unmerged branch is kept. Stories dropped without a merge are cleaned up the same way only on the human's say-so.
+The human's yes to "merge?" at Gate 2 covers the merge and the clean-up; pushing stays a separate ask. For each repo (code repos first, then docs): in the main checkout `git merge --ff-only <story_branch>` (the branch was rebased in §3; if it is no longer a fast-forward, rebase once more, and stop and ask on a conflict), then `git worktree remove <worktree>` and `git branch -d <story_branch>`. Use `-d`, never `-D`, so an unmerged branch is kept. Stories dropped without a merge are cleaned up the same way only on the human's say-so.

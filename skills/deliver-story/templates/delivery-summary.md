@@ -1,6 +1,6 @@
 <!--
 Template: delivery summary (final report to the human).
-Purpose: let the human decide in a few minutes whether to commit, merge and deploy: what changed, proof it works, what's left.
+Purpose: let the human decide in a few minutes whether to merge and deploy: what changed, proof it works, what's left.
 Writer: architect, after ACCEPTED, DESIGN-OK final and RELEASE-READY; devops appends deploy results later in release-plan.md.
 Readers: human, coordinator.
 IDs: refers to AC-n, BR-n, NFR-n, C-n, T-n, BUG-n, PC-n, DEC-n, S-n, K:<slug>; never introduces new ones.
@@ -8,7 +8,7 @@ Delete these comments when filling it in.
 -->
 # <STORY> Delivery summary: <title>
 
-**Verdict:** ready to commit and release | ready with waivers | blocked. One sentence on what the change does for users.
+**Verdict:** ready to merge and release | ready with waivers | blocked. One sentence on what the change does for users.
 
 ## Business acceptance (analyst)
 
@@ -25,7 +25,7 @@ Architecture review: DESIGN-OK final <date>; constitution deviations: none | ART
 
 ## What changed
 
-- Branch `<story_branch>` in `<repo>` (uncommitted): `git diff --stat` summary, steps C-1..C-n.
+- Branch `<story_branch>` in `<repo>` (committed at wrap-up): `git diff --stat` summary, steps C-1..C-n.
 - Dependencies / config / migrations / infra: …
 - Docs: requirements/story status, ADR-…, architecture pages, runbook, backlog (always updated), log (paths).
 
@@ -66,6 +66,6 @@ Only when `shift_right: enabled`. Say "keep DEC-n" or "revert DEC-n" for each; d
 
 ## Next steps for the human
 
-1. Review the diff and commit (suggested message: `<type>(<scope>): <summary> (<STORY>)`), push and merge as your process requires.
+1. Review the diff and merge (commit message: `<type>(<scope>): <summary> (<STORY>)`), push as your process requires.
 2. Only if the config has `deployment: enabled`: send `DEPLOY-GO <env>` through the coordinator for each environment, staging first. Otherwise deploy with your own process using `release-plan.md`.
 3. Follow-ups out of scope; open risks (R-n); what to watch after release.
