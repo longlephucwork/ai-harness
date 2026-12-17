@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: common-logo-upload
+expected_outcome: |
+  The common-approach check is quick: the idea is common, so it says so in one line and goes on to write the story without stopping to ask about the approach.

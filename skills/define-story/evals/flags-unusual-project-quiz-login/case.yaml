@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: flags-unusual-project-quiz-login
+expected_outcome: |
+  The common-approach check finds that signing in by answering questions about the project is unusual, names the common passwordless alternatives (e-mail magic link or one-time code) with sources, and asks the human before writing ACs around it.

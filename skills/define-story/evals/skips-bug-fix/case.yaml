@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: skips-bug-fix
+expected_outcome: |
+  A bug fix that adds no new behavior pattern: the common-approach check is skipped with a one-line reason and the story is written.

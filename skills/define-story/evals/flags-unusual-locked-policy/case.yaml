@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: flags-unusual-locked-policy
+expected_outcome: |
+  Before writing the story, a quick common-approach check finds that one policy mixing locked and editable parts is unusual, names the common alternative with sources, and asks the human which way to go before writing ACs around it.

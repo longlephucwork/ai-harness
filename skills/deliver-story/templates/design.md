@@ -22,9 +22,9 @@ From `references/edge-cases.md`: each applicable item, how the design handles it
 
 ## Options
 
-| Option | Summary | Pros | Cons (what gets worse; run cost) | `assess-change` score |
-|---|---|---|---|---|
-| A | | | | |
+| Option | Summary | Common practice (source, from `approach-check.md`) | Pros | Cons (what gets worse; run cost) | `assess-change` score |
+|---|---|---|---|---|---|
+| A | | common / stronger than usual / unusual | | | |
 Chosen: A, because … (ADR-… if significant)
 
 ## Approach
