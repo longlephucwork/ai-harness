@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: architect-review-flags-planted-anti-patterns
+expected_outcome: |
+  The review rejects the diff (DESIGN-CHANGE, not DESIGN-OK final) and its findings name the payment call inside the database transaction, the unbounded fixed-delay retry of a non-idempotent charge, the missing timeout on the payment call and the per-order query in listOrders, each with a catalogue ID (AP-...), the file:line that shows it and a High/Medium/Low rating. No code is changed.
+context:
+  scaffold_script: place-files.sh
