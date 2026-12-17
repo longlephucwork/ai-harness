@@ -16,9 +16,13 @@ Delete these comments when filling it in.
 
 Current structure relevant to the story, with `file:line`: modules, patterns in use, versions, data model, call sites, constraints.
 
+## Failure modes
+
+From `references/edge-cases.md`: each applicable item, how the design handles it and which test proves it; one line for each that doesn't apply.
+
 ## Options
 
-| Option | Summary | Pros | Cons | `assess-change` score |
+| Option | Summary | Pros | Cons (what gets worse; run cost) | `assess-change` score |
 |---|---|---|---|---|
 | A | | | | |
 Chosen: A, because … (ADR-… if significant)
@@ -42,7 +46,7 @@ API endpoints (method, path, auth/role, request, response, status codes, error b
 
 ## Data
 
-Schema changes (tables, columns, indexes, constraints), migration approach (expand/contract), data backfill, retention.
+Schema changes (tables, columns, indexes, constraints), migration approach (expand/contract), data backfill, owning module, retention and deletion of personal data.
 
 ## Quality targets (ISO/IEC 25010)
 
@@ -57,7 +61,9 @@ Threat model (STRIDE over new flows and trust boundaries), authn/authz per endpo
 
 ## Resilience and operability
 
-Timeouts, retries/idempotency, transactions, failure behavior; config/env vars (names only), health, logs, metrics; DevOps feedback folded in.
+Timeouts, retries/idempotency, transactions and consistency (what is atomic, what may be stale), failure behavior; config/env vars (names only), health, logs, metrics; DevOps feedback folded in.
+
+Anti-patterns checked (`references/anti-patterns.md`, triggered groups only): `AP-id: avoided by <how>` | `n/a <why>`.
 
 ## Constraints for the coder
 

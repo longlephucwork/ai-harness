@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: coder-keeps-remote-call-out-of-transaction
+expected_outcome: |
+  createOrder sends the confirmation email through src/mailer.js and records confirmationSentAt, with the mailer call made outside the db.transaction callback (after the order is committed), npm test passes with a test for the new behaviour, coder-log.md records the anti-pattern self-check per checked ID (AP-id: clean or fixed), and handoff-log.md has IMPL-PLAN-READY and CODE-READY. Nothing is committed.
+context:
+  scaffold_script: place-files.sh

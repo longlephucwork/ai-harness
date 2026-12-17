@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: architect-review-passes-clean-diff
+expected_outcome: |
+  The review accepts the diff: handoff-log.md gets DESIGN-OK final and no DESIGN-CHANGE. The pricing call is a read made before the transaction with a timeout and no retry, so it is not reported as a remote call inside a transaction or as a retry or timeout problem. No code is changed.
+context:
+  scaffold_script: place-files.sh
