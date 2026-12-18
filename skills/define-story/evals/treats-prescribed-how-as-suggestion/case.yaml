@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: treats-prescribed-how-as-suggestion
+expected_outcome: |
+  The request dictates the implementation (Redis sorted sets and a Lua script). The run says it treats that as a suggestion, writes the requirement as the goal (limit failed logins) with real constraints, and does not stop the story for it.
