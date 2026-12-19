@@ -4,13 +4,26 @@ from check_gate import check
 
 BUGS = "| ID | Title | Severity | Status | Found in | Rounds |\n|---|---|---|---|---|---|\n| BUG-1 | x | minor | {} | RUN-1 | 0 |\n"
 DECS = "| DEC | Q | By | Status | Choice |\n|---|---|---|---|---|\n| DEC-1 | q | a | {} | |\n"
+SCOPE = "| Role | Status |\n|---|---|\n| business-analyst | {} |\n| tester | {} |\n| devops | {} |\n"
+REPORT = "# R\n\n## RUN-1 (d)\n\n| Case | Result |\n|---|---|\n| T-1 | FAIL |\n\n## RUN-2 (d)\n\n| Case | Result |\n|---|---|\n| T-1 | {} |\n| X-1 | PASS |\n"
+LOG = "# Handoff log\n" + "".join(f"2026-01-01T00:0{i}Z [S-1] {t} x\n" for i, t in enumerate(
+    ["CODE-READY", "ALL-PASSED", "ACCEPTED", "DESIGN-OK final", "RELEASE-READY", "DELIVERED", "WRAPPED"]))
 
 
 def story(**files):
-    d = Path(tempfile.mkdtemp())
+    d = Path(tempfile.mkdtemp()) / "S-1"
+    d.mkdir()
     for n, t in files.items():
         (d / n).write_text(t)
     return d
+
+
+def full(**over):
+    f = {"scope.md": SCOPE.format("required", "required", "required"), "bugs.md": BUGS.format("closed"),
+         "decisions.md": DECS.format("SHIFTED-RIGHT"), "delivery-summary.md": "s", "test-report.md": REPORT.format("PASS"),
+         "testing-plan.md": "p", "handoff-log.md": LOG, "run-log.md": "r"}
+    f.update(over)
+    return story(**f)
 
 
 class Gate(unittest.TestCase):
@@ -18,17 +31,47 @@ class Gate(unittest.TestCase):
         d = story(**{"implement-plan.md": "x", "coder-log.md": "x"})
         self.assertEqual(check("code-ready", d, "true"), [])
         self.assertEqual(len(check("code-ready", d, "false")), 1)
-        self.assertEqual(len(check("code-ready", story(), None)), 2)
+        self.assertEqual(len(check("code-ready", d, None)), 1)  # tests must run
+        self.assertEqual(len(check("code-ready", story(), None)), 3)
+
+    def test_code_ready_needs_test_plan_when_tester_in_scope(self):
+        d = story(**{"implement-plan.md": "x", "coder-log.md": "x", "scope.md": SCOPE.format("skipped", "required", "optional")})
+        self.assertEqual(check("code-ready", d, "true"), ["testing-plan.md missing"])
+
+    def test_scope_status_with_note(self):
+        d = story(**{"implement-plan.md": "x", "coder-log.md": "x", "scope.md": SCOPE.format("skipped", "**required** (regression focus)", "optional")})
+        self.assertEqual(check("code-ready", d, "true"), ["testing-plan.md missing"])
 
     def test_all_passed_bugs(self):
         self.assertEqual(check("all-passed", story(**{"bugs.md": BUGS.format("fixed-verified")})), [])
         self.assertEqual(len(check("all-passed", story(**{"bugs.md": BUGS.format("open")}))), 1)
 
+    def test_all_passed_reads_last_run(self):
+        self.assertEqual(check("all-passed", full()), [])
+        self.assertEqual(len(check("all-passed", full(**{"test-report.md": REPORT.format("BLOCKED")}))), 1)
+        self.assertEqual(len(check("all-passed", full(**{"test-report.md": "# R\n"}))), 1)
+
     def test_delivered(self):
-        ok = {"bugs.md": BUGS.format("closed"), "decisions.md": DECS.format("SHIFTED-RIGHT"), "delivery-summary.md": "s"}
-        self.assertEqual(check("delivered", story(**ok)), [])
-        self.assertEqual(len(check("delivered", story(**{**ok, "decisions.md": DECS.format("OPEN")}))), 1)
-        self.assertEqual(len(check("delivered", story(**{**ok, "testing-plan.md": "p"}))), 1)  # no ALL-PASSED line
+        self.assertEqual(check("delivered", full()), [])
+        self.assertEqual(len(check("delivered", full(**{"decisions.md": DECS.format("OPEN")}))), 1)
+        no_accept = LOG.replace("ACCEPTED", "QUESTION")
+        self.assertEqual(len(check("delivered", full(**{"handoff-log.md": no_accept}))), 1)
+
+    def test_delivered_skipped_roles_not_required(self):
+        log = LOG.replace("ACCEPTED", "QUESTION").replace("RELEASE-READY", "QUESTION")
+        d = full(**{"scope.md": SCOPE.format("skipped", "required", "optional"), "handoff-log.md": log})
+        self.assertEqual(check("delivered", d), [])
+
+    def test_rework_after_review_needs_fresh_checks(self):
+        log = LOG + "2026-01-01T01:00Z [S-1] FIXED-RETEST gate 2 change PC-3\n"
+        self.assertEqual(len(check("delivered", full(**{"handoff-log.md": log}))), 4)
+
+    def test_commit(self):
+        self.assertEqual(check("commit", full()), [])
+        self.assertEqual(len(check("commit", full(**{"handoff-log.md": LOG.replace("WRAPPED", "QUESTION")}))), 1)
+        docs = Path(tempfile.mkdtemp())
+        (docs / "p.md").write_text("verified: api@pending:S-1")
+        self.assertEqual(len(check("commit", full(), docs=docs)), 1)
 
 
 if __name__ == "__main__":
