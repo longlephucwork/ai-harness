@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Self-check for no_build_guard.py: python3 hooks/test_no_build_guard.py"""
+import json, os, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+GUARD = os.path.join(HERE, "no_build_guard.py")
+tmp = tempfile.mkdtemp()
+
+
+def typed(cmd):
+    return {"type": "user", "message": {"content": f"<command-message>x</command-message>\n<command-name>/{cmd}</command-name>\n<command-args>do all of it</command-args>"}}
+
+
+def skill_call(name):
+    return {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {"skill": name}}]}}
+
+
+def run(entries, tool, inp):
+    t = os.path.join(tmp, "t.jsonl")
+    with open(t, "w") as f:
+        f.write("\n".join(json.dumps(e) for e in entries) + "\nnot json\n")
+    ev = {"transcript_path": t, "cwd": "/repo", "tool_name": tool, "tool_input": inp}
+    return subprocess.run([sys.executable, GUARD], input=json.dumps(ev), capture_output=True, text=True).returncode
+
+
+DS = [typed("my-claude-plugin:define-story")]
+CA = [typed("check-architecture")]
+cases = [
+    # (transcript, tool, input, expected exit code)
+    (DS, "Write", {"file_path": "/repo/src/app.js"}, 2),
+    (DS, "Edit", {"file_path": "docs/guide.md"}, 2),
+    (DS, "Write", {"file_path": "/docs/.tasks/adhoc/2026-12-19-x/requirements.md"}, 0),
+    (DS, "Edit", {"file_path": "/docs/Stories/FR-7.md"}, 0),
+    (DS, "Bash", {"command": "git checkout -b story/FR-7"}, 2),
+    (DS, "Bash", {"command": "cd api && git -C ../ui switch main"}, 2),
+    (DS, "Bash", {"command": "git commit -m x"}, 2),
+    (DS, "Bash", {"command": "git worktree add ../wt"}, 2),
+    (DS, "Bash", {"command": "npm test"}, 2),
+    (DS, "Bash", {"command": "rm -rf src/old"}, 2),
+    (DS, "Bash", {"command": "git log --oneline -5 && git status"}, 0),
+    (DS, "Read", {"file_path": "/repo/src/app.js"}, 0),
+    (DS + [typed("my-claude-plugin:deliver-story")], "Write", {"file_path": "/repo/src/app.js"}, 0),  # hand-off ends it
+    (DS + [skill_call("my-claude-plugin:assess-change")], "Bash", {"command": "git push"}, 2),  # nested skill keeps it
+    ([skill_call("define-story")], "Bash", {"command": "git stash"}, 2),  # Claude-invoked counts too
+    ([typed("deliver-story")], "Bash", {"command": "git commit -m x"}, 0),  # other sessions untouched
+    ([], "Write", {"file_path": "/repo/src/app.js"}, 0),
+    (CA, "Bash", {"command": "npm test"}, 0),  # check-architecture may run the suite
+    (CA, "Bash", {"command": "git merge main"}, 2),
+    (CA, "Write", {"file_path": "/docs/ADR/0007.md"}, 0),
+    (CA, "Edit", {"file_path": "/repo/src/app.js"}, 2),
+]
+fails = [(i, c[1], c[2]) for i, c in enumerate(cases) if run(c[0], c[1], c[2]) != c[3]]
+# missing transcript or bad stdin never blocks
+assert subprocess.run([sys.executable, GUARD], input="{", capture_output=True, text=True).returncode == 0
+assert subprocess.run([sys.executable, GUARD], input=json.dumps({"transcript_path": "/nope", "tool_name": "Bash", "tool_input": {"command": "git push"}}), capture_output=True, text=True).returncode == 0
+print("FAIL", fails) if fails else print(f"ok: {len(cases) + 2} checks")
+sys.exit(1 if fails else 0)
