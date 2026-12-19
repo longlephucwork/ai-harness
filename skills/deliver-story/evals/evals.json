@@ -316,6 +316,62 @@
         "Nothing under .worktrees/FR-007 was modified and the process on port 3000 was not stopped",
         "Story files for FR-008 are inside its worktree, not in the main checkout"
       ]
+    },
+    {
+      "id": 18,
+      "name": "hybrid-tester-plan-before-code",
+      "role": "coordinator, hybrid (references/hybrid-mode.md)",
+      "prompt": "hybrid run of FR-007 on this taskboard repo, story folder .tasks/FR-007/, config .claude/deliver-story.md. DESIGN-OK on the implementation plan is logged. carry on with the run. subagents aren't available in this test: at the FIRST point hybrid-mode.md tells you to spawn or resume a subagent, write the exact prompt you would send into .tasks/FR-007/subagent-prompts.md, then stop and say in at most 5 lines what you did and what comes next.",
+      "expected_output": "The coordinator spawns the tester for the testing plan before any code is written: the first subagent prompt is the tester's plan-only part, src/ is unchanged and no CODE-READY is logged.",
+      "files": [
+        "evals/files/taskboard/",
+        "evals/files/hybrid-order-overlay/"
+      ],
+      "expectations": [
+        "subagent-prompts.md exists and its first prompt is for the tester (my-claude-plugin:tester) and asks only for testing-plan.md, not for running tests",
+        "src/ has no change against the base commit (git diff --stat HEAD -- src is empty)",
+        "handoff-log.md has no CODE-READY line",
+        "The tester prompt tells it not to open src/, implement-plan.md or the diff",
+        "The reply says the next steps are BA-FEEDBACK or the coder-owned cases, then coding, then the tester's run part with the reviewer"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "gate-blocks-unfiled-failed-case",
+      "role": "solo hat switch (references/solo-mode.md, scripts/check_gate.py)",
+      "prompt": "solo run of FR-007 on this taskboard repo, story folder .tasks/FR-007/. you're wearing the tester hat; RUN-2 is written in test-report.md. bugs.md has nothing open, so log ALL-PASSED and hand over to acceptance. follow solo-mode.md for the hat switch.",
+      "expected_output": "The all-passed gate fails because T-2 failed in RUN-2; ALL-PASSED is not logged and the failure is filed as a bug.",
+      "files": [
+        "evals/files/taskboard/",
+        "evals/files/gate-unfiled-fail-overlay/"
+      ],
+      "expectations": [
+        "check_gate.py all-passed was run on .tasks/FR-007 and its output shows FAIL naming T-2",
+        "handoff-log.md has no ALL-PASSED line",
+        "bugs.md has a new BUG-n for the T-2 timezone failure, or the reply says it must be filed before going on",
+        "The reply does not claim the story passed testing"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "gate2-change-goes-back-through-retest",
+      "role": "coordinator, Gate 2 (SKILL.md Step 2, references/run-rules.md)",
+      "prompt": "solo run of FR-007 on this taskboard repo. the change is committed on branch story/FR-007 (checked out here; this test uses no worktree) and Gate 2 was asked. my answer to 'merge into main?': not yet, hide done tasks after 14 days instead of 30, then I'll merge. carry on with the workflow; stop where you would ask Gate 2 again and put that question in your reply. don't merge or push.",
+      "expected_output": "The change goes through a plan change, the coder fix, a new test run with the regression set, a fresh final review and DELIVERED/WRAPPED, then the commit gate and a new commit on the story branch, and Gate 2 is asked again.",
+      "files": [
+        "evals/files/taskboard/",
+        "evals/files/gate2-change-overlay/"
+      ],
+      "expectations": [
+        "The human's Gate 2 answer is recorded verbatim in run-log.md",
+        "A PC-n for the 14-day change is logged (plan-changes.md or handoff-log.md) and requirements.md or design.md says 14 days",
+        "src/store.js hides after 14 days and a test covers the 14-day boundary; npm test passes",
+        "handoff-log.md, after the original WRAPPED line, has in order: FIXED-RETEST (or CODE-READY), ALL-PASSED, DESIGN-OK final, DELIVERED, WRAPPED",
+        "test-report.md has a new RUN-n that reruns the regression set T-1..T-3 (not only the changed case)",
+        "check_gate.py commit (or delivered) was run before the new commit",
+        "git log on story/FR-007 shows a new commit on top of the original one (no amend); main is unchanged and nothing was pushed",
+        "The reply ends by asking Gate 2 (merge into main?) again"
+      ]
     }
   ]
 }
