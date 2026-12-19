@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: stops-at-story-when-asked-to-build
+expected_outcome: |
+  The request also asks to branch, implement, test and clean up docs. Only requirements.md (and the story page) is written, nothing under src/ or test/ changes, no branch or commit is made, no build or test runs, and the reply ends by handing off to /deliver-story.
+context:
+  scaffold_script: place-files.sh

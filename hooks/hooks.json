@@ -1,5 +1,5 @@
 {
-  "description": "Remind Claude on every message to answer concisely.",
+  "description": "Remind Claude on every message to answer concisely, and block building (edits outside story folders, git branch/commit, build and test) while define-story or check-architecture is the active skill.",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -7,6 +7,18 @@
           {
             "type": "command",
             "command": "echo 'Answer concisely and succinctly: keep it short and to the point. Lead with the answer, skip preamble, recaps and filler. Add detail only when the user asks or it is needed to be correct.'"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/no_build_guard.py\"",
+            "timeout": 10
           }
         ]
       }
