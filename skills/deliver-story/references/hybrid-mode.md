@@ -11,27 +11,36 @@ Follow the step table in `solo-mode.md`, with these changes:
 | Solo step | Hybrid |
 |---|---|
 | 1-7 analyst, devops read, architect design, gate 1, coder plan, plan review | unchanged, in this session |
-| 8 tester plan, 9 coder implements, 10 tester runs, 11 acceptance and final review | step 9 first (this session implements, runs the "break it" pass and self-checks), then the **tester and reviewer subagents start together** (below), because both only read the code and write their own files |
+| 8 tester plan | the **tester subagent** writes `testing-plan.md` (part 1 below) after `DESIGN-OK`, before any code exists; then this session wears the analyst hat for `BA-FEEDBACK` on the plan and the coder hat reads the cases assigned to `coder` (coder step 2) |
+| 9 coder implements, 10 tester runs, 11 acceptance and final review | step 9 in this session (implements the coder-owned cases too, runs the "break it" pass and self-checks; the `code-ready` gate needs the testing plan), then the **tester (part 2) and reviewer subagents run together** (below), because both only read the code and write their own files |
 | 10b fix loop | **one batched round**: collect every bug and review finding from both, fix them all together, then resume each subagent once for the changed parts |
 | 12-15 release checks, delivery, docs, commit, gate 2 | unchanged, in this session; run `check_gate.py` before logging |
 
-## The tester subagent (one run: plan, then run)
+## The tester subagent (part 1: plan before code; part 2: run after `CODE-READY`)
 
-Spawn `Agent` with `subagent_type: my-claude-plugin:tester` after `CODE-READY` and a passing `code-ready` gate. Prompt (short, no pasted documents):
+Spawn `Agent` with `subagent_type: my-claude-plugin:tester` after the architect's `DESIGN-OK` on the implementation plan, before the coder writes code, so the plan cannot lean on the code. Prompt (short, no pasted documents):
 
 ```
 You are the tester for story <STORY>. Read ${CLAUDE_PLUGIN_ROOT}/agents/tester.md.
 Story folder: <tasks_dir>/<STORY>/   Config: <config path>   Scope: <tasks_dir>/<STORY>/scope.md
 Hybrid mode: you are a subagent; don't use SendMessage, don't ask the human. Run every command under a timeout and stop servers you start. Cover the design's "Failure modes" section. Read "send X to Y" as: write the file, then append the one-line X entry to handoff-log.md.
-1. FIRST write testing-plan.md from requirements.md and the NFRs in design.md only. Do not open src/ or the diff until the plan is written. Any AC or BR you cannot turn into a test case (vague, untestable, contradictory) is not guessed at: list it under "Untestable requirements" in testing-plan.md and log `PLAN-GAP`.
-2. Then run the plan (curl or the browser as the config says; local only; stop any server you start by PID), write test-report.md, bugs.md, evidence/, and log ALL-PASSED or TEST-FAILED.
-3. Update your testing docs page; return your docs-index row in the reply, don't edit docs_index.
+Part 1 now: write testing-plan.md from requirements.md and the NFRs and "Failure modes" in design.md only; do not open src/, implement-plan.md or any diff. Assign each case a level and owner (coder for unit/integration/API at code level, tester for curl/browser). Any AC or BR you cannot turn into a test case (vague, untestable, contradictory) is not guessed at: list it under "Untestable requirements" and log `PLAN-GAP`. Log TEST-PLAN-READY and stop; part 2 comes later.
+Reply in at most 5 lines: the log line, the coder-owned cases, any PLAN-GAP.
+```
+
+Before coding, fold the plan in here: the analyst hat logs `BA-FEEDBACK` on `testing-plan.md` (a change goes back to the tester at part 2's start, listed in the resume message), and the coder hat logs a `QUESTION` for any coder-owned case it can't run at its level.
+
+Part 2, after `CODE-READY` and a passing `code-ready` gate: resume the same tester with `SendMessage` in the same message that starts the reviewer. If it can no longer be resumed, spawn a fresh tester with the part 1 prompt's first three lines and this part; it works from its own `testing-plan.md`.
+
+```
+Part 2: CODE-READY is logged. Apply these plan changes first: <BA-FEEDBACK or "none">. Then run the plan (curl or the browser as the config says; local only; stop any server you start by PID), confirm the coder-owned cases in coder-log.md, write test-report.md, bugs.md, evidence/, and log ALL-PASSED or TEST-FAILED. A case you only thought of after seeing the code is an exploratory X-n.
+Update your testing docs page; return your docs-index row in the reply, don't edit docs_index.
 Reply in at most 5 lines: the log line, bugs, files written.
 ```
 
 ## The reviewer subagent (architecture review in parallel, then acceptance)
 
-Spawn `Agent` with `subagent_type: my-claude-plugin:architect` in the same message as the tester, after `CODE-READY`. It starts with part (b), the architecture review of the diff, while the tester runs; when the tester logs `ALL-PASSED` (and the `all-passed` gate passes) resume it with `SendMessage` for part (a), acceptance against `test-report.md`. It judges cold:
+Spawn `Agent` with `subagent_type: my-claude-plugin:architect` in the same message as the tester's part 2, after `CODE-READY`. It starts with part (b), the architecture review of the diff, while the tester runs; when the tester logs `ALL-PASSED` (and the `all-passed` gate passes) resume it with `SendMessage` for part (a), acceptance against `test-report.md`. It judges cold:
 
 ```
 You are the independent reviewer for story <STORY>. Read ${CLAUDE_PLUGIN_ROOT}/agents/architect.md and business-analyst.md (acceptance part only).
@@ -42,7 +51,7 @@ Assume it is wrong: look for the failing case first. (a) Acceptance: each AC/BR 
 Write findings in the "Quality (architect)" section of delivery-summary.md (numbered, citing AC/ART/NFR/AP ids, with file:line for each AP finding); log ACCEPTED/REJECTED and DESIGN-OK final/DESIGN-CHANGE in handoff-log.md. Reply in at most 5 lines.
 ```
 
-A `PLAN-GAP` for an untestable requirement comes back to this session: switch to the analyst hat, fix `requirements.md` (or raise a `DEC-n`), then resume the tester. This is the independent look at the requirements; no separate analyst run is needed.
+A `PLAN-GAP` for an untestable requirement comes back to this session: switch to the analyst hat, fix `requirements.md` (or raise a `DEC-n`), then resume the tester (part 1 again, for the changed requirements). This is the independent look at the requirements; no separate analyst run is needed.
 
 A `REJECTED` or `DESIGN-CHANGE` joins the same batched fix (hat switch to coder); resume the reviewer once with `SendMessage` for the changed parts.
 

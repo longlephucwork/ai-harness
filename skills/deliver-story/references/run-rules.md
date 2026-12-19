@@ -66,7 +66,7 @@ ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-
 | PREP | coder + tester, in parallel | GO | coder: `IMPL-PLAN-READY` → architect `DESIGN-OK`; tester: `TEST-PLAN-READY` (coder-owned cases listed in the plan) + analyst `BA-FEEDBACK` ok |
 | CODING | coder | both PREP checks done | `CODE-READY` |
 | TESTING | tester | CODE-READY / FIXED-RETEST | `ALL-PASSED` or `TEST-FAILED` |
-| FIXING | coder | TEST-FAILED / DESIGN-CHANGE / REJECTED item | `FIXED-RETEST` |
+| FIXING | coder | TEST-FAILED / DESIGN-CHANGE / REJECTED item / Gate 2 change (`PC-n`) | `FIXED-RETEST` |
 | ACCEPTANCE + ARCH REVIEW | analyst; architect | ALL-PASSED | `ACCEPTED` (or `REJECTED` → bugs/PC); `DESIGN-OK final` (or `DESIGN-CHANGE` → FIXING) |
 | RELEASE-PREP | devops | ACCEPTED | `RELEASE-READY` |
 | DELIVERY | architect | ACCEPTED + DESIGN-OK final + RELEASE-READY | `DELIVERED` (knowledge index updated with this story's row) |
@@ -86,6 +86,16 @@ ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-
 
 **Done** (Definition of Done, mirrors constitution; items owned by a skipped role are replaced as in Scoped runs): every AC/BR accepted by the analyst (or the architect when skipped); every non-struck `T-n` PASS or waived by the human; no open `BUG-n`; NFR targets measured; architecture review OK; new research recorded as knowledge entries and the story's row added to the knowledge index; coder self-checks green on final code; release plan ready; project docs updated by every started role (index current, stamps set); no story file in a code repo; delivery summary written; `run-log.md` written, the change committed on the story branches, Gate 2 answered and all agents closed. With deployment disabled the story ends there. With it enabled, the story is **shipped** when DevOps reports `DEPLOYED production` (or the human stops at a lower environment).
 
-**Wrap-up.** The run ends with docs, log and commit, in that order. On `DELIVERED` each started role updates the project docs it owns (see above) and saves its logs, then logs `WRAPPED` with the pages touched. The coordinator writes `run-log.md` (`templates/run-log.md`), commits by repo without asking (code repos: code only; docs repo: story folder, knowledge, project docs and the index; code first so doc stamps carry real hashes) on the story branches (agents never commit; then shows the diff and, only if the human says merge, merges each story branch into the default branch and removes its worktree and branch; push, tag, PR and deploy stay separate human asks). A role asked to wrap up does only that; new work after the commit happens only if the human asks for changes at Gate 2. Ask for `WRAPPED` only from roles that own docs the story changed.
+**Wrap-up.** The run ends with docs, log and commit, in that order. On `DELIVERED` each started role updates the project docs it owns (see above) and saves its logs, then logs `WRAPPED` with the pages touched. The coordinator writes `run-log.md` (`templates/run-log.md`), commits by repo without asking (code repos: code only; docs repo: story folder, knowledge, project docs and the index; code first so doc stamps carry real hashes) on the story branches (agents never commit; then shows the diff and, only if the human says merge, merges each story branch into the default branch and removes its worktree and branch; push, tag, PR and deploy stay separate human asks). A role asked to wrap up does only that; new work after the commit happens only if the human asks for changes at Gate 2 (below). Ask for `WRAPPED` only from roles that own docs the story changed.
+
+**Changes at Gate 2.** When the human asks for changes instead of a merge, the story goes back into the loop; nothing is committed on the old acceptance.
+
+1. Record the request verbatim in `run-log.md`. The architect logs it as a `PC-n` and the owners update `requirements.md` or `design.md` if it changes what was agreed. Work beyond the story's scope is a new story, on the human's OK.
+2. Coder (FIXING): implement, self-checks, then `FIXED-RETEST` naming the `PC-n` and the regression cases.
+3. Tester: a new `RUN-n` of the changed cases plus the regression set of every area touched, then `ALL-PASSED` (`all-passed` gate). With no tester, the coder runs the design's checks and logs them.
+4. Analyst acceptance of the affected `AC/BR` (`ACCEPTED`) and architect final review of the new diff (`DESIGN-OK final`); devops re-checks the release plan and logs `RELEASE-READY` if it is in scope. In hybrid these are the tester and reviewer subagents, resumed (or spawned fresh) for the changed parts.
+5. Architect updates `delivery-summary.md` and logs `DELIVERED`; the roles whose docs the change touched update them and log `WRAPPED`; the coordinator appends to `run-log.md`, runs the `commit` gate, adds new commits (never amend) and asks Gate 2 again.
+
+`check_gate.py delivered` and `commit` enforce this: an `ALL-PASSED`, `ACCEPTED` or `DESIGN-OK final` logged before the new `FIXED-RETEST` doesn't count. These runs count toward `max_test_runs`.
 
 **Stops early** with `BLOCKED` when a loop limit is hit, an unanswered `DEC-n` blocks all remaining work, the environment can't be fixed by the agents, or a deploy is rolled back twice.
