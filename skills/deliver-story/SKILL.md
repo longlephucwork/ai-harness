@@ -71,7 +71,7 @@ The last step turns an accepted change into a finished, recorded one and leaves 
 - Starting all five agents out of habit: a technical story or vulnerability fix usually needs no analyst, and a story with no behavior or infra change may need no tester or devops; read `scope.md`.
 - Skipping a role the signals say is needed (e.g. S2 unclear behavior with no analyst): that is a `ROLE-REQUEST` (a hat or run you add and log as a `PC-n`), not a guess.
 - The architect writing code steps, or the coder redesigning: the coder plans code inside the design; design questions are `QUESTION`s logged for the architect.
-- Tester testing everything in the browser: push checks down to unit/API cases owned by the coder.
+- Tester testing everything in the browser: push checks down to unit/API cases owned by the coder; in the browser read the page as text, not a screenshot per step.
 - Deploy pipelines that run on push: pushing is a deploy; it needs the human's go.
 - Building an idea before checking how others solve it: an unusual design found only after it is built gets reverted. Do Step 1c first.
 - Taking "proceed anyway" without a reason, or building the human's dictated how as decided: an unusual idea, a constitution or architecture violation needs a recorded reason, and a prescribed library or algorithm is one option for the architect to compare, not the design.
