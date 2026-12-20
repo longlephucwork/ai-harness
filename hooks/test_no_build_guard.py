@@ -33,6 +33,7 @@ def run(entries, tool, inp):
 
 DS = [typed("my-claude-plugin:define-story")]
 CA = [typed("check-architecture")]
+DL = [typed("my-claude-plugin:deliver-story"), said("yes, open the PRs")]
 cases = [
     # (transcript, tool, input, expected exit code)
     (DS, "Write", {"file_path": "/repo/src/app.js"}, 2),
@@ -68,6 +69,15 @@ cases = [
     (CA, "Bash", {"command": "git merge main"}, 2),
     (CA, "Write", {"file_path": "/docs/ADR/0007.md"}, 0),
     (CA, "Edit", {"file_path": "/repo/src/app.js"}, 2),
+    # deliver-story: PRs only, never push the default branch
+    (DL, "Bash", {"command": "git push origin main"}, 2),
+    (DL, "Bash", {"command": "cd api && git -C ../ui push origin HEAD:master"}, 2),
+    (DL, "Bash", {"command": "gh pr merge 12 --squash --auto"}, 2),
+    (DL, "Bash", {"command": "git push -u origin story/FR-7 && gh pr create --base main --head story/FR-7"}, 0),
+    (DL, "Bash", {"command": "gh pr merge 12 --squash && git pull --ff-only"}, 0),
+    (DL, "Bash", {"command": "git push origin story/main-menu"}, 0),
+    ([skill_call("my-claude-plugin:deliver-story")], "Bash", {"command": "git push origin master"}, 2),
+    ([said("push it")], "Bash", {"command": "git push origin main"}, 0),  # other sessions untouched
 ]
 fails = [(i, c[1], c[2]) for i, c in enumerate(cases) if run(c[0], c[1], c[2]) != c[3]]
 # missing transcript or bad stdin never blocks

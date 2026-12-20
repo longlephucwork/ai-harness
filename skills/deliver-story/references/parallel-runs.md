@@ -31,4 +31,9 @@ At Step 1 list the other active runs (`git worktree list`, folders in `worktrees
 
 ## 5. After Gate 2
 
-The human's yes to "merge?" at Gate 2 covers the merge and the clean-up; pushing stays a separate ask. For each repo (code repos first, then docs): in the main checkout `git merge --ff-only <story_branch>` (the branch was rebased in §3; if it is no longer a fast-forward, rebase once more, and stop and ask on a conflict), then `git worktree remove <worktree>` and `git branch -d <story_branch>`. Use `-d`, never `-D`, so an unmerged branch is kept. Stories dropped without a merge are cleaned up the same way only on the human's say-so.
+Never merge into or push the default branch locally: CI must run on the pull request, before the merge. Two asks, each recorded verbatim in `run-log.md`:
+
+1. **"Push the story branches and open pull requests?"** On yes, for each repo (code repos first, docs repo last): `git push -u origin <story_branch>` (the branch was rebased in §3; rebase once more if the default branch moved, and stop and ask on a conflict), then `gh pr create --base <default branch> --head <story_branch>` with the delivery summary's title and body. The docs PR body links the code PRs. Wait for CI on each PR (`gh pr checks <pr> --watch`) and report each result with its link. On a red run, follow "Changes at Gate 2" in `run-rules.md` on the story branch, push the new commits and wait again.
+2. **"Merge the pull requests?"**, asked only when every PR is green. On yes, for each repo (code first, docs last): `gh pr merge <pr>` with the repo's usual method (never `--auto` unless the human asks), then in the main checkout `git switch <default branch>` if needed and `git pull --ff-only`, then `git worktree remove <worktree>` and `git branch -d <story_branch>`. Use `-d`, never `-D`, so an unmerged branch is kept; if `-d` refuses because the PR was squashed, check the PR shows merged, then use `-D`.
+
+Never `git push` the default branch, and never `git merge` a story branch into it locally. Stories dropped without a merge: close their PRs and clean up the same way only on the human's say-so.

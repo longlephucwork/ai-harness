@@ -4,6 +4,8 @@ Active = one of them was typed or invoked in the current turn, i.e. after the la
 (non-meta, non-tool-result) user message. Any new message from the user, plain text or
 slash command, ends it. Read-only git (status, log, diff, show, rev-parse,
 branch --show-current) is never blocked. Reads the transcript, so no marker file can go stale.
+Also, once deliver-story has run in the session: never push main/master or enable PR
+auto-merge (Gate 2 merges through a pull request after green CI).
 Exit 2 + stderr blocks the tool call and tells Claude why."""
 import json, os, re, sys
 
@@ -13,6 +15,10 @@ FILE_WRITE = r"(?:^|[;&|]\s*)(?:rm|mv)\s|\bsed\s+-i"
 BUILD_TEST = (r"\b(?:npm|pnpm|yarn|bun)\s+(?:run|test|build|install|ci|add)\b|\bnpx\s|\bmake\b|\bmvnw?\b|\bgradlew?\b"
               r"|\b(?:dotnet|go|cargo)\s+(?:build|test|run)\b|\bpytest\b|\bjest\b|\bvitest\b|\btsc\b|\bnode\s+--test\b"
               r"|\bdocker(?:-compose|\s+compose)?\s+(?:build|up|run)\b|\bpip\s+install\b")
+# shortcut: only an explicit main/master refspec is caught, not a bare `git push` while on main; add a branch lookup if that slips through.
+PUSH_DEFAULT = r"\bgit\s+(?:-C\s+\S+\s+)?push\b[^;&|\n]*?(?:\s|:)(?:main|master)(?=$|[\s;&|])"
+AUTO_MERGE = r"\bgh\s+pr\s+merge\b[^;&|\n]*--auto\b"
+DELIVER = re.compile(r'"skill":\s*"(?:[\w-]+:)?deliver-story"|<command-name>/?(?:[\w-]+:)?deliver-story</command-name>')
 CMD = re.compile(r"<command-name>/?(?:[\w-]+:)?([\w-]+)</command-name>")
 
 
@@ -68,7 +74,20 @@ def path_allowed(path, cwd, skill):
             or "/.claude/projects/" in path and "/memory/" in path)  # Claude's own memory notes
 
 
+def deliver_story_ran(transcript_path):
+    try:
+        return bool(DELIVER.search(open(transcript_path, encoding="utf-8", errors="replace").read()))
+    except OSError:
+        return False
+
+
 def check(event):
+    if event.get("tool_name") == "Bash":
+        cmd = (event.get("tool_input") or {}).get("command", "")
+        if (re.search(PUSH_DEFAULT, cmd) or re.search(AUTO_MERGE, cmd)) and deliver_story_ran(event.get("transcript_path", "")):
+            return (f"Blocked command: {cmd[:120]!r}. my-claude-plugin guard (deliver-story): never push main/master or enable "
+                    "auto-merge. Push the story branch, open a pull request (gh pr create), wait for green CI and the human's "
+                    "\"merge\", then gh pr merge without --auto (references/parallel-runs.md section 5). Auto-merge only if the human asks.")
     skill = active_skill(event.get("transcript_path", ""))
     if not skill:
         return None
