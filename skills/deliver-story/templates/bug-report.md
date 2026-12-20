@@ -27,7 +27,7 @@ Priority is the architect's call. Status: open → fixed (coder says) → fixed-
   2. …
 - Expected: … (quote the testing plan / AC)
 - Actual: … (exact message, status code, what's on screen)
-- Evidence: `evidence/RUN-…/T-….png`, response body, console/network log lines
+- Evidence: response body, accessibility snapshot, console/network log lines (`evidence/RUN-…/T-….txt`); a screenshot only when the defect is visual
 - Frequency: always | sometimes (n of m)
 - Notes: suspected cause if obvious, related bugs
 

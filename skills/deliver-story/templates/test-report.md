@@ -22,10 +22,12 @@ Delete these comments when filling it in.
 | Case | Result | Actual / notes | Evidence | Bug |
 |---|---|---|---|---|
 | T-1 | PASS | | `evidence/RUN-1/T-1.txt` | |
-| T-2 | FAIL | | `evidence/RUN-1/T-2.png` | BUG-1 |
+| T-2 | FAIL | | `evidence/RUN-1/T-2.txt` (accessibility snapshot) | BUG-1 |
+| T-4 | PASS | layout at 375 | `evidence/RUN-1/T-4.png` (visual check) | |
 
 Result values: PASS · FAIL · BLOCKED (precondition or plan gap) · SKIPPED (with reason).
 Summary: <n> pass / <n> fail / <n> blocked. Test data created: …
+Screenshots taken: <n> (why: e.g. T-4 layout at 375, T-2 failure proof); text evidence is the default.
 
 ## Completion summary (when the verdict is final)
 

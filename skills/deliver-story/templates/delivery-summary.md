@@ -66,6 +66,6 @@ Only when `shift_right: enabled`. Say "keep DEC-n" or "revert DEC-n" for each; d
 
 ## Next steps for the human
 
-1. Review the diff and merge (commit message: `<type>(<scope>): <summary> (<STORY>)`), push as your process requires.
+1. Review the diff and say whether to push and open pull requests (title: `<type>(<scope>): <summary> (<STORY>)`); once CI is green, say merge. The default branch is never pushed directly.
 2. Only if the config has `deployment: enabled`: send `DEPLOY-GO <env>` through the coordinator for each environment, staging first. Otherwise deploy with your own process using `release-plan.md`.
 3. Follow-ups out of scope; open risks (R-n); what to watch after release.

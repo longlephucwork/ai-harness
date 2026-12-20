@@ -1,5 +1,5 @@
 {
-  "description": "Remind Claude on every message to answer concisely, and block building (edits outside story folders, git branch/commit, build and test) while define-story or check-architecture is the active skill.",
+  "description": "Remind Claude on every message to answer concisely, and block building (edits outside story folders, git branch/commit, build and test) while define-story or check-architecture runs in the current turn, and pushes to main/master or PR auto-merge once deliver-story has run.",
   "hooks": {
     "UserPromptSubmit": [
       {

@@ -22,7 +22,7 @@ Delete these comments when filling it in.
 |---|---|---|---|---|
 | export permissions | high | medium | high | decision table per role, security smoke |
 
-Levels: what runs as unit/integration (coder), API by curl, browser end-to-end. Not tested, and why.
+Levels: what runs as unit/integration (coder), API by curl, browser end-to-end. Not tested, and why. Browser cases are checked as text (accessibility tree); write `screenshot` in Steps only for a visual/layout/colour check.
 
 ## Test cases
 

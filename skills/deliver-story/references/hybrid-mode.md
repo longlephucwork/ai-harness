@@ -33,7 +33,7 @@ Before coding, fold the plan in here: the analyst hat logs `BA-FEEDBACK` on `tes
 Part 2, after `CODE-READY` and a passing `code-ready` gate: resume the same tester with `SendMessage` in the same message that starts the reviewer. If it can no longer be resumed, spawn a fresh tester with the part 1 prompt's first three lines and this part; it works from its own `testing-plan.md`.
 
 ```
-Part 2: CODE-READY is logged. Apply these plan changes first: <BA-FEEDBACK or "none">. Then run the plan (curl or the browser as the config says; local only; stop any server you start by PID), confirm the coder-owned cases in coder-log.md, write test-report.md, bugs.md, evidence/, and log ALL-PASSED or TEST-FAILED. A case you only thought of after seeing the code is an exploratory X-n.
+Part 2: CODE-READY is logged. Apply these plan changes first: <BA-FEEDBACK or "none">. Then run the plan (curl or the browser as the config says, browser text first per your role: read_page/find, screenshots only for visual checks; local only; stop any server you start by PID), confirm the coder-owned cases in coder-log.md, write test-report.md, bugs.md, evidence/, and log ALL-PASSED or TEST-FAILED. A case you only thought of after seeing the code is an exploratory X-n.
 Update your testing docs page; return your docs-index row in the reply, don't edit docs_index.
 Reply in at most 5 lines: the log line, bugs, files written.
 ```

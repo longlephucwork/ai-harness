@@ -20,7 +20,7 @@ Gate or question, the human's words verbatim, time.
 Project-doc pages and story files: path, owner role, one line on what changed. Story files are in the docs repo only; confirm none in a code repo.
 
 ## Commits
-Repo (docs repo last), branch, subject line, code commit hashes used for the doc stamps (the hash is in `git log`; this file is committed with the change). Nothing pushed, merged, tagged or deployed unless the human said so below.
+Repo (docs repo last), branch, subject line, PR link and CI result, code commit hashes used for the doc stamps (the hash is in `git log`; this file is committed with the change). Nothing pushed, merged, tagged or deployed unless the human said so below.
 
 ## Tokens
 Model: <id> | at start: <n> | at end: <n> | story total: <end - start> | tester runs: <n> | source: <where the figures came from>
