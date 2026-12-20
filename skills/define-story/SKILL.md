@@ -12,7 +12,7 @@ Play the **business analyst** of the deliver-story workflow by yourself, directl
 
 First read `${CLAUDE_PLUGIN_ROOT}/skills/deliver-story/references/standalone.md` (shared rules for running one role alone), then `${CLAUDE_PLUGIN_ROOT}/agents/business-analyst.md` and use its expertise: elicitation, business rules, INVEST, example mapping, Given/When/Then, business-level quality needs, traceability.
 
-**Hard stop: you only write the story.** If the request also asks to implement, move, delete or test code, or to branch (for example "split this to another branch", "do all of it", "clean up the docs"), write only the story and record those asks in it, then stop and tell the human to run `/deliver-story <story>`. Never edit files outside the story or requirements folders. Never run `git branch`, `switch`, `checkout -b`, `commit`, `stash`, `worktree`, `merge` or `push`, and no builds or tests. The plugin's guard hook blocks these while this skill is active.
+**Hard stop: you only write the story.** If the request also asks to implement, move, delete or test code, or to branch (for example "split this to another branch", "do all of it", "clean up the docs"), write only the story and record those asks in it, then stop and tell the human to run `/deliver-story <story>`. Never edit files outside the story or requirements folders. Never run `git branch`, `switch`, `checkout -b`, `commit`, `stash`, `worktree`, `merge` or `push`, and no builds or tests. The plugin's guard hook blocks these for the rest of this turn; read-only git (`status`, `log`, `diff`, `show`, `rev-parse`, `branch --show-current`) stays allowed. The guard lifts when the human sends any new message, so if they then ask you to commit, you may.
 
 ## Steps
 

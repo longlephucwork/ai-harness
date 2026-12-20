@@ -15,6 +15,14 @@ def skill_call(name):
     return {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {"skill": name}}]}}
 
 
+def said(text):  # plain message, e.g. a voice call: text blocks, no slash command
+    return {"type": "user", "message": {"content": [{"type": "text", "text": "<system-reminder>x</system-reminder>"}, {"type": "text", "text": text}]}}
+
+
+META = {"type": "user", "isMeta": True, "message": {"content": [{"type": "text", "text": "Base directory for this skill: ..."}]}}
+RESULT = {"type": "user", "message": {"content": [{"type": "tool_result", "content": "done"}]}}
+
+
 def run(entries, tool, inp):
     t = os.path.join(tmp, "t.jsonl")
     with open(t, "w") as f:
@@ -38,6 +46,18 @@ cases = [
     (DS, "Bash", {"command": "npm test"}, 2),
     (DS, "Bash", {"command": "rm -rf src/old"}, 2),
     (DS, "Bash", {"command": "git log --oneline -5 && git status"}, 0),
+    (DS, "Bash", {"command": "git status && git branch --show-current && git diff --stat"}, 0),  # read-only git always allowed
+    (DS, "Bash", {"command": "git -C ../ui branch --show-current; git rev-parse HEAD; git show --stat"}, 0),
+    (DS, "Bash", {"command": "git branch"}, 0),
+    (DS, "Bash", {"command": "git branch -av | head"}, 0),
+    (DS, "Bash", {"command": "git branch story/FR-7"}, 2),
+    (DS, "Bash", {"command": "git branch -D old"}, 2),
+    (DS, "Bash", {"command": "git status && git commit -m x"}, 2),
+    (DS + [META, RESULT], "Bash", {"command": "git commit -m x"}, 2),  # skill body and tool output stay in the turn
+    (DS + [META, RESULT, said("commit them")], "Bash", {"command": "git commit -m x"}, 0),  # new plain message ends it
+    ([said("write the story"), skill_call("define-story"), RESULT, said("ok, commit them")], "Bash", {"command": "git push"}, 0),
+    ([said("write the story"), skill_call("define-story"), RESULT], "Bash", {"command": "git push"}, 2),
+    (DS + [said("thanks"), typed("define-story")], "Bash", {"command": "npm test"}, 2),  # re-typed skill: on again
     (DS, "Read", {"file_path": "/repo/src/app.js"}, 0),
     (DS + [typed("my-claude-plugin:deliver-story")], "Write", {"file_path": "/repo/src/app.js"}, 0),  # hand-off ends it
     (DS + [skill_call("my-claude-plugin:assess-change")], "Bash", {"command": "git push"}, 2),  # nested skill keeps it
