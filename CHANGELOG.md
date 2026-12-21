@@ -2,6 +2,11 @@
 
 All notable changes to this plugin. Versions follow `version` in `.claude-plugin/plugin.json`; newest first.
 
+## 0.28.0 – 2026-12-21
+
+- `harness/sync.py` shares the skills with Codex CLI and Gemini CLI through `~/.agents/skills/`, and writes shared rules (`harness/AGENTS.md`) to their global rules files. It never overwrites files it did not create; self-test `harness/test_sync.py`.
+- `harness/ai` opens one tmux session per project with a window each for `claude`, `codex` and `gemini`.
+
 ## 0.27.0 – 2026-12-20
 
 Stable baseline before the multi-provider (Claude / Codex / Gemini) harness work.

@@ -1,0 +1,13 @@
+# Shared rules (my-claude-plugin)
+
+Answer concisely and succinctly: keep it short and to the point. Lead with the answer, skip preamble, recaps and filler. Add detail only when the user asks or it is needed to be correct.
+
+## Using the my-claude-plugin skills outside Claude Code
+
+These skills were written for Claude Code. When you run one:
+
+- `${CLAUDE_PLUGIN_ROOT}` means `{PLUGIN_ROOT}`.
+- Where a skill says to ask with `AskUserQuestion` and you have no such tool, ask in plain text: one decision per message, numbered options, your recommendation first, last option "Other (write your own)". Wait for the answer.
+- deliver-story: use `solo` mode. `hybrid` needs Claude Code subagents.
+- define-story and check-architecture only write the story or the review. While running them, do not edit code, create branches, commit, push or run builds. Claude Code enforces this with a hook; here you enforce it yourself.
+- deliver-story never pushes to `main`/`master` and never uses `gh pr merge --auto`.
