@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Open, or reattach to, a tmux session for this folder with one window per installed AI CLI.
+# Usage: ai [session-name]   (default: the folder's name). Switch windows: Ctrl-b 0/1/2.
+set -euo pipefail
+name=${1:-$(basename "$PWD")}
+name=${name//[.:]/_} # tmux does not allow . or : in session names
+
+if ! tmux has-session -t "=$name" 2>/dev/null; then
+  started=0
+  for cli in claude codex gemini; do
+    command -v "$cli" >/dev/null || continue
+    if [ "$started" = 0 ]; then
+      tmux new-session -d -s "$name" -c "$PWD" -n "$cli" "$cli"
+      started=1
+    else
+      tmux new-window -t "=$name:" -c "$PWD" -n "$cli" "$cli"
+    fi
+  done
+  [ "$started" = 1 ] || { echo "ai: none of claude, codex, gemini is installed" >&2; exit 1; }
+fi
+
+if [ -n "${TMUX:-}" ]; then exec tmux switch-client -t "=$name"; fi
+exec tmux attach -t "=$name"
