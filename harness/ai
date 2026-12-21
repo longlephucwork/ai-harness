@@ -14,8 +14,26 @@ if [ "${1:-}" = web ]; then
   # for single-user machines only, upgrade to a Unix socket in a private folder behind a proxy if that changes.
   pass=$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 20 || true)
   echo "ai web: http://127.0.0.1:${AI_PORT:-7681}  user: ai  password: $pass" >&2
+  # Phones: ttyd's page has no viewport tag, so it lays out 980 px wide with tiny text. Serve a copy with one,
+  # fetched once per ttyd version from a throwaway ttyd on a private socket. Without it, ttyd's own page is used.
+  page="${XDG_CACHE_HOME:-$HOME/.cache}/ai-harness/ttyd-$(ttyd --version | awk '{print $NF}').html"
+  if [ ! -s "$page" ]; then
+    tmp=$(mktemp -d)
+    ttyd -i "$tmp/t.sock" true >/dev/null 2>&1 &
+    for _ in 1 2 3 4 5 6 7 8 9 10; do [ -S "$tmp/t.sock" ] && break; sleep 0.2; done
+    if curl -sf --compressed --unix-socket "$tmp/t.sock" http://localhost/ -o "$tmp/page.html" && grep -q '<head>' "$tmp/page.html"; then
+      { mkdir -p "$(dirname "$page")" &&
+        sed 's|<head>|<head><meta name="viewport" content="width=device-width, initial-scale=1">|' "$tmp/page.html" > "$page"; } 2>/dev/null ||
+        rm -f "$page"
+    fi
+    kill $! 2>/dev/null || true
+    rm -rf "$tmp"
+  fi
+  index=(); [ -s "$page" ] && index=(-I "$page")
   # env -u TMUX: started inside tmux, each browser connection must attach, not switch the outer client.
-  exec env -u TMUX ttyd -W -O -c "ai:$pass" -i 127.0.0.1 -p "${AI_PORT:-7681}" -t titleFixed=ai "$0" "$@"
+  # rendererType=dom: the default WebGL renderer drew blank panes on a phone (device pixel ratio 3).
+  exec env -u TMUX ttyd -W -O -c "ai:$pass" -i 127.0.0.1 -p "${AI_PORT:-7681}" ${index[@]+"${index[@]}"} \
+    -t titleFixed=ai -t rendererType=dom "$0" "$@"
 fi
 
 name=${1:-$(basename "$PWD")}
@@ -28,12 +46,14 @@ if ! tmux has-session -t "=$name" 2>/dev/null; then
     if [ "$started" = 0 ]; then
       tmux new-session -d -s "$name" -c "$PWD" -n "$cli" "$cli"
       tmux set-option -t "=$name:" mouse on # clickable tabs, this session only
+      tmux set-option -t "=$name:" status-right "" # keep room for the tabs on a phone-width screen
       started=1
     else
       tmux new-window -t "=$name:" -c "$PWD" -n "$cli" "$cli"
     fi
   done
   [ "$started" = 1 ] || { echo "ai: none of claude, codex, gemini is installed" >&2; exit 1; }
+  tmux select-window -t "=$name:0" # open on the first CLI, not the last one started
 fi
 
 if [ -n "${TMUX:-}" ]; then exec tmux switch-client -t "=$name"; fi
