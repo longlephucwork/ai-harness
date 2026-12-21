@@ -6,7 +6,7 @@ RULE = ("This branch has a handoff note from an earlier session, possibly anothe
         "Read it before you start and continue from its Next steps. Keep it updated with the handoff skill "
         "before you stop after changing files, and when the user hands off or switches provider.")
 STALE = (" Careful: the same note is on {base}, so it is probably left over from an earlier branch of this name "
-         "that was merged: check it against git before following it, and delete it if it is done.")
+         "that was merged: check it against git before following it, and if its work is done, tell the user and offer to delete it.")
 
 
 def git(cwd, *args):

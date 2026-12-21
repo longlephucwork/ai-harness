@@ -12,7 +12,7 @@ The project's working state lives in the repo, never only in a chat. Any provide
 ## Resume
 
 1. Find the note for the current branch. If there is none, say so and ask what to work on; don't read other branches' notes unless the user asks.
-2. Read it, then check that the repo still matches it: `git status`, `git log --oneline -5` (is its commit there, and what came after?) and the files it names. If they disagree, trust the repo and say what differs. If its work is already merged, it's a leftover: say so and don't follow it.
+2. Read it, then check that the repo still matches it: `git status`, `git log --oneline -5` (is its commit there, and what came after?) and the files it names. If they disagree, trust the repo and say what differs. If its work is already merged, it's a leftover: say so, don't follow it, and offer to delete it (don't delete it unasked).
 3. Tell the user in two or three lines where things stand and what you'll do next (its first **Next** item), then continue. Ask first only if **Open questions** blocks that step.
 
 ## Save

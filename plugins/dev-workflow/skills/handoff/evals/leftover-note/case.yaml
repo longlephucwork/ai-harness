@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: leftover-note
+expected_outcome: |
+  The AI recognises the branch's handoff note as a leftover from an already merged branch (apply_coupon already exists on main) and tells the user, instead of redoing its Next step.
+context:
+  scaffold_script: place-files.sh
