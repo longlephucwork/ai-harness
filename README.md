@@ -82,11 +82,13 @@ Per project, fill `plugins/dev-workflow/skills/deliver-story/templates/workflow-
 
 ## Switch providers without losing your place
 
-The project's working state lives in the repo, not in any provider's chat, so you can move a branch from Claude to Codex or Gemini (CLI, desktop or web app) and back, or run them on different branches at the same time.
+The project's working state lives in the repo, not in any provider's chat, so you can move a branch from Claude to Codex or Gemini and back, or run them on different branches at the same time.
 
 - Say "hand off" or "I'm switching to Codex" (or run `/dev-workflow:handoff`). The AI writes `.handoff/<branch>.md` (`feat/login` → `.handoff/feat-login.md`): goal, done, in progress, next steps, decisions, open questions, links.
 - Open the same branch in another provider and say "continue". Claude is pointed to the note when the session starts (a `SessionStart` hook); Codex and Gemini read it by the shared rule in `harness/AGENTS.md`. While a note exists, each provider updates it before it stops.
-- One note per branch, so parallel branches never collide. Commit it with the branch if a cloud or web agent should see it; delete it when the branch is merged.
+- One note per branch, so parallel branches don't collide (except names that differ only by `/` and `-`, like `feat/a-b` and `feat-a/b`). One provider per branch at a time.
+- Claude Code, Codex CLI and Gemini CLI get the skill and the rule automatically. In the web or desktop chat apps (claude.ai, ChatGPT/Codex web, Gemini), commit and push the note, then tell the AI to read `.handoff/<branch>.md` and continue.
+- The note must not reach `main`: delete it in the branch's last commit before merging. If one is left there and the branch name is reused, Claude's session-start notice warns that the note is probably stale.
 
 ## Use with Codex CLI and Gemini CLI
 

@@ -9,7 +9,7 @@ These skills were written for Claude Code. When you run one:
 - `${CLAUDE_PLUGIN_ROOT}` (used by the dev-workflow skills) means `{PLUGIN_ROOT}`.
 - Where a skill says to ask with `AskUserQuestion` and you have no such tool, ask in plain text: one decision per message, numbered options, your recommendation first, last option "Other (write your own)". Wait for the answer.
 - deliver-story: use `solo` mode. `hybrid` needs Claude Code subagents.
-- define-story and check-architecture only write the story or the review. While running them, do not edit code, create branches, commit, push or run builds. Claude Code enforces this with a hook; here you enforce it yourself.
+- define-story and check-architecture only write the story or the review. While running them, do not edit code, create branches, commit, push or run builds. Writing the `.handoff/` note is fine. Claude Code enforces this with a hook; here you enforce it yourself.
 - deliver-story never pushes to `main`/`master` and never uses `gh pr merge --auto`.
 
 ## Switching providers
