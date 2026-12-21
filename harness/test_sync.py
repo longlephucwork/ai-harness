@@ -23,6 +23,13 @@ with tempfile.TemporaryDirectory() as tmp:
 
     assert [l for l in sync.sync(home) if not l.startswith("skipped")] == []  # idempotent
 
+    (home / ".agents" / "AGENTS.md").write_text(sync.MARKS[1] + "\nold rules")  # written by 0.28.0: still ours, rewritten
+    old = home / ".agents" / "skills" / "deliver-story"
+    old.unlink(); old.symlink_to(sync.ROOT / "harness")  # older link into this repo whose target still exists
+    out = sync.sync(home)
+    assert (home / ".agents" / "AGENTS.md").read_text().startswith(sync.MARK), out
+    assert old.resolve() == (sync.ROOT / "plugins" / "dev-workflow" / "skills" / "deliver-story").resolve(), out
+
     (home / ".agents" / "AGENTS.md").write_text("user rules")  # not ours: left alone
     assert any("skipped" in l and "AGENTS.md" in l for l in sync.sync(home))
     assert (home / ".agents" / "AGENTS.md").read_text() == "user rules"
