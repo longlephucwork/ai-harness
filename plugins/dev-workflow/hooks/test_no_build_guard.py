@@ -31,9 +31,9 @@ def run(entries, tool, inp):
     return subprocess.run([sys.executable, GUARD], input=json.dumps(ev), capture_output=True, text=True).returncode
 
 
-DS = [typed("my-claude-plugin:define-story")]
+DS = [typed("dev-workflow:define-story")]
 CA = [typed("check-architecture")]
-DL = [typed("my-claude-plugin:deliver-story"), said("yes, open the PRs")]
+DL = [typed("dev-workflow:deliver-story"), said("yes, open the PRs")]
 cases = [
     # (transcript, tool, input, expected exit code)
     (DS, "Write", {"file_path": "/repo/src/app.js"}, 2),
@@ -60,8 +60,8 @@ cases = [
     ([said("write the story"), skill_call("define-story"), RESULT], "Bash", {"command": "git push"}, 2),
     (DS + [said("thanks"), typed("define-story")], "Bash", {"command": "npm test"}, 2),  # re-typed skill: on again
     (DS, "Read", {"file_path": "/repo/src/app.js"}, 0),
-    (DS + [typed("my-claude-plugin:deliver-story")], "Write", {"file_path": "/repo/src/app.js"}, 0),  # hand-off ends it
-    (DS + [skill_call("my-claude-plugin:assess-change")], "Bash", {"command": "git push"}, 2),  # nested skill keeps it
+    (DS + [typed("dev-workflow:deliver-story")], "Write", {"file_path": "/repo/src/app.js"}, 0),  # hand-off ends it
+    (DS + [skill_call("dev-workflow:assess-change")], "Bash", {"command": "git push"}, 2),  # nested skill keeps it
     ([skill_call("define-story")], "Bash", {"command": "git stash"}, 2),  # Claude-invoked counts too
     ([typed("deliver-story")], "Bash", {"command": "git commit -m x"}, 0),  # other sessions untouched
     ([], "Write", {"file_path": "/repo/src/app.js"}, 0),
@@ -76,7 +76,7 @@ cases = [
     (DL, "Bash", {"command": "git push -u origin story/FR-7 && gh pr create --base main --head story/FR-7"}, 0),
     (DL, "Bash", {"command": "gh pr merge 12 --squash && git pull --ff-only"}, 0),
     (DL, "Bash", {"command": "git push origin story/main-menu"}, 0),
-    ([skill_call("my-claude-plugin:deliver-story")], "Bash", {"command": "git push origin master"}, 2),
+    ([skill_call("dev-workflow:deliver-story")], "Bash", {"command": "git push origin master"}, 2),
     ([said("push it")], "Bash", {"command": "git push origin main"}, 0),  # other sessions untouched
 ]
 fails = [(i, c[1], c[2]) for i, c in enumerate(cases) if run(c[0], c[1], c[2]) != c[3]]

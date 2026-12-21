@@ -1,7 +1,17 @@
 #!/usr/bin/env bash
 # Open, or reattach to, a tmux session for this folder with one window per installed AI CLI.
-# Usage: ai [session-name]   (default: the folder's name). Switch windows: Ctrl-b 0/1/2.
+# Usage: ai [session-name]       terminal (default name: the folder's name)
+#        ai web [session-name]   same session in the browser at http://127.0.0.1:${AI_PORT:-7681} (needs ttyd)
+# Switch windows: click the tab in the status bar, or Ctrl-b 0/1/2.
 set -euo pipefail
+
+if [ "${1:-}" = web ]; then
+  shift
+  command -v ttyd >/dev/null || { echo "ai: install ttyd first (brew install ttyd / apt install ttyd)" >&2; exit 1; }
+  # Localhost only: anyone who reaches this page can run commands as you. For other devices use `tailscale serve`.
+  exec ttyd -W -i 127.0.0.1 -p "${AI_PORT:-7681}" -t titleFixed=ai "$0" "$@"
+fi
+
 name=${1:-$(basename "$PWD")}
 name=${name//[.:]/_} # tmux does not allow . or : in session names
 
@@ -11,6 +21,7 @@ if ! tmux has-session -t "=$name" 2>/dev/null; then
     command -v "$cli" >/dev/null || continue
     if [ "$started" = 0 ]; then
       tmux new-session -d -s "$name" -c "$PWD" -n "$cli" "$cli"
+      tmux set-option -t "$name" mouse on # clickable tabs; this session only
       started=1
     else
       tmux new-window -t "=$name:" -c "$PWD" -n "$cli" "$cli"

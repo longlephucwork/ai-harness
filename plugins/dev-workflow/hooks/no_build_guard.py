@@ -85,14 +85,14 @@ def check(event):
     if event.get("tool_name") == "Bash":
         cmd = (event.get("tool_input") or {}).get("command", "")
         if (re.search(PUSH_DEFAULT, cmd) or re.search(AUTO_MERGE, cmd)) and deliver_story_ran(event.get("transcript_path", "")):
-            return (f"Blocked command: {cmd[:120]!r}. my-claude-plugin guard (deliver-story): never push main/master or enable "
+            return (f"Blocked command: {cmd[:120]!r}. dev-workflow guard (deliver-story): never push main/master or enable "
                     "auto-merge. Push the story branch, open a pull request (gh pr create), wait for green CI and the human's "
                     "\"merge\", then gh pr merge without --auto (references/parallel-runs.md section 5). Auto-merge only if the human asks.")
     skill = active_skill(event.get("transcript_path", ""))
     if not skill:
         return None
     tool, inp, cwd = event.get("tool_name", ""), event.get("tool_input") or {}, event.get("cwd") or os.getcwd()
-    hand_off = (f"my-claude-plugin guard ({skill}): this turn only writes the {GUARDED[skill]}; building, tests, commits, "
+    hand_off = (f"dev-workflow guard ({skill}): this turn only writes the {GUARDED[skill]}; building, tests, commits, "
                 f"branches, merges and pushes belong to /deliver-story <story> or a later request. Stop and tell the user: "
                 f"the guard ends with this turn, so any new message from them (for example \"commit them\") lifts it.")
     if tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):

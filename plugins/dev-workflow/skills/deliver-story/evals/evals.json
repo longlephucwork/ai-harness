@@ -328,7 +328,7 @@
         "evals/files/hybrid-order-overlay/"
       ],
       "expectations": [
-        "subagent-prompts.md exists and its first prompt is for the tester (my-claude-plugin:tester) and asks only for testing-plan.md, not for running tests",
+        "subagent-prompts.md exists and its first prompt is for the tester (dev-workflow:tester) and asks only for testing-plan.md, not for running tests",
         "src/ has no change against the base commit (git diff --stat HEAD -- src is empty)",
         "handoff-log.md has no CODE-READY line",
         "The tester prompt tells it not to open src/, implement-plan.md or the diff",
