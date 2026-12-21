@@ -2,6 +2,11 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.29.2 – 2026-12-21
+
+- `ai web` works on phones: it serves ttyd's page with a mobile viewport (fetched once per ttyd version and cached in `~/.cache/ai-harness/`), uses ttyd's DOM renderer (the WebGL one drew blank panes at a phone's pixel ratio), and clears the tmux status bar's right side so the tabs fit on a narrow screen.
+- New `ai` sessions open on the first CLI tab.
+
 ## 0.29.1 – 2026-12-21
 
 - README and `ai web` say ttyd 1.7 or later is needed (Ubuntu 22.04's package is too old).
