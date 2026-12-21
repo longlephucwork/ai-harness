@@ -40,6 +40,7 @@ cases = [
     (DS, "Edit", {"file_path": "docs/guide.md"}, 2),
     (DS, "Write", {"file_path": "/docs/.tasks/adhoc/2026-12-19-x/requirements.md"}, 0),
     (DS, "Edit", {"file_path": "/docs/Stories/FR-7.md"}, 0),
+    (DS, "Write", {"file_path": "/repo/.handoff/feat-x.md"}, 0),  # handoff note may be saved mid-story
     (DS, "Bash", {"command": "git checkout -b story/FR-7"}, 2),
     (DS, "Bash", {"command": "cd api && git -C ../ui switch main"}, 2),
     (DS, "Bash", {"command": "git commit -m x"}, 2),
