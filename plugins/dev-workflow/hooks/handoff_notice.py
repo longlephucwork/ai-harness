@@ -10,7 +10,7 @@ STALE = (" Careful: the same note is on {base}, so it is probably left over from
 
 
 def git(cwd, *args):
-    return subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True, timeout=3).stdout.strip()
+    return subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True, timeout=2).stdout.strip()
 
 
 def notice(cwd):
@@ -23,7 +23,7 @@ def notice(cwd):
     if not os.path.isfile(path):
         return None
     text = RULE.format(path=os.path.relpath(path))
-    for base in ("main", "master"):
+    for base in ("main", "master", "origin/HEAD"):  # origin/HEAD: the remote's default branch, for clones without a local main
         if branch != base and git(top, "rev-parse", "--verify", "-q", f"{base}:{name}"):
             return text + STALE.format(base=base)
     return text

@@ -6,8 +6,8 @@ All notable changes to this repo. Versions follow `version` in `plugins/*/.claud
 
 - New skill `dev-workflow:handoff`: saves or resumes the branch's working state in `.handoff/<branch>.md` in the repo (goal, done, in progress, next, decisions, open questions, links), so another provider or a later session continues without the chat history.
 - Claude: a `SessionStart` hook points the session to the branch's handoff note when there is one. Codex and Gemini: the same rule in `harness/AGENTS.md` (re-run `harness/sync.py`).
-- The notice warns when the same note is already on `main`/`master` (probably a leftover from an earlier, merged branch of that name). Notes must be deleted before merging.
-- The define-story/check-architecture guard allows writing `.handoff/` notes; deliver-story's "repos clean" check ignores an untracked note.
+- The notice warns when the same note is already on `main`, `master` or the remote's default branch (probably a leftover from an earlier, merged branch of that name). Notes must be deleted before merging.
+- The define-story/check-architecture guard allows writing `.handoff/` notes; deliver-story's "repos clean" and release's "clean tree" checks ignore an untracked note, and deliver-story removes the note before pushing the story branch.
 
 ## 0.29.2 – 2026-12-21
 

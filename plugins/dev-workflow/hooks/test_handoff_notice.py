@@ -32,6 +32,12 @@ assert "Careful: the same note is on main" in run(tmp)
 assert run(tmp).count("Careful") == 1
 git("checkout", "-q", "main")
 assert run(tmp) == "", "main itself has no note of its own"
+# a clone without a local main: the leftover is found through origin/HEAD
+clone = os.path.join(tmp, "clone")
+subprocess.run(["git", "clone", "-q", "--branch", "main", tmp, clone], check=True, capture_output=True)
+subprocess.run(["git", "-C", clone, "checkout", "-q", "-b", "feat/login"], check=True)
+subprocess.run(["git", "-C", clone, "branch", "-q", "-D", "main"], check=True)
+assert "the same note is on origin/HEAD" in run(clone), run(clone)
 gone = os.path.join(tmp, "gone"); os.makedirs(gone)
 p = subprocess.run(f'cd "{gone}" && rmdir "{gone}" && "{sys.executable}" "{HOOK}"', shell=True, capture_output=True, text=True)
 assert p.returncode == 0 and p.stdout == "" and p.stderr == "", p  # deleted cwd: still silent
