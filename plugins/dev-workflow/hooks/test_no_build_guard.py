@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-check for no_build_guard.py: python3 hooks/test_no_build_guard.py"""
+"""Self-check for no_build_guard.py: python3 plugins/dev-workflow/hooks/test_no_build_guard.py"""
 import json, os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))

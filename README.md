@@ -22,7 +22,12 @@ This repo is a Claude Code marketplace with two plugins; install the ones you wa
     /plugin install dev-workflow@ai-harness
     /plugin install learning@ai-harness
 
-Coming from `my-claude-plugin`: uninstall it (`/plugin uninstall my-claude-plugin@my-claude-plugin`), then install the two above. Skills are now called as `/dev-workflow:<skill>` and `/learning:<skill>`.
+Coming from `my-claude-plugin`: once the GitHub repo is renamed to `ai-harness` (the commands above need the new name), remove the old plugin and its marketplace, then install the two above:
+
+    /plugin uninstall my-claude-plugin@my-claude-plugin
+    /plugin marketplace remove my-claude-plugin
+
+Skills are now called as `/dev-workflow:<skill>` and `/learning:<skill>`.
 
 For Codex CLI and Gemini CLI, see [Use with Codex CLI and Gemini CLI](#use-with-codex-cli-and-gemini-cli).
 
@@ -89,7 +94,7 @@ Not shared: the hooks, the subagents (`hybrid` mode) and the agents' model choic
 
 **Switch providers:** put `harness/ai` on your `PATH` (needs tmux) and run `ai` in a project folder. It opens, or reattaches to, a tmux session named after the folder with one window per installed CLI (`claude`, `codex`, `gemini`), each with its own full harness. Click a tab in the status bar or press `Ctrl-b 0/1/2` to switch; `Ctrl-b d` detaches and leaves the CLIs running.
 
-**In the browser:** `ai web` (needs [ttyd](https://github.com/tsl0922/ttyd): `brew install ttyd` or `apt install ttyd`) serves the same session at `http://127.0.0.1:7681` (`AI_PORT` changes the port); click the tabs to switch. It listens on localhost only, because anyone who reaches the page can run commands as you. To open it from your phone or another computer, use Tailscale: `tailscale serve 7681` makes it reachable only by devices on your tailnet. The terminal, the browser and SSH all join the same session.
+**In the browser:** `ai web` (needs [ttyd](https://github.com/tsl0922/ttyd): `brew install ttyd` or `apt install ttyd`) serves the same session at `http://127.0.0.1:7681` (`AI_PORT` changes the port) and prints a one-time password (user `ai`); click the tabs to switch. Anyone who reaches the page can run commands as you, so it listens on localhost only, rejects other websites (Origin check) and asks for the password, which changes on every start. To open it from your phone or another computer, use Tailscale: `tailscale serve 7681` makes it reachable only by devices on your tailnet, and the password still applies. The terminal, the browser and SSH all join the same session.
 
 ## Hooks
 

@@ -8,8 +8,12 @@ set -euo pipefail
 if [ "${1:-}" = web ]; then
   shift
   command -v ttyd >/dev/null || { echo "ai: install ttyd first (brew install ttyd / apt install ttyd)" >&2; exit 1; }
-  # Localhost only: anyone who reaches this page can run commands as you. For other devices use `tailscale serve`.
-  exec ttyd -W -i 127.0.0.1 -p "${AI_PORT:-7681}" -t titleFixed=ai "$0" "$@"
+  # Anyone who reaches this page can run commands as you: localhost only keeps other machines out, -O rejects
+  # other websites (cross-origin WebSocket), and the one-time password stops DNS rebinding and other local users.
+  pass=$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 20 || true)
+  echo "ai web: http://127.0.0.1:${AI_PORT:-7681}  user: ai  password: $pass" >&2
+  # env -u TMUX: started inside tmux, each browser connection must attach, not switch the outer client.
+  exec env -u TMUX ttyd -W -O -c "ai:$pass" -i 127.0.0.1 -p "${AI_PORT:-7681}" -t titleFixed=ai "$0" "$@"
 fi
 
 name=${1:-$(basename "$PWD")}
@@ -21,7 +25,6 @@ if ! tmux has-session -t "=$name" 2>/dev/null; then
     command -v "$cli" >/dev/null || continue
     if [ "$started" = 0 ]; then
       tmux new-session -d -s "$name" -c "$PWD" -n "$cli" "$cli"
-      tmux set-option -t "$name" mouse on # clickable tabs; this session only
       started=1
     else
       tmux new-window -t "=$name:" -c "$PWD" -n "$cli" "$cli"
@@ -29,6 +32,7 @@ if ! tmux has-session -t "=$name" 2>/dev/null; then
   done
   [ "$started" = 1 ] || { echo "ai: none of claude, codex, gemini is installed" >&2; exit 1; }
 fi
+tmux set-option -t "$name" mouse on # clickable tabs, this session only; set-option rejects the = prefix
 
 if [ -n "${TMUX:-}" ]; then exec tmux switch-client -t "=$name"; fi
 exec tmux attach -t "=$name"

@@ -1,12 +1,12 @@
 # Changelog
 
-All notable changes to this plugin. Versions follow `version` in `.claude-plugin/plugin.json`; newest first.
+All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
 ## 0.29.0 – 2026-12-21
 
 - Repo renamed to `ai-harness` (marketplace name `ai-harness`). Reinstall: uninstall `my-claude-plugin`, then install `dev-workflow@ai-harness` and `learning@ai-harness`.
 - Split into two plugins under `plugins/`: `dev-workflow` (assess-change, deliver-story, define-story, check-architecture, release, agents, hooks) and `learning` (the three study skills). Skills are now `/dev-workflow:<skill>` and `/learning:<skill>`; hybrid subagents are `dev-workflow:<role>`.
-- `ai web` serves the provider switcher in the browser through ttyd (localhost only); tmux tabs are clickable.
+- `ai web` serves the provider switcher in the browser through ttyd: localhost only, other websites rejected (`-O`), and a one-time password printed at start. Works when started inside tmux. tmux tabs are clickable.
 - `harness/sync.py` reads skills from both plugins.
 - `.gitignore` ignores `__pycache__/`.
 
