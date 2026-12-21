@@ -1,7 +1,23 @@
 #!/usr/bin/env bash
 # Open, or reattach to, a tmux session for this folder with one window per installed AI CLI.
-# Usage: ai [session-name]   (default: the folder's name). Switch windows: Ctrl-b 0/1/2.
+# Usage: ai [session-name]       terminal (default name: the folder's name)
+#        ai web [session-name]   same session in the browser at http://127.0.0.1:${AI_PORT:-7681} (needs ttyd)
+# Switch windows: click the tab in the status bar, or Ctrl-b 0/1/2.
 set -euo pipefail
+
+if [ "${1:-}" = web ]; then
+  shift
+  command -v ttyd >/dev/null || { echo "ai: install ttyd first (brew install ttyd / apt install ttyd)" >&2; exit 1; }
+  # Anyone who reaches this page can run commands as you: localhost only keeps other machines out, -O rejects
+  # other websites (cross-origin WebSocket), and the one-time password stops DNS rebinding.
+  # shortcut: ttyd takes the password only as an argument, so other users of this machine can read it (ps);
+  # for single-user machines only, upgrade to a Unix socket in a private folder behind a proxy if that changes.
+  pass=$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 20 || true)
+  echo "ai web: http://127.0.0.1:${AI_PORT:-7681}  user: ai  password: $pass" >&2
+  # env -u TMUX: started inside tmux, each browser connection must attach, not switch the outer client.
+  exec env -u TMUX ttyd -W -O -c "ai:$pass" -i 127.0.0.1 -p "${AI_PORT:-7681}" -t titleFixed=ai "$0" "$@"
+fi
+
 name=${1:-$(basename "$PWD")}
 name=${name//[.:]/_} # tmux does not allow . or : in session names
 
@@ -11,6 +27,7 @@ if ! tmux has-session -t "=$name" 2>/dev/null; then
     command -v "$cli" >/dev/null || continue
     if [ "$started" = 0 ]; then
       tmux new-session -d -s "$name" -c "$PWD" -n "$cli" "$cli"
+      tmux set-option -t "=$name:" mouse on # clickable tabs, this session only
       started=1
     else
       tmux new-window -t "=$name:" -c "$PWD" -n "$cli" "$cli"

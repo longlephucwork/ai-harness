@@ -1,15 +1,21 @@
 {
-  "name": "my-claude-plugin",
+  "name": "ai-harness",
   "owner": {
-    "name": "ai-self-learning export"
+    "name": "longlephucwork"
   },
-  "description": "Study skills and an up-to-5-agent story-delivery workflow for Claude Code.",
+  "description": "Skills for Claude Code, also usable in Codex CLI and Gemini CLI through harness/.",
   "plugins": [
     {
-      "name": "my-claude-plugin",
-      "source": "./",
-      "description": "Learning and study skills exported from ai-self-learning: roadmap revision, session agenda planning, study quizzes, change assessment, an up-to-5-agent (scoped per story) analyst/architect/coder/tester/devops story-delivery workflow (each role also runnable on its own: define-story, check-architecture, release), and a per-message hook asking for concise answers.",
-      "version": "0.28.0"
+      "name": "dev-workflow",
+      "source": "./plugins/dev-workflow",
+      "description": "Change assessment and an up-to-5-role story-delivery workflow (define-story, check-architecture, release, deliver-story), with a concise-answers hook and a no-build guard.",
+      "version": "0.29.0"
+    },
+    {
+      "name": "learning",
+      "source": "./plugins/learning",
+      "description": "Study skills: learning roadmap revision, session agenda planning, and quizzes with next-step questions.",
+      "version": "0.29.0"
     }
   ]
 }

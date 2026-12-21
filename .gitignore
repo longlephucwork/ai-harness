@@ -1,1 +1,2 @@
-skills/*-workspace/
+plugins/*/skills/*-workspace/
+__pycache__/

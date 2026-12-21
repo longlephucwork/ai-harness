@@ -18,7 +18,7 @@ Follow the step table in `solo-mode.md`, with these changes:
 
 ## The tester subagent (part 1: plan before code; part 2: run after `CODE-READY`)
 
-Spawn `Agent` with `subagent_type: my-claude-plugin:tester` after the architect's `DESIGN-OK` on the implementation plan, before the coder writes code, so the plan cannot lean on the code. Prompt (short, no pasted documents):
+Spawn `Agent` with `subagent_type: dev-workflow:tester` after the architect's `DESIGN-OK` on the implementation plan, before the coder writes code, so the plan cannot lean on the code. Prompt (short, no pasted documents):
 
 ```
 You are the tester for story <STORY>. Read ${CLAUDE_PLUGIN_ROOT}/agents/tester.md.
@@ -40,7 +40,7 @@ Reply in at most 5 lines: the log line, bugs, files written.
 
 ## The reviewer subagent (architecture review in parallel, then acceptance)
 
-Spawn `Agent` with `subagent_type: my-claude-plugin:architect` in the same message as the tester's part 2, after `CODE-READY`. It starts with part (b), the architecture review of the diff, while the tester runs; when the tester logs `ALL-PASSED` (and the `all-passed` gate passes) resume it with `SendMessage` for part (a), acceptance against `test-report.md`. It judges cold:
+Spawn `Agent` with `subagent_type: dev-workflow:architect` in the same message as the tester's part 2, after `CODE-READY`. It starts with part (b), the architecture review of the diff, while the tester runs; when the tester logs `ALL-PASSED` (and the `all-passed` gate passes) resume it with `SendMessage` for part (a), acceptance against `test-report.md`. It judges cold:
 
 ```
 You are the independent reviewer for story <STORY>. Read ${CLAUDE_PLUGIN_ROOT}/agents/architect.md and business-analyst.md (acceptance part only).
