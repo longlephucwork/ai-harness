@@ -1,0 +1,109 @@
+# Changelog
+
+All notable changes to this plugin. Versions follow `version` in `.claude-plugin/plugin.json`; newest first.
+
+## 0.27.0 – 2026-12-20
+
+Stable baseline before the multi-provider (Claude / Codex / Gemini) harness work.
+
+- The deliver-story tester checks by curl where it can, reads pages as text and acts by `ref`, and takes screenshots only for visual checks, failure proof or a final evidence image. Each run reports `Screenshots taken: n (why)`.
+- `marketplace.json` version matches `plugin.json`.
+- Added this changelog.
+
+## 0.26.0 – 2026-12-20
+
+- Gate 2 no longer merges locally or pushes `main`/`master`: it pushes story branches, opens PRs (docs PR last), waits for CI and merges on the remote only when CI is green and you say merge.
+- The guard hook blocks pushes to `main`/`master` and `gh pr merge --auto` once deliver-story has run.
+
+## 0.25.1 – 2026-12-20
+
+- The define-story / check-architecture guard lasts only for the turn the skill runs in; any new message lifts it.
+- Read-only git (`status`, `log`, `diff`, `show`, `rev-parse`, `branch --show-current`) is never blocked.
+
+## 0.25.0 – 2026-12-19
+
+- define-story stops at the story and hands off to `/deliver-story`.
+- `PreToolUse` guard hook (`hooks/no_build_guard.py`) blocks building while define-story or check-architecture runs.
+
+## 0.24.0 – 2026-12-19
+
+- `check_gate.py` also checks test runs, acceptance, final review and wrap-up, and runs a `commit` gate before every commit.
+- Hybrid writes the test plan before any code; changes asked for at Gate 2 go back through fix, retest and review.
+
+## 0.23.0 – 2026-12-18
+
+- The request check stops on violations and treats a dictated how (library, algorithm, schema) as a suggestion the architect researches.
+
+## 0.22.0 – 2026-12-18
+
+- Common-approach check before building.
+
+## 0.21.0 – 2026-12-17
+
+- Anti-pattern catalogue (`references/anti-patterns.md`) for the architect, reviews and coder.
+
+## 0.20.0 – 2026-12-16
+
+- deliver-story commits final changes on story branches without asking; Gate 2 asks only to merge.
+
+## 0.19.0 – 0.19.3 – 2026-12-15
+
+- Gate 2 asks "commit and merge?" once, then merges, removes the worktree and deletes the story branch.
+- Wrap-up always updates the backlog, even when the analyst is skipped.
+- deliver-story can be started by a session on the user's request, so stories can run in parallel.
+- A worktree is created for the docs repo too, before any story file is written.
+
+## 0.18.0 – 2026-12-15
+
+- Parallel stories: per-run worktrees, own ports and data, shared docs rebased at wrap-up (from 0.17.6).
+
+## 0.17.0 – 0.17.7 – 2026-12-15
+
+- Worth-it gate (assess-change) and suggested run mode in deliver-story.
+- Audit fixes: short agent descriptions, log-line type table, `team-rules` renamed to `run-rules`, no AskUserQuestion on subagent roles.
+- The coder looks up version-specific facts and records knowledge entries.
+- Shift-right works in solo and hybrid: no questions, the analyst or architect decides and records `SHIFTED-RIGHT`.
+- Hybrid finds failure modes early (edge-cases checklist, break-it pass) and runs tester and reviewer in parallel.
+- Same-story run lock (0.17.7) was reverted.
+
+## 0.16.0 – 2026-12-15
+
+- Added hybrid mode (independent tester and cold reviewer as subagents); removed team and agents modes.
+
+## 0.12.0 – 0.15.0 – 2026-12-15
+
+- deliver-story defaults to, then only supports, solo mode to cut token use; quiet messaging and a context ceiling.
+- `score.py` error handling and test.
+- Mechanical gate check script; token usage recorded in the run log.
+
+## 0.11.0 – 2026-12-15
+
+- Lazy-first ladder (adapted from ponytail) for the coder and architect.
+
+## 0.10.0 – 2026-12-14
+
+- On-demand role skills: define-story, check-architecture, release.
+- Wrap-up step (docs, run log, commit, close agents); story docs live in the docs repo and roles keep living project docs.
+
+## 0.9.0 – 2026-12-14
+
+- Solo mode: one session plays every role in turn.
+
+## 0.8.0 – 0.8.1 – 2026-12-13
+
+- deliver-story assesses each story into `scope.md` and starts only the roles it needs; `ROLE-REQUEST` adds one later.
+
+## 0.4.0 – 0.7.0 – 2026-12-13
+
+- Five-agent deliver-story workflow (analyst, architect, coder, tester, devops) with evals.
+- Shift-right decision mode (off by default), deployment off by default, manual invocation only.
+- Knowledge base with expiring entries and a story index.
+- assess-change skill (from software-change-assessment).
+
+## 0.2.0 – 2026-12-06
+
+- `UserPromptSubmit` hook asking for concise answers.
+
+## 0.1.x – 2026-11-20 to 2026-12-05
+
+- First export: learning-roadmap-revision, learning-session-agenda-planning and study-quiz-and-next-steps skills.
