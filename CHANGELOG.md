@@ -2,11 +2,17 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.29.1 – 2026-12-21
+
+- README and `ai web` say ttyd 1.7 or later is needed (Ubuntu 22.04's package is too old).
+- "One-time password" reworded: the password lasts until `ai web` stops and is new on every start.
+- `author` added to both plugins.
+
 ## 0.29.0 – 2026-12-21
 
 - Repo renamed to `ai-harness` (marketplace name `ai-harness`). Reinstall: uninstall `my-claude-plugin`, then install `dev-workflow@ai-harness` and `learning@ai-harness`.
 - Split into two plugins under `plugins/`: `dev-workflow` (assess-change, deliver-story, define-story, check-architecture, release, agents, hooks) and `learning` (the three study skills). Skills are now `/dev-workflow:<skill>` and `/learning:<skill>`; hybrid subagents are `dev-workflow:<role>`.
-- `ai web` serves the provider switcher in the browser through ttyd: localhost only, other websites rejected (`-O`), and a one-time password printed at start (readable by other users of the same machine, so for single-user machines). Works when started inside tmux. tmux tabs are clickable.
+- `ai web` serves the provider switcher in the browser through ttyd: localhost only, other websites rejected (`-O`), and a password printed at start, new on every start (readable by other users of the same machine, so for single-user machines). Works when started inside tmux. tmux tabs are clickable.
 - `harness/sync.py` reads skills from both plugins, and updates the rules file and skill links that 0.28.0 wrote.
 - The concise-answers hook ships in `dev-workflow` only; installing just `learning` doesn't include it.
 - `.gitignore` ignores `__pycache__/`.

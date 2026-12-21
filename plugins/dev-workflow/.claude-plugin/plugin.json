@@ -1,5 +1,8 @@
 {
   "name": "dev-workflow",
   "description": "Change assessment and an up-to-5-role (analyst, architect, coder, tester, devops) story-delivery workflow, scoped per story; each role also runs alone (define-story, check-architecture, release). Hooks: concise answers on every message, and a guard that stops define-story and check-architecture from building.",
-  "version": "0.29.0"
+  "author": {
+    "name": "longlephucwork"
+  },
+  "version": "0.29.1"
 }

@@ -7,9 +7,9 @@ set -euo pipefail
 
 if [ "${1:-}" = web ]; then
   shift
-  command -v ttyd >/dev/null || { echo "ai: install ttyd first (brew install ttyd / apt install ttyd)" >&2; exit 1; }
+  command -v ttyd >/dev/null || { echo "ai: install ttyd 1.7 or later first (brew install ttyd / apt install ttyd)" >&2; exit 1; }
   # Anyone who reaches this page can run commands as you: localhost only keeps other machines out, -O rejects
-  # other websites (cross-origin WebSocket), and the one-time password stops DNS rebinding.
+  # other websites (cross-origin WebSocket), and the password (new on every start) stops DNS rebinding.
   # shortcut: ttyd takes the password only as an argument, so other users of this machine can read it (ps);
   # for single-user machines only, upgrade to a Unix socket in a private folder behind a proxy if that changes.
   pass=$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 20 || true)
