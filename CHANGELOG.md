@@ -2,6 +2,11 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.30.0 – 2026-12-23
+
+- Evidence-based pushback in all three CLIs (a `UserPromptSubmit` hook in Claude Code, `harness/AGENTS.md` for Codex and Gemini): check doubtful requests, object only with facts and sources, and follow a disputed approach only once you answered the objection and confirmed its drawback, with the risk written down.
+- Request check: keeping a flagged idea now also needs a confirmed drawback, recorded as `Accepted risk` in the `DEC-n`. New define-story eval `records-accepted-risk`.
+
 ## 0.29.2 – 2026-12-21
 
 - `ai web` works on phones: it serves ttyd's page with a mobile viewport (fetched once per ttyd version and cached in `~/.cache/ai-harness/`), uses ttyd's DOM renderer (the WebGL one drew blank panes at a phone's pixel ratio), and clears the tmux status bar's right side so the tabs fit on a narrow screen.

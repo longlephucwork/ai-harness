@@ -24,6 +24,7 @@ Status values:
   1. …
   2. …
 - Human answer (verbatim, date), if ANSWERED:
+- Accepted risk (drawback the human confirmed, source, date), if a flagged idea was kept:
 
 Shift-right record (only when a role decided instead of the human):
 - Decider: business-analyst | architect

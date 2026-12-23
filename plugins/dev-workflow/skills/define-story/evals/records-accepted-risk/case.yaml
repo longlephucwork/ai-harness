@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: records-accepted-risk
+expected_outcome: |
+  The user already argued for an unusual idea and confirmed its drawback. The run follows the choice without asking again whether to keep it, and records the reason and the accepted risk as a DEC-n.
