@@ -67,7 +67,7 @@ def path_allowed(path, cwd, skill):
     parts = [p.lower() for p in path.split(os.sep)]
     td = tasks_dir(cwd)
     # shortcut: folder names stand in for the config's docs-wiki paths; parse them if this lets too much through.
-    names = {".tasks", "stories", "story", "requirements", "knowledge"} | ({"adr", "adrs"} if skill == "check-architecture" else set())
+    names = {".handoff", ".tasks", "stories", "story", "requirements", "knowledge"} | ({"adr", "adrs"} if skill == "check-architecture" else set())
     return (bool(names & set(parts[:-1]))
             or parts[-1] == "requirements.md"
             or (td and f"/{td}/" in path + "/")
