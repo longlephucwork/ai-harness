@@ -4,9 +4,10 @@ All notable changes to this repo. Versions follow `version` in `plugins/*/.claud
 
 ## 0.32.0 – 2026-12-24
 
-- deliver-story builds each new feature as a replaceable part (`references/replaceable-parts.md`): one folder, one entry with contract tests, few listed wiring points, one flag that is off by default. Bug fixes, refactors and things the whole app depends on are exempt (`None: <why>` in `design.md`).
+- New experimental option in deliver-story, off by default: `replaceable_parts: on` in the config, or `/deliver-story <story> parts` / `no-parts` for one run. When on, each new feature is built as a replaceable part (`references/replaceable-parts.md`): one folder, one entry with contract tests, few listed wiring points, one flag that is off by default. Bug fixes, refactors and things the whole app depends on are exempt (`None: <why>` in `design.md`).
 - New script `remove_part.py`: takes a part out of a temporary copy and fails if other code still names it or the build or tests break. The `code-ready` gate needs a logged pass for every part in the design.
-- New anti-pattern AP-ST-12; "Parts" tables in the design and delivery-summary templates; two evals (`feature-is-a-removable-part`, `small-fix-is-not-made-a-part`).
+- `run-log.md` has a "Parts experiment" line, filled with the option on and off, to compare stories.
+- New anti-pattern AP-ST-12 (only with the option on); "Parts" tables in the design and delivery-summary templates; two evals (`feature-is-a-removable-part`, `small-fix-is-not-made-a-part`).
 
 ## 0.31.0 – 2026-12-24
 

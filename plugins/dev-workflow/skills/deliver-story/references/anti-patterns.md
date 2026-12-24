@@ -131,7 +131,7 @@ Type: D = visible in the changed lines. C = changed lines plus one project fact.
 - AP-TX-10: one relational database and one owning module. "Strong, single transaction" is a complete answer.
 - AP-ST-9 vs AP-ST-6: name the decision a module hides, but add an interface or adapter only when a second implementation or a test double exists now.
 - AP-ST-11 vs AP-ST-8: the same business rule copied inside one module is still AP-ST-8. AP-ST-11 is look-alike code that changes for different reasons.
-- AP-ST-12: a bug fix, refactor, small change inside existing code, or something the whole app depends on. The design says `None: <why>`.
+- AP-ST-12: applies only when `scope.md` says replaceable parts are on. Not then either for a bug fix, refactor, small change inside existing code, or something the whole app depends on. The design says `None: <why>`.
 - AP-ST-12 vs AP-ST-6: the entry is a plain function or module. An interface, registry or plugin system added only to make a part swappable is AP-ST-6.
 - AP-SEC-7: where denying is the unsafe outcome (a safety or availability-critical path), the design says so and an ADR records it.
 - AP-OPS-7: the story adds no infrastructure and no paid service.

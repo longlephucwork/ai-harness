@@ -31,7 +31,7 @@ Architecture review: DESIGN-OK final <date>; constitution deviations: none | ART
 
 ## Parts (switch off, replace, remove)
 
-One row per `P-n` in `design.md`, or none.
+Only when replaceable parts are on. One row per `P-n` in `design.md`, or none.
 
 | Part | Switch off | Replace or remove: folder, wiring | Data left behind | Removal check | Flag remove by |
 |---|---|---|---|---|---|

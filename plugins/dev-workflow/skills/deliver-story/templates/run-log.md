@@ -13,6 +13,8 @@ One line per milestone, from `handoff-log.md`: `<UTC time> <TYPE> <summary>`.
 ## Numbers
 Runs: <n> | bugs found/fixed/open: <n>/<n>/<n> | plan changes: PC-1..PC-n | decisions: DEC-1..DEC-n (shifted right: <ids>) | knowledge added/renewed: <K: slugs>
 
+Parts experiment (fill it with parts on and off, so stories can be compared): replaceable parts <on|off> | existing source files changed: <n> | source lines added, without tests: <n> | time from start to accepted: <h:mm> | fixes after Gate 2: <n>
+
 ## Human decisions
 Gate or question, the human's words verbatim, time.
 

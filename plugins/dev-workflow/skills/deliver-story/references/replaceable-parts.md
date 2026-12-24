@@ -2,10 +2,21 @@
 
 AI makes code cheap to write, so there is a lot of it, and some will turn out wrong. When a feature sits in one place behind one entry, a bad one is switched off at once, then deleted or rebuilt without touching the rest. When it is spread through the code, every removal is a risky edit. So the design decides up front how each new feature comes out again, and a script proves it.
 
+## An option, off by default
+
+This is an experiment: no study was found that measures the approach as a whole. Turn it on for a project with `replaceable_parts: on` in the config, or for one story with `/deliver-story <story> parts` (`no-parts` turns it off). The human's word beats the config. The coordinator writes the choice in `scope.md`; every role reads it there. When it is off or not stated, ignore this file: no "Parts" section, no flag or removal check on its account.
+
+To judge it, run some similar stories with it on and some with it off, and compare the "Parts experiment" line in their `run-log.md`. The real test comes later: when a feature is replaced or removed, note in that story's `run-log.md` how many files changed and what broke.
+
 ## When it applies
+
+With the option on:
+
 
 - **Yes:** the story adds a capability of its own: a route, screen, job, integration or set of rules that users could live without.
 - **No:** a bug fix, a dependency bump, a refactor, a small change inside existing code, or something everything else depends on (login, the core data model). Write `None: <why>` under "Parts" in `design.md`. Don't force a brick where the honest answer is that nothing works without it.
+
+**Existing features stay as they are.** Turning the option on never starts a refactor. Converting an old feature is its own story and goes through the worth-it gate like any other; its cost is driven by how many files call into the feature and whether it shares tables, more than by its size. It pays off mainly for features that change often or are likely to be replaced.
 
 Most stories have one part. Two pieces that can't live without each other are one part.
 

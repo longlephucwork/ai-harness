@@ -46,7 +46,7 @@ API endpoints (method, path, auth/role, request, response, status codes, error b
 
 ## Parts
 
-`references/replaceable-parts.md`. Each new capability, and how it comes out again; or `None: <why>`.
+Only when `scope.md` says replaceable parts are on; otherwise delete this section. See `references/replaceable-parts.md`. Each new capability, and how it comes out again; or `None: <why>`.
 
 | ID | Folder | Entry (contract tests) | Wired in at | Flag (owner, remove by) | Data it owns |
 |---|---|---|---|---|---|

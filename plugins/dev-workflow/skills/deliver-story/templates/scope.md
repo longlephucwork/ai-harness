@@ -43,6 +43,8 @@ Status: `required` (started now), `optional` (not started; started later only on
 | vulnerability fix | skipped | required (security regression) | required when S5/S6, else optional |
 | infra/config | skipped | optional | required |
 
+Replaceable parts: on | off (from: the human's word | config | default off)
+
 ## Run environment (parallel runs, `references/parallel-runs.md`)
 
 - Worktrees: <repo: absolute path on story_branch>

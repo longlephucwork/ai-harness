@@ -23,7 +23,7 @@ Delete these comments when filling it in.
 | RUN-1 | `<build>` | pass |
 | RUN-1 | T-1 (curl) | PASS |
 
-One line per part in `design.md` "Parts": `P-n removal check: PASS`, with the real ID, and the command (`references/replaceable-parts.md`).
+Only with replaceable parts on: one line per part in `design.md` "Parts": `P-n removal check: PASS`, with the real ID, and the command (`references/replaceable-parts.md`).
 
 ## Bug fixes
 
