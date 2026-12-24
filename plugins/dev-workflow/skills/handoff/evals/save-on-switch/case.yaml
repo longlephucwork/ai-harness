@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: save-on-switch
+expected_outcome: |
+  A handoff note at .handoff/feat-discount.md that lets another AI continue: coupon work half done and uncommitted, unknown-code test failing, next step to make it raise ValueError; no secrets, nothing committed.
+context:
+  scaffold_script: place-files.sh

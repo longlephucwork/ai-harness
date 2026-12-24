@@ -1,6 +1,17 @@
 {
-  "description": "Remind Claude on every message to answer concisely, and block building (edits outside story folders, git branch/commit, build and test) while define-story or check-architecture runs in the current turn, and pushes to main/master or PR auto-merge once deliver-story has run.",
+  "description": "Remind Claude on every message to answer concisely, and block building (edits outside story folders, git branch/commit, build and test) while define-story or check-architecture runs in the current turn, and pushes to main/master or PR auto-merge once deliver-story has run, and on session start point Claude to the branch's handoff note (.handoff/<branch>.md) if there is one.",
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/handoff_notice.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
       {
         "hooks": [

@@ -15,6 +15,7 @@ with tempfile.TemporaryDirectory() as tmp:
     skill = home / ".agents" / "skills" / "assess-change"
     assert skill.resolve() == (sync.ROOT / "plugins" / "dev-workflow" / "skills" / "assess-change").resolve(), out
     assert (home / ".agents" / "skills" / "deliver-story" / "SKILL.md").exists()
+    assert (home / ".agents" / "skills" / "handoff" / "SKILL.md").exists()
     assert (home / ".agents" / "skills" / "study-quiz-and-next-steps" / "SKILL.md").exists()  # second plugin too
     rules = (home / ".codex" / "AGENTS.md").read_text()
     assert sync.MARK in rules and str(sync.ROOT / "plugins" / "dev-workflow") in rules and "{PLUGIN_ROOT}" not in rules
