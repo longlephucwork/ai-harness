@@ -78,6 +78,7 @@ Type: D = visible in the changed lines. C = changed lines plus one project fact.
 | AP-ST-9 | Split modules by processing step, or let a storage format, wire format or vendor type show in a public interface | New module with no line saying which decision it hides; one likely change (format, vendor, storage) touches several modules | Public signature exposes a DB row, framework or SDK type; an upstream DTO or enum used inside business logic | One module per decision likely to change, behind a small interface; translate external models at the edge | J |
 | AP-ST-10 | Use one name for two meanings, or a second name for an existing concept | Names differ from the glossary in `requirements.md`; a term such as Customer or Order means something else on the other side of a boundary the change crosses | Code names differ from the story's terms | Use the glossary term; where meanings differ, keep two models and translate at the boundary | J |
 | AP-ST-11 | Stretch a shared helper to fit a caller that only looks alike | Plan step "generalise X" with no second caller that changes for the same reason | Shared function gains a boolean or mode parameter and a branch for one caller | Keep the duplicate; extract when the callers change for the same reason | C |
+| AP-ST-12 | Build a new feature that can't be taken out | New capability with no `P-n` row and no `None: <why>` under "Parts"; wiring spread over many files | Code outside the part imports its inner files; feature logic added to existing modules beyond the listed wiring; no `removal check: PASS` in `coder-log.md` | One folder, one entry, listed wiring, one switch (`references/replaceable-parts.md`) | C |
 
 ## API: contracts
 
@@ -130,5 +131,7 @@ Type: D = visible in the changed lines. C = changed lines plus one project fact.
 - AP-TX-10: one relational database and one owning module. "Strong, single transaction" is a complete answer.
 - AP-ST-9 vs AP-ST-6: name the decision a module hides, but add an interface or adapter only when a second implementation or a test double exists now.
 - AP-ST-11 vs AP-ST-8: the same business rule copied inside one module is still AP-ST-8. AP-ST-11 is look-alike code that changes for different reasons.
+- AP-ST-12: a bug fix, refactor, small change inside existing code, or something the whole app depends on. The design says `None: <why>`.
+- AP-ST-12 vs AP-ST-6: the entry is a plain function or module. An interface, registry or plugin system added only to make a part swappable is AP-ST-6.
 - AP-SEC-7: where denying is the unsafe outcome (a safety or availability-critical path), the design says so and an ADR records it.
 - AP-OPS-7: the story adds no infrastructure and no paid service.

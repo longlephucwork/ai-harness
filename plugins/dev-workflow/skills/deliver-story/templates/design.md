@@ -4,7 +4,7 @@ Purpose: the architect's chosen approach, quality targets and constraints. It is
 derives implement-plan.md from it and the architect reviews that plan against it.
 Writer: architect only (changes after DESIGN-READY: PC-n in plan-changes.md).
 Readers: coder (implements within it), tester (NFRs, risks), analyst (business fit), devops (operability), human (gate).
-IDs: NFR-n (quality targets), R-n (risks), DEC-n (human decisions), ADR refs; traces to AC-n / BR-n / BN-n.
+IDs: P-n (replaceable parts), NFR-n (quality targets), R-n (risks), DEC-n (human decisions), ADR refs; traces to AC-n / BR-n / BN-n.
 Delete these comments when filling it in.
 -->
 # <STORY> Design: <title>
@@ -43,6 +43,14 @@ sequenceDiagram
 ## Contracts
 
 API endpoints (method, path, auth/role, request, response, status codes, error bodies); events; UI routes and states.
+
+## Parts
+
+`references/replaceable-parts.md`. Each new capability, and how it comes out again; or `None: <why>`.
+
+| ID | Folder | Entry (contract tests) | Wired in at | Flag (owner, remove by) | Data it owns |
+|---|---|---|---|---|---|
+| P-1 | | | | | |
 
 ## Data
 

@@ -3,7 +3,8 @@
 
 Usage: check_gate.py <code-ready|all-passed|delivered|commit> <story_folder> [--cmd "<unit test command>"] [--docs <docs dir>]
 Run it before logging the matching handoff line (commit: before each commit); a failing gate means don't go on.
-  code-ready  plan and log exist, the testing plan exists when a tester is in scope, --cmd is given and passes
+  code-ready  plan and log exist, the testing plan exists when a tester is in scope, --cmd is given and passes,
+              every part P-n in design.md has "P-n removal check: PASS" in coder-log.md
   all-passed  no open bug; the last RUN in test-report.md has no FAIL or BLOCKED case
   delivered   all-passed checks, no open decision, a summary, and ALL-PASSED / ACCEPTED / DESIGN-OK final /
               RELEASE-READY (for roles in scope) logged after the last CODE-READY or FIXED-RETEST
@@ -56,6 +57,10 @@ def check(gate, folder, cmd=None, docs=None):
         for f in ("implement-plan.md", "coder-log.md") + (("testing-plan.md",) if tester else ()):
             if read(folder, f) is None:
                 fails.append(f"{f} missing")
+        log = read(folder, "coder-log.md") or ""
+        for r in rows(read(folder, "design.md") or "", "| P-"):
+            if len(r) > 1 and r[1] and not re.search(rf"\b{re.escape(r[0])} removal check: PASS\b", log):
+                fails.append(f"{r[0]} has no `{r[0]} removal check: PASS` in coder-log.md")
         if not cmd:
             fails.append("no --cmd given: the unit tests were not run")
         else:

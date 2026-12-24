@@ -74,6 +74,7 @@ The last step turns an accepted change into a finished, recorded one and leaves 
 - Tester testing everything in the browser: push checks down to unit/API cases owned by the coder; in the browser read the page as text, not a screenshot per step.
 - Deploy pipelines that run on push: pushing is a deploy; it needs the human's go.
 - Building an idea before checking how others solve it: an unusual design found only after it is built gets reverted. Do Step 1c first.
+- Spreading a new feature through existing files: it can't be switched off or replaced later. The design lists its parts and the coder proves each one comes out (`references/replaceable-parts.md`).
 - Taking "proceed anyway" without a reason, or building the human's dictated how as decided: an unusual idea, a constitution or architecture violation needs a recorded reason, and a prescribed library or algorithm is one option for the architect to compare, not the design.
 - Researching before reading the knowledge index, or trusting an entry past its `expires` date.
 - Knowledge left only in the story folder: if it would save the next story time, it belongs in an entry.

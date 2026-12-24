@@ -29,6 +29,13 @@ Architecture review: DESIGN-OK final <date>; constitution deviations: none | ART
 - Dependencies / config / migrations / infra: …
 - Docs: requirements/story status, ADR-…, architecture pages, runbook, backlog (always updated), log (paths).
 
+## Parts (switch off, replace, remove)
+
+One row per `P-n` in `design.md`, or none.
+
+| Part | Switch off | Replace or remove: folder, wiring | Data left behind | Removal check | Flag remove by |
+|---|---|---|---|---|---|
+
 ## Testing
 
 - Runs: <n> (limit <n>); cases planned / passed / waived (who, why); exploratory charters done.
