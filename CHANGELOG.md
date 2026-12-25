@@ -2,6 +2,12 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.33.0 – 2026-12-25
+
+- New experimental skill `dev-workflow:deliver-story-v2`: delivers a story in an app built as a small core with replaceable blocks. The story becomes a new block for a named slot, passes the gate, and is switched in with the old block kept as the way back; a broken block is frozen and replaced, not patched. Rules in `skills/deliver-story-v2/references/living-core.md`. Each run adds a row to `living-core-log.md` so stories can be compared. `deliver-story` is unchanged.
+- New folder `research/living-core/`: the draft paper behind v2, four research reports and the source of three trial apps.
+- The guard that blocks pushes to `main`/`master` also applies after `deliver-story-v2` has run.
+
 ## 0.32.0 – 2026-12-24
 
 - New experimental option in deliver-story, off by default: `replaceable_parts: on` in the config, or `/deliver-story <story> parts` / `no-parts` for one run. When on, each new feature is built as a replaceable part (`references/replaceable-parts.md`): one folder, one entry with contract tests, few listed wiring points, one flag that is off by default. Bug fixes, refactors and things the whole app depends on are exempt (`None: <why>` in `design.md`).
