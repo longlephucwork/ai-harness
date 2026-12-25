@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Fixed criteria table for an architecture review, so every scan covers the same rows with the same severity.
+"""Architecture review: list the fixed criteria, then build the full table from short rows.
 
-Usage: check_review.py new [AREA ...]             print the table to fill in (AREA: SEC REL DATA PERF API MNT OPS SUP UX; default all)
-       check_review.py check <review.md> [AREA ...] [--waivers <architecture-waivers.md>]
-                                                     exit 0 = complete and unchanged, 1 = fail (reasons on stdout)
-Also prints a note when the references in the catalogue have expired (not a failure).
+Usage: check_review.py list [AREA ...]    rules and criteria, no links (AREA: SEC REL DATA PERF API MNT OPS SUP UX; default all)
+       check_review.py build <review.md> [AREA ...] [--waivers <architecture-waivers.md>]
+The review holds one short row per criterion: | STD-SEC-1 | gap | src/a.ts:12 no owner check |
+build checks them, replaces them by the full table (severity and links from the catalogue, gaps first) and prints
+the counts. It can be run again on a built review. Exit 1 = nothing written, reasons on stdout.
 """
 import re, sys
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
 CATALOGUE = Path(__file__).resolve().parent.parent / "references" / "standards.md"
-STATUSES = {"pass", "gap", "waived", "n/a", "unknown"}
-SEVERITIES = {"High", "Medium", "Low"}
+STATUSES = ["gap", "unknown", "waived", "pass", "n/a"]  # report order
+SEVERITIES = ["High", "Medium", "Low"]
 HEAD = "| ID | Criterion | Severity | Severity from | Source | Status | Evidence or reason |\n|---|---|---|---|---|---|---|"
 
 
@@ -21,16 +23,18 @@ def rows(text, prefix):
 
 
 def catalogue(areas=()):
-    """ID -> [criterion, severity, severity from, source], in catalogue order."""
-    out = {r[0]: [r[1], r[2], r[3], r[5]] for r in rows(CATALOGUE.read_text(encoding="utf-8"), "| STD-")}
-    unknown = set(areas) - {i.split("-")[1] for i in out}
+    """ID -> [criterion, severity, severity from, signs, source], in catalogue order."""
+    out = {r[0]: r[1:] for r in rows(CATALOGUE.read_text(encoding="utf-8"), "| STD-")}
+    areas = {a.upper() for a in areas}
+    unknown = areas - {i.split("-")[1] for i in out}
     if unknown:
         sys.exit(f"unknown area: {', '.join(sorted(unknown))}")
     return {i: v for i, v in out.items() if not areas or i.split("-")[1] in areas}
 
 
-def new(areas=()):
-    return "\n".join([HEAD] + [f"| {i} | {' | '.join(v)} |  |  |" for i, v in catalogue(areas).items()])
+def listing(areas=()):
+    rules = CATALOGUE.read_text(encoding="utf-8").split("## Rules\n")[1].split("\n## ")[0].strip()
+    return "\n".join([rules, ""] + [f"{i} [{v[1]}] {v[0]}. Signs: {v[3]}" for i, v in catalogue(areas).items()])
 
 
 def expired(day, today=None):
@@ -44,7 +48,7 @@ def expired(day, today=None):
 def references_note(today=None):
     m = re.search(r"Expires: (\S+)", CATALOGUE.read_text(encoding="utf-8"))
     day = m.group(1) if m else "missing"
-    return f"NOTE: references expired ({day}): say so in the report and refresh them (rules in standards.md)" if expired(day, today) else ""
+    return f"NOTE: references expired ({day}): say so in the report; refreshing them is a separate task" if expired(day, today) else ""
 
 
 def active_waivers(text, today=None):
@@ -57,46 +61,66 @@ def active_waivers(text, today=None):
 
 
 def check(text, areas=(), waivers=""):
-    waived = active_waivers(waivers)
-    want, fails, seen = catalogue(areas), [], []
+    """(problems, ID -> (status, evidence))"""
+    waived, want, fails, got = active_waivers(waivers), catalogue(areas), [], {}
     for r in rows(text, "| STD-"):
         i = r[0]
-        seen.append(i)
-        if len(r) != 7:
-            fails.append(f"{i}: needs 7 cells, has {len(r)} (no | inside a cell)")
+        if len(r) not in (3, 7):
+            fails.append(f"{i}: write | ID | status | evidence | (no | inside a cell)")
         elif i not in want:
             fails.append(f"{i}: not in the catalogue for this scope")
+        elif i in got:
+            fails.append(f"{i}: listed twice")
         else:
-            if r[1:5] != want[i]:
-                fails.append(f"{i}: criterion, severity or source differs from the catalogue (severity must be {want[i][1]})")
-            if r[5] not in STATUSES:
-                fails.append(f"{i}: status {r[5]!r} is not one of {', '.join(sorted(STATUSES))}")
-            elif r[5] == "waived" and not any(re.search(rf"\b{w}\b", r[6]) for w in waived.get(i, [])):
+            status, why = got[i] = r[-2], r[-1]
+            if status not in STATUSES:
+                fails.append(f"{i}: status {status!r} is not one of {', '.join(STATUSES)}")
+            elif status == "waived" and not any(re.search(rf"\b{w}\b", why) for w in waived.get(i, [])):
                 fails.append(f"{i}: waived needs the ID of an approved, unexpired waiver for this criterion")
-            elif r[5] in ("pass", "gap", "waived") and not re.search(r"\S+:\d+|`[^`]+`", r[6]):
-                fails.append(f"{i}: {r[5]} needs file:line or the `command` that shows it")
-            elif not r[6]:
-                fails.append(f"{i}: {r[5]} needs a reason")
-    fails += [f"{i}: missing" for i in want if i not in seen]
-    fails += [f"{i}: listed {seen.count(i)} times" for i in dict.fromkeys(seen) if seen.count(i) > 1]
-    for r in rows(text, "| R-"):  # part B: ID, finding, severity, source, evidence, recommendation
+            elif status in ("gap", "waived") and not re.search(r"\S+:\d+|`[^`]+`", why):
+                fails.append(f"{i}: {status} needs file:line, or in backticks what is missing")
+            elif status == "pass" and not re.search(r"\S+:\d+|`[^`]+`", why):
+                fails.append(f"{i}: pass needs file:line or the `search`")
+            elif not why:
+                fails.append(f"{i}: {status} needs a reason")
+    fails += [f"{i}: missing" for i in want if not any(f.startswith(i + ":") for f in fails) and i not in got]
+    for r in rows(text, "| R-"):  # research: ID, finding, severity, source, evidence, fix
         if len(r) != 6 or r[2] not in SEVERITIES or "](http" not in r[3] or not r[4]:
-            fails.append(f"{r[0]}: needs finding, High/Medium/Low, a source link, evidence and a recommendation")
-    return fails
+            fails.append(f"{r[0]}: needs finding, High/Medium/Low, a source link, evidence and a fix")
+    return fails, got
+
+
+def build(text, got):
+    cat = catalogue()
+    order = sorted(got, key=lambda i: (STATUSES.index(got[i][0]), SEVERITIES.index(cat[i][1]), list(cat).index(i)))
+    table = [HEAD] + [f"| {i} | {cat[i][0]} | {cat[i][1]} | {cat[i][2]} | {cat[i][4]} | {got[i][0]} | {got[i][1]} |" for i in order]
+    lines = text.replace(HEAD + "\n", "").splitlines()
+    at = next(n for n, l in enumerate(lines) if l.startswith("| STD-"))
+    keep = [l for l in lines[at:] if not l.startswith("| STD-")]
+    return "\n".join(lines[:at] + table + keep) + "\n"
+
+
+def counts(got):
+    cat = catalogue()
+    c = Counter((s, cat[i][1]) for i, (s, _) in got.items())
+    return "; ".join(f"{s}: " + ", ".join(f"{c[s, v]} {v}" for v in SEVERITIES if c[s, v]) for s in STATUSES if any(c[s, v] for v in SEVERITIES))
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    if args[:1] == ["new"]:
-        print(new(args[1:]))
-    elif args[:1] == ["check"] and len(args) > 1:
-        waivers = ""
-        if "--waivers" in args:
-            k = args.index("--waivers")
-            waivers = Path(args[k + 1]).read_text(encoding="utf-8")
-            del args[k:k + 2]
-        problems = check(Path(args[1]).read_text(encoding="utf-8"), args[2:], waivers)
-        print("\n".join(filter(None, [references_note(), "\n".join(problems) or "PASS"])))
+    args, waivers = sys.argv[1:], ""
+    if "--waivers" in args:
+        k = args.index("--waivers")
+        waivers = Path(args[k + 1]).read_text(encoding="utf-8")
+        del args[k:k + 2]
+    if args[:1] == ["list"]:
+        print(listing(args[1:]))
+    elif args[:1] == ["build"] and len(args) > 1:
+        report = Path(args[1])
+        text = report.read_text(encoding="utf-8")
+        problems, got = check(text, args[2:], waivers)
+        if not problems:
+            report.write_text(build(text, got), encoding="utf-8")
+        print("\n".join(filter(None, [references_note(), "\n".join(problems) or "PASS " + counts(got)])))
         sys.exit(1 if problems else 0)
     else:
         sys.exit(__doc__)
