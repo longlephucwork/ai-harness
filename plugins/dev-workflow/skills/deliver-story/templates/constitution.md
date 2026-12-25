@@ -37,7 +37,7 @@ Version <n> · ratified <date> by <human> · amendments: ADR-…
 - ART-21 No network or file I/O between BEGIN and COMMIT (HTTP, broker publish, email, job enqueue). Remote side effects go through an outbox row or run after commit, and are idempotent.
 - ART-22 A state change and its event, cache or search-index update are never two independent writes. Use an outbox or change data capture and name the source of truth.
 - ART-23 Every write that can be retried or redelivered is idempotent: the key is stored in the same transaction as the effect, behind a unique constraint.
-- ART-24 The deliver-story anti-pattern catalogue (`AP-*`) applies to every design, plan and diff. An exception needs an ADR the human approves.
+- ART-24 The deliver-story anti-pattern catalogue (`AP-*`) applies to every design, plan and diff. An exception needs an ADR or a waiver the human approves.
 
 ## Accessibility and UX
 - ART-16 UI meets WCAG 2.2 AA; all actions keyboard-reachable.

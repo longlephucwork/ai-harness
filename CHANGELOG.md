@@ -2,6 +2,17 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.34.0 – 2026-12-25
+
+- `check-architecture` has a fixed part (at least 60% of the effort) and a short research part (at most three questions, two pages each). The fixed part is 88 criteria in `deliver-story/references/standards.md`, each with a fixed severity and links to the published pages (OWASP, AWS Well-Architected, Google, Microsoft, Zalando, PostgreSQL, GitLab, OpenSSF, SLSA, Kubernetes, twelve-factor, WCAG).
+- Severities come from the publishers' own ratings, with a link to the deciding page. Rows no publisher rates say so.
+- Light by design: `check_review.py list` prints the criteria without links, the review holds one short row for each, and `build` adds severities and links, puts gaps first and counts them. A repeat scan checks only what changed.
+- Every row of the anti-pattern catalogue has a criterion (except AP-ST-12, our own optional rule).
+- The references expire after three months; a later review says so. Refreshing them is a separate task.
+- Waivers: `<tasks_dir>/architecture-waivers.md` records gaps the human accepts, with the risk, their words and an expiry. Reviews show them as `waived` until they expire.
+- Fixes follow `assess-change`: the smallest change that closes the gap today.
+- The deliver-story architect and the hybrid reviewer use the same criteria. For risky stories only (security, irreversible data, money) the architect does a short research step first, at most three questions.
+
 ## 0.33.2 – 2026-12-25
 
 - This repository and the octozoa repository moved to the `lpllabs` organization. Links and the install command (`/plugin marketplace add lpllabs/ai-harness`) are updated; the old address still redirects.

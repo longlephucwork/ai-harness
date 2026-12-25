@@ -67,6 +67,11 @@ Schema changes (tables, columns, indexes, constraints), migration approach (expa
 
 Threat model (STRIDE over new flows and trust boundaries), authn/authz per endpoint, validation, secrets/PII, ASVS requirements that apply.
 
+## Research (risky stories only: security, irreversible data, money)
+
+| Question | Answer | Source opened | What it changed here |
+|---|---|---|---|
+
 ## Resilience and operability
 
 Timeouts, retries/idempotency, transactions and consistency (what is atomic, what may be stale), failure behavior; config/env vars (names only), health, logs, metrics; DevOps feedback folded in.
