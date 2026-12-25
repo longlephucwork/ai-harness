@@ -1,4 +1,4 @@
-# A living core with replaceable blocks
+# Octozoa: a Living Core architecture
 
 Draft · 25 December 2026
 
