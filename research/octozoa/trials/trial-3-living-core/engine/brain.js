@@ -45,12 +45,12 @@ export async function grow(lib, slot, brain, check) {
       let name = `${shown.frozen.name}-ai`;
       for (let n = 2; next.slots[slot].entries.some((e) => e.name === name); n++) name = `${shown.frozen.name}-ai${n}`;
       try {
-        const grown = admit(next, slot, name, text, check);
+        const grown = admit(next, slot, name, text, (t, on) => check(t, on, { slot, text: shown.frozen.text })); // must also keep the frozen block's own tests
         grown.brain = { ...b, failed: 0 };
         say(grown, `Não mọc "${name}" cho khe "${slot}" sau ${tries} lần thử. Khối đang dự phòng, chờ chủ chọn.`);
         return { lib: grown, name, tries };
       } catch (err) {
-        refused = String(err.message).includes('ca lõi đã nhớ') ? 'RememberedCase' : code(err);
+        refused = String(err.message).includes('ca lõi đã nhớ') ? 'RememberedCase' : String(err.message).includes('không giữ được') ? 'KeptTest' : code(err);
       }
     }
     shown.tried.push({ text: text.slice(0, SIZE), refused });
@@ -75,7 +75,8 @@ export function reset(lib) {
 export const prompt = (shown) => `You repair one block of a small web app. A block is JavaScript text: ONE arrow function, (api) => ({ ... }).
 api gives: html (a tagged template that escapes values), store ({ get(), set(value) }, this slot's own data), items() (the list of
 { id, title, room, done, doneAt }), extras(item, options), signal(name, payload), ask(name, ...args).
-A block may return: page { slug, title, view(): html }, actions { name(formData) }, itemExtra { view(item, { readOnly }) }, signals, answers, rule.
+A block may return: page { slug, title, view(): html }, actions { name(formData) }, itemExtra { view(item, { readOnly }) }, signals, answers, rule,
+and keeps: [{ name, data, shows }], tests of its own: on that data its page must contain the text in shows. Your block must pass the frozen block's keeps; copy them into your block.
 It must not use the network, storage, document, window, eval or import, and must not name another block.
 
 Slot: ${shown.slot}

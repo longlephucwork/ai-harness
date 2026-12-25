@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { admit, empty, fault, FAULTS, forget, healthy, remember, texts, thaw, use } from '../engine/core.js';
 import { start, tryOut } from '../engine/engine.js';
-import { checkSlots } from '../engine/slots.js';
+import { checkKeeps, checkSlots } from '../engine/slots.js';
 import { BREAK, grow, prompt, reset, TRIES } from '../engine/brain.js';
 
 const read = (path) => readFileSync(new URL(`../${path}.txt`, import.meta.url), 'utf8');
@@ -13,7 +13,7 @@ const quiet = (fn) => { const log = console.error; console.error = () => {}; try
 const FIRST = ['checklist', 'photos', 'report', 'client'];
 const SLOTS = [...FIRST, 'rules', 'activity'];
 const done = (n) => ({ checklist: Array.from({ length: 6 }, (_, i) => ({ id: `v${i}`, title: `Việc ${i}`, room: 'Bếp', done: i < n, doneAt: null })) });
-const gate = (data, seen) => (t, on = data) => { const result = tryOut(t, compile, on, seen); checkSlots(t, compile); return result; };
+const gate = (data, seen) => (t, on = data, keepFrom) => { const result = tryOut(t, compile, on, seen); checkSlots(t, compile); checkKeeps(t, compile); if (keepFrom) checkKeeps(t, compile, keepFrom); return result; };
 const first = (data = done(2)) => FIRST.reduce((lib, slot) => admit(lib, slot, slot, read(`blocks/${slot}`), gate(data)), empty(SLOTS));
 const run = (lib, data) => start(texts(lib), compile, (id) => ({ get: () => data[id], set: (v) => { data[id] = v; } }));
 const report = (lib, data) => run(lib, data).pages.find((p) => p.id === 'report');
@@ -243,4 +243,16 @@ test('slot tests refuse a block that draws without failing but shows a wrong res
   const raw = "({ html, items }) => ({ page: { slug: 'bien-ban', title: 'Biên bản', view: () => html([items().map((i) => `<li><strong>${i.title}</strong><small>${i.done ? 'Đã xong' : 'Chưa xong'}</small></li>`).join('')]) } })";
   assert.throws(() => admit(lib, 'report', 'raw', raw, gate(data)), /phép thử của khe/); // puts titles into the page without escaping
   for (const ok of ['blocks/report', 'samples/report-rooms', 'samples/report-bar']) checkSlots({ ...texts(lib), report: read(ok) }, compile); // every approved kind passes
+});
+
+test('block tests: a replacement must keep what the frozen block showed, and a block must pass its own', async () => {
+  const { data, lib } = afterFreeze();
+  const bar = read('samples/report-bar');
+  const seen = [];
+  const answers = [read('blocks/report'), bar.replace('3 - done', 'Math.max(0, 3 - done)')]; // first: a working report that drops the bar
+  const result = await grow(lib, 'report', async (shown) => { seen.push(shown); return answers[seen.length - 1]; }, gate(data));
+  assert.equal(seen[1].tried[0].refused, 'KeptTest'); // passes the gate and the slot tests, refused only for dropping the bar
+  assert.equal(result.tries, 2);
+  admit(lib, 'report', 'plain2', read('blocks/report'), gate(data)); // the same plain block is fine when it replaces nothing
+  assert.throws(() => admit(lib, 'report', 'liar', bar.replace("'██· 2 trên 3'", "'███ 2 trên 3'"), gate(done(2))), /không giữ được phép thử của chính nó/);
 });

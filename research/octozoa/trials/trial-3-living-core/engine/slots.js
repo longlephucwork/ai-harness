@@ -44,3 +44,24 @@ export function checkSlots(texts, compile, tests = SLOT_TESTS) {
     }
   }
 }
+
+// Block tests. A block may state what it shows beyond the slot's promise: keeps: [{ name, data, shows }], where `shows` is
+// text its page must contain on that data. A block must pass its own, and a replacement grown for a frozen block must
+// pass the frozen block's, so a repair cannot quietly drop what the old block gave the user.
+// shortcut: a kept test only checks that a piece of text is on the page, and only where the old block worked; upgrade when blocks need richer checks.
+const api = new Proxy({}, { get: () => () => {} });
+const keepsOf = (text, compile) => { try { return compile(text)(api)?.keeps ?? []; } catch { return []; } };
+
+/** Runs block tests: each block's own, or with `from` = { slot, text } the tests of that (frozen) block against the block now in its slot. */
+export function checkKeeps(texts, compile, from) {
+  const sets = from ? [[from.slot, keepsOf(from.text, compile), 'khối cũ']] : Object.entries(texts).map(([slot, text]) => [slot, keepsOf(text, compile), 'chính nó']);
+  for (const [slot, keeps, whose] of sets) {
+    for (const k of Array.isArray(keeps) ? keeps : []) {
+      const data = structuredClone(k.data ?? {});
+      const app = start(texts, compile, (id) => ({ get: () => data[id], set: (value) => { data[id] = value; } }));
+      let page = '';
+      try { page = String(app.pages.find((p) => p.id === slot)?.view() ?? ''); } catch { /* a failure counts as not kept */ }
+      if (!page.includes(String(k.shows))) throw new Error(`${slot}: không giữ được phép thử của ${whose} "${k.name}"`);
+    }
+  }
+}

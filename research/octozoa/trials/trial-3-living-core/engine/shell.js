@@ -2,7 +2,7 @@
 import { grow, prompt, reset } from './brain.js';
 import { admit, empty, fault, forget, healthy, remember, texts, thaw, use } from './core.js';
 import { html, start, tryOut } from './engine.js';
-import { checkSlots, SLOT_TESTS } from './slots.js';
+import { checkKeeps, checkSlots, SLOT_TESTS } from './slots.js';
 
 const FIRST = ['checklist', 'photos', 'report', 'client'];
 const SLOTS = [...FIRST, 'rules', 'activity']; // the last two start empty
@@ -47,9 +47,11 @@ function compile(text) {
   if (typeof window.loadedBlock !== 'function') throw new Error(problem);
   return window.loadedBlock;
 }
-const gate = (candidate, data = state.data) => {
+const gate = (candidate, data = state.data, keepFrom) => {
   const result = tryOut(candidate, compile, data, state.seen);
   checkSlots(candidate, compile);
+  checkKeeps(candidate, compile);
+  if (keepFrom) checkKeeps(candidate, compile, keepFrom);
   return result;
 };
 const textOnly = (form) => Object.fromEntries([...form.entries()].filter(([, value]) => typeof value === 'string'));
