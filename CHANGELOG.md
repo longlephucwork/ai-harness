@@ -9,6 +9,7 @@ All notable changes to this repo. Versions follow `version` in `plugins/*/.claud
 - The guard that blocks pushes to `main`/`master` also applies after `octozoa` has run.
 - `octozoa` has `disable-model-invocation: true`: only the typed command starts it, so a request to deliver a story can only ever start `deliver-story`.
 - `octozoa` after a skill-creator audit with two test runs: its own working rules in place of the borrowed deliver-story ones; a section for a project that has a core but no notes or gate command; the switch is a change to the slot list only; a counting rule for "files changed outside the block"; slot tests are committed before the block; a general "just get it done" is not a yes to a core change; a stopped run still adds a log row. Two evals: `fits-existing-slot`, `stops-on-core-change`.
+- Trial 3 has block tests: a block may state what it shows (`keeps`), must pass its own, and a replacement grown for a frozen block must pass the frozen block's.
 - Trial 3 has slot tests (`engine/slots.js`): the gate also checks what the report slot shows, so a block that draws without failing but writes a wrong result is refused.
 - Trial 3 in `research/octozoa/` has an AI sub-core behind a brain slot: asked by the core, it grows a replacement for a frozen block; the gate decides and the owner chooses.
 
