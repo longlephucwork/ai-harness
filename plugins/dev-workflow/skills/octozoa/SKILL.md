@@ -1,6 +1,6 @@
 ---
 name: octozoa
-description: Experimental story delivery for apps built in the Living Core architecture, a small core with replaceable blocks (research/octozoa). Delivers one story by growing a new block for a named slot, passing it through the gate, and switching to it with the old block kept as the way back; a broken block is frozen and replaced, never patched in place. Started only by the user with /octozoa <story>, never on Claude's own initiative. Not for a bug in the core, a dependency bump or infrastructure work, and not for projects that have no core and do not want one; use /deliver-story for those.
+description: Experimental story delivery for apps built in the Living Core architecture, a small core with replaceable blocks (the Octozoa research). Delivers one story by growing a new block for a named slot, passing it through the gate, and switching to it with the old block kept as the way back; a broken block is frozen and replaced, never patched in place. Started only by the user with /octozoa <story>, never on Claude's own initiative. Not for a bug in the core, a dependency bump or infrastructure work, and not for projects that have no core and do not want one; use /deliver-story for those.
 argument-hint: "<story id, story file or rough idea> [setup] [extra notes]"
 # Only the user can start it, by typing the command: Claude can never choose it over deliver-story by itself.
 disable-model-invocation: true

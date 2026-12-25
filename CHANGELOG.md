@@ -2,6 +2,11 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.33.1 – 2026-12-25
+
+- The Octozoa research moved to its own repository, https://github.com/longlephucwork/octozoa: `research/` is removed from this repo. Entries below that name `research/octozoa/` describe where it used to be.
+- The trial 3 app that the two `octozoa` evals build from is kept as a fixture in `skills/octozoa/evals/files/living-core-app/`.
+
 ## 0.33.0 – 2026-12-25
 
 - New experimental skill `dev-workflow:octozoa`: delivers a story in an app built in Octozoa, a Living Core architecture (a small core with replaceable blocks). The story becomes a new block for a named slot, passes the gate, and is switched in with the old block kept as the way back; a broken block is frozen and replaced, not patched. Rules in `skills/octozoa/references/living-core.md`. Each run adds a row to `living-core-log.md` so stories can be compared. `deliver-story` is unchanged.
