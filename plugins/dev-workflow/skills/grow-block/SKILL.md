@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 # Grow a block: deliver a story in a Living Core app (experimental)
 
-You deliver one story in an app built in **Volvox**, a Living Core architecture: the core is small and stable, each feature is a block that fills a named slot, and every new block passes a gate before it may run. This is an experiment. No study shows yet that it beats a plainly organised app, so every run ends with numbers that let the human compare (step 8).
+You deliver one story in an app built in **Hydra**, a Living Core architecture: the core is small and stable, each feature is a block that fills a named slot, and every new block passes a gate before it may run. This is an experiment. No study shows yet that it beats a plainly organised app, so every run ends with numbers that let the human compare (step 8).
 
 One session does all of it. Read `references/living-core.md` in this skill first: the rules for the core, slots, blocks, gate and reflexes.
 
