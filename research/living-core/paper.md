@@ -1,4 +1,4 @@
-# A living core with replaceable blocks
+# Living Core: a small core with replaceable blocks
 
 Draft · 25 December 2026
 
