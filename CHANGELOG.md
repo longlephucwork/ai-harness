@@ -9,6 +9,7 @@ All notable changes to this repo. Versions follow `version` in `plugins/*/.claud
 - New script `check_review.py`: prints the criteria table and fails a report with a missing row, a changed severity or source, or a status without evidence.
 - Every row of the anti-pattern catalogue has a criterion, so it now has a fixed severity and a published reference too (except AP-ST-12, our own optional rule).
 - The references carry a check date and an expiry (three months); a review after that date says so and re-checks the pages first.
+- deliver-story: for risky stories only (security, irreversible data, money) the architect does a short research step before choosing the approach, at most three questions.
 - Waivers: `<tasks_dir>/architecture-waivers.md` records gaps the human accepts, with the risk, their words and an expiry. Reviews show them as `waived`, severity unchanged, until they expire.
 - Every recommended fix follows `assess-change`: the smallest change that closes the gap today, scored when it is not small.
 - A repeat scan must explain every status that differs from the last review.
