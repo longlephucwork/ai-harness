@@ -4,7 +4,7 @@ All notable changes to this repo. Versions follow `version` in `plugins/*/.claud
 
 ## 0.33.0 – 2026-12-25
 
-- New experimental skill `dev-workflow:grow-block`: delivers a story in an app built in the Living Core architecture (a small core with replaceable blocks). The story becomes a new block for a named slot, passes the gate, and is switched in with the old block kept as the way back; a broken block is frozen and replaced, not patched. Rules in `skills/grow-block/references/living-core.md`. Each run adds a row to `living-core-log.md` so stories can be compared. `deliver-story` is unchanged.
+- New experimental skill `dev-workflow:grow-block`: delivers a story in an app built in Volvox, a Living Core architecture (a small core with replaceable blocks). The story becomes a new block for a named slot, passes the gate, and is switched in with the old block kept as the way back; a broken block is frozen and replaced, not patched. Rules in `skills/grow-block/references/living-core.md`. Each run adds a row to `living-core-log.md` so stories can be compared. `deliver-story` is unchanged.
 - New folder `research/living-core/`: the draft paper on the Living Core architecture, four research reports and the source of three trial apps.
 - The guard that blocks pushes to `main`/`master` also applies after `grow-block` has run.
 - `grow-block` has `disable-model-invocation: true`: only the typed command starts it, so a request to deliver a story can only ever start `deliver-story`.

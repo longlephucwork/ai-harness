@@ -1,6 +1,6 @@
-# The Living Core architecture: a living core with replaceable blocks
+# Volvox: a Living Core architecture
 
-Research in progress, December 2026. It asks how to build software now that AI has made code cheap to write: a small, stable **core** runs features stored as data (**blocks**), each in a named **slot**, behind a **gate** that tries every new block on a copy of the data.
+Research in progress, December 2026. The name comes from a tiny water organism, a hollow ball of cells with smaller daughter colonies growing inside it, which is the shape this design takes when it scales. It asks how to build software now that AI has made code cheap to write: a small, stable **core** runs features stored as data (**blocks**), each in a named **slot**, behind a **gate** that tries every new block on a copy of the data.
 
 The experimental skill `dev-workflow:grow-block` in this repo delivers stories this way.
 
