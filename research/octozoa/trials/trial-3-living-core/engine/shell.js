@@ -2,6 +2,7 @@
 import { grow, prompt, reset } from './brain.js';
 import { admit, empty, fault, forget, healthy, remember, texts, thaw, use } from './core.js';
 import { html, start, tryOut } from './engine.js';
+import { checkSlots, SLOT_TESTS } from './slots.js';
 
 const FIRST = ['checklist', 'photos', 'report', 'client'];
 const SLOTS = [...FIRST, 'rules', 'activity']; // the last two start empty
@@ -9,6 +10,7 @@ const SAMPLES = [
   { file: 'report-rooms', slot: 'report', name: 'theo-phong', label: 'Biên bản theo phòng' },
   { file: 'report-bar', slot: 'report', name: 'thanh-tien-do', label: 'Biên bản có lỗi ẩn' },
   { file: 'broken', slot: 'report', name: 'hong', label: 'Khối hỏng ngay' },
+  { file: 'report-wrong', slot: 'report', name: 'ghi-sai', label: 'Biên bản ghi sai (không hỏng)' },
   { file: 'rule-photo', slot: 'rules', name: 'can-anh', label: 'Quy tắc: cần ảnh mới được xong' },
   { file: 'activity', slot: 'activity', name: 'nhat-ky', label: 'Khối nghe tín hiệu' },
 ];
@@ -45,7 +47,11 @@ function compile(text) {
   if (typeof window.loadedBlock !== 'function') throw new Error(problem);
   return window.loadedBlock;
 }
-const gate = (candidate, data = state.data) => tryOut(candidate, compile, data, state.seen);
+const gate = (candidate, data = state.data) => {
+  const result = tryOut(candidate, compile, data, state.seen);
+  checkSlots(candidate, compile);
+  return result;
+};
 const textOnly = (form) => Object.fromEntries([...form.entries()].filter(([, value]) => typeof value === 'string'));
 
 let app;
@@ -97,6 +103,7 @@ const page = {
       <ul>${s.entries.map((e) => html`<li class="${e.state}"><b>${e.name}</b><span>${STATES[e.state]}</span>
         ${e.state === 'standby' && act('use', slot, e, 'Dùng')}${e.state === 'frozen' && act('thaw', slot, e, 'Rã đông')}
         ${e.why && html`<small>${e.why}</small>`}</li>`)}</ul>
+      ${SLOT_TESTS[slot] && html`<details><summary>Khe này có ${String(SLOT_TESTS[slot].length)} phép thử</summary><ul>${SLOT_TESTS[slot].map((t) => html`<li>${t.name}</li>`)}</ul></details>`}
       ${sample && !state.lib.brain?.off && s.entries.some((e) => e.state === 'frozen') && html`<form data-do="manage.grow"><input type="hidden" name="slot" value="${slot}"><button id="grow-${slot}">Nhờ não mọc khối thay</button></form>`}</section>`)}</div>
     <h2>Thêm khối vào thư viện</h2>
     <p class="samples">${SAMPLES.map((s) => html`<button type="button" id="sample-${s.file}" data-sample="${s.file}" data-slot="${s.slot}" data-name="${s.name}">${s.label}</button>`)}</p>
