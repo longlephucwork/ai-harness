@@ -9,13 +9,13 @@
       "name": "dev-workflow",
       "source": "./plugins/dev-workflow",
       "description": "Change assessment and an up-to-5-role story-delivery workflow (define-story, check-architecture, release, deliver-story), a handoff skill for switching AI providers, a concise-answers hook and a no-build guard.",
-      "version": "0.33.1"
+      "version": "0.33.2"
     },
     {
       "name": "learning",
       "source": "./plugins/learning",
       "description": "Study skills: learning roadmap revision, session agenda planning, and quizzes with next-step questions.",
-      "version": "0.33.1"
+      "version": "0.33.2"
     }
   ]
 }

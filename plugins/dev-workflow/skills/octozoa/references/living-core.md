@@ -1,6 +1,6 @@
 # Octozoa, a Living Core architecture: rules for octozoa
 
-Source: `paper.md` in the octozoa repository (https://github.com/longlephucwork/octozoa). These rules are the part of that design the three trials have exercised. Parts that are designed but not built (the AI sub-core that chooses blocks by itself) are left out on purpose.
+Source: `paper.md` in the octozoa repository (https://github.com/lpllabs/octozoa). These rules are the part of that design the three trials have exercised. Parts that are designed but not built (the AI sub-core that chooses blocks by itself) are left out on purpose.
 
 ## 1. The parts
 

@@ -2,9 +2,13 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.33.2 – 2026-12-25
+
+- This repository and the octozoa repository moved to the `lpllabs` organization. Links and the install command (`/plugin marketplace add lpllabs/ai-harness`) are updated; the old address still redirects.
+
 ## 0.33.1 – 2026-12-25
 
-- The Octozoa research moved to its own repository, https://github.com/longlephucwork/octozoa: `research/` is removed from this repo. Entries below that name `research/octozoa/` describe where it used to be.
+- The Octozoa research moved to its own repository, https://github.com/lpllabs/octozoa: `research/` is removed from this repo. Entries below that name `research/octozoa/` describe where it used to be.
 - The trial 3 app that the two `octozoa` evals build from is kept as a fixture in `skills/octozoa/evals/files/living-core-app/`.
 
 ## 0.33.0 – 2026-12-25
