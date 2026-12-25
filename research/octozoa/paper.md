@@ -344,6 +344,67 @@ The cost: every level adds a core, a gate, tests and a library to maintain. For 
 
 Scaling up looks like the more valuable direction, because large systems are where replacing a part is hardest today. Scaling down should stay rare.
 
+## The brain: delivery, size and learning
+
+This section is reasoning. None of it has been tested.
+
+### The model is not in the package
+
+An app cannot carry a large AI model inside it. The app holds only a connection point: one function that takes text and returns text. What sits behind it is chosen at delivery.
+
+| Where the model lives | Good | Bad |
+| --- | --- | --- |
+| Hosted by the platform | Nothing to set up | Works only on that platform |
+| The maker’s own server, which calls a model | Works anywhere; cost and limits are controlled | A server to run and calls to pay for; the key must stay on the server |
+| The user brings a key | No cost for the maker | Hard for normal users; the key sits in the browser |
+| A small model on the device | Works offline, private | Much weaker at writing code; a large download |
+| No model | Simplest | No repair and no new features |
+
+The app does not need the model to run. Freezing, standby blocks, the gate and the tests are plain code and are delivered with the app. The model is needed only at the moment a block is written. So blocks can also be grown at the maker’s side, tested, and sent to users as data; the users then need no model.
+
+### A small model that adapts what exists
+
+Writing code freely needs a large model. Adapting an existing block is a much smaller job, and the design helps: a block is short and has one fixed shape, the model never sees a whole codebase, and the gate forgives mistakes, because a wrong block is refused and the model may try again. The model needs to be right within three tries, not every time.
+
+| Level | What the model does | A small model? |
+| --- | --- | --- |
+| 1. Choose | Picks which approved block to use | Yes; may need no language model |
+| 2. Tune | Changes a setting of a block | Yes |
+| 3. Patch | Makes a small edit to fix a failure | Likely, with the gate and retries |
+| 4. Combine | Builds a block from pieces of others | Unknown |
+| 5. Invent | Writes a new feature from words | Hard |
+
+Levels 1 to 3 cover self-repair. Asking the model for a small change, not a whole block, would make its job smaller still.
+
+### Learning lives in the app, not in the model
+
+A model that starts empty and learns only from its user, like a baby, cannot work as stated. An untrained model cannot read a sentence, and a baby is not empty either: it is born with a shaped brain and then gets years of input. What can work is to move where the learning lives.
+
+| Part of the idea | What it becomes |
+| --- | --- |
+| What is born in | A small model already trained on language and code, and the core’s fixed rules. It does not change. |
+| What is learned | Data kept by the app: taught examples, approved blocks, remembered failures. |
+| Teaching | The user says or shows what they want; a result that passes the gate and that the user accepts is saved as a lesson. |
+| Using a lesson | For a new request, the app finds the closest lessons and gives them to the model. |
+
+The model stays the same and the app around it gets more skilled. A lesson can be read, corrected or deleted, it is not silently forgotten, and it stays on the user’s device. The design already has most of this memory: the library is skill memory, the memory gate keeps what hurt, and block tests keep what a block must go on doing. What is missing is a memory of taught lessons and a step that finds the nearest ones. The limit is that the app becomes good only at things near what it was taught.
+
+### Learning by research
+
+A model does not need to know a subject if it can research it. But knowing how to learn is itself a skill that must be born in: noticing a gap, forming a question, reading and judging what is found. Only a trained model has that.
+
+| Step | Who does it |
+| --- | --- |
+| Notice a gap | A refusal from the gate, or a request that cannot be met |
+| Research | The brain, with a search tool that the core gives it |
+| Try | The gate, on a copy of the data |
+| Keep | The library and the memory of lessons |
+| Drop what went stale | As the memory gate retires old cases |
+
+The hardest part of any learning system is knowing whether what it learned is right. Here the gate and the tests decide, so the model may be wrong about what it read and the app is still safe. The risks are real. Research opens a door from the brain to the outside, and that door must belong to the core and have limits. What the brain reads may be wrong or written to trick it, so research may inform a block but is never followed as an instruction, and only the gate accepts. A model is often confidently wrong and then does not research, so the gate’s refusal is a more honest signal than the model’s own judgement. Small models are weak at research.
+
+A practical split follows from all four parts: research and invent once, at the maker’s side, with a strong model; test the result; send the lesson or the approved block to every user as data. Each app then needs only a small model, or none, and the whole population of apps keeps learning.
+
 ## What was tested
 
 Three small trials were built, each on the one before. All three are a handover checklist app for a building site, with sample data.
