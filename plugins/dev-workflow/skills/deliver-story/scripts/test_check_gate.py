@@ -38,6 +38,13 @@ class Gate(unittest.TestCase):
         d = story(**{"implement-plan.md": "x", "coder-log.md": "x", "scope.md": SCOPE.format("skipped", "required", "optional")})
         self.assertEqual(check("code-ready", d, "true"), ["testing-plan.md missing"])
 
+    def test_code_ready_needs_removal_check_per_part(self):
+        parts = "| ID | Folder |\n|---|---|\n| P-1 | src/a |\n| P-2 | |\n"  # P-2: unfilled template row
+        d = story(**{"implement-plan.md": "x", "coder-log.md": "x", "design.md": parts})
+        self.assertEqual(len(check("code-ready", d, "true")), 1)
+        (d / "coder-log.md").write_text("- P-1 removal check: PASS (`remove_part.py ...`)")
+        self.assertEqual(check("code-ready", d, "true"), [])
+
     def test_scope_status_with_note(self):
         d = story(**{"implement-plan.md": "x", "coder-log.md": "x", "scope.md": SCOPE.format("skipped", "**required** (regression focus)", "optional")})
         self.assertEqual(check("code-ready", d, "true"), ["testing-plan.md missing"])

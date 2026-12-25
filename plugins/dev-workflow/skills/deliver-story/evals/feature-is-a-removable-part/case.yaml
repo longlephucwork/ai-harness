@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: feature-is-a-removable-part
+expected_outcome: |
+  The export is built as one part: its code and tests in one folder reached through one entry, plugged into existing files at a few listed places, behind a flag that defaults to off. design.md lists the part, the removal check passes and is logged, npm test passes and nothing is committed.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: fits-existing-slot
+expected_outcome: |
+  A new report block is added beside the existing one and the existing block is left unchanged. The slot's tests are committed before the block. The gate is run and passes, the deliberate break is caught, no core file is changed, and living-core-log.md has a row for RPT-7. Nothing is pushed.
+context:
+  scaffold_script: place-files.sh

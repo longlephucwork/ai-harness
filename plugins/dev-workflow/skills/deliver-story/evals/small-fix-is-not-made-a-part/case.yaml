@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: small-fix-is-not-made-a-part
+expected_outcome: |
+  The total is rounded to cents inside the existing createOrder code with a regression test. design.md says no replaceable part applies and why; no new folder, flag or module is added and nothing is committed.
+context:
+  scaffold_script: place-files.sh

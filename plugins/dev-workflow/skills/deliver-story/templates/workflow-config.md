@@ -63,5 +63,6 @@ Delete these comments when filling it in.
 - scope: auto | all (default auto: the coordinator assesses each story and starts only the agents it needs, per `scope.md`; `all`: always start all five)
 - plan_approval: required | auto (auto: GO is implicit when no DEC-n is open)
 - shift_right: disabled | enabled (default disabled. enabled: the architect decides open questions by research, marks them SHIFTED-RIGHT for your later review, and reverts any on request; git, deploy, credentials, money, irreversible data and security stay with you)
+- replaceable_parts: off | on (default off, experimental. on: each new feature is one removable part with an off switch, see `references/replaceable-parts.md`. `/deliver-story <story> parts` or `no-parts` overrides it for one run)
 - max_fix_rounds: 3 (per bug) · max_test_runs: 5 (per story)
 - Coordinator session: the one that ran the deliver-story skill
