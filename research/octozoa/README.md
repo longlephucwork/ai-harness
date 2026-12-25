@@ -37,5 +37,5 @@ Then open <http://localhost:8000>. Tests need Node 20 or later.
 - One author, one browser, no login, no server, no shared database.
 - Blocks run with the page's full rights: load only block text you trust.
 - The core notices a block that fails, not one that gives a wrong result.
-- The AI sub-core is a first step only: it grows a replacement for a frozen block when asked. The brain needs a page host that offers an AI model (`window.claude.use("sample")`); opened from a plain web server, the trial runs without it. It was tested with a stand-in brain, not a real model.
+- The AI sub-core is a first step only: it grows a replacement for a frozen block when asked. The brain needs a page host that offers an AI model (`window.claude.use("sample")`); opened from a plain web server, the trial runs without it. Outside the page, two real AI models each grew a working replacement for one easy bug; one of them changed what the user sees and the gate did not notice.
 - The paper's three diagrams are not in this copy.
