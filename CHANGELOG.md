@@ -8,6 +8,7 @@ All notable changes to this repo. Versions follow `version` in `plugins/*/.claud
 - New folder `research/living-core/`: the draft paper on the Living Core architecture, four research reports and the source of three trial apps.
 - The guard that blocks pushes to `main`/`master` also applies after `grow-block` has run.
 - `grow-block` has `disable-model-invocation: true`: only the typed command starts it, so a request to deliver a story can only ever start `deliver-story`.
+- `grow-block` after a skill-creator audit with two test runs: its own working rules in place of the borrowed deliver-story ones; a section for a project that has a core but no notes or gate command; the switch is a change to the slot list only; a counting rule for "files changed outside the block"; slot tests are committed before the block; a general "just get it done" is not a yes to a core change; a stopped run still adds a log row. Two evals: `fits-existing-slot`, `stops-on-core-change`.
 - Trial 3 in `research/living-core/` has an AI sub-core behind a brain slot: asked by the core, it grows a replacement for a frozen block; the gate decides and the owner chooses.
 
 ## 0.32.0 – 2026-12-24

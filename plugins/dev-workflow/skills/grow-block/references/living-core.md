@@ -45,6 +45,8 @@ Before a block enters the library, the gate, on a copy of the data and never the
 
 It must be one command with a pass or fail result. It catches crashes and failed tests, not a wrong result nobody wrote a test for: say so when it matters.
 
+A project may start with less: the slot's tests run against the candidate with the blocks now active (points 1 and 2). That is a valid first gate as long as the project's notes say which points it skips.
+
 ## 6. States and reflexes
 
 A block is **active** (fills the slot), **standby** (approved, the way back), or **frozen** (failed while running, kept as evidence).

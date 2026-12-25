@@ -1,4 +1,4 @@
-# Living Core: a small core with replaceable blocks
+# A living core with replaceable blocks
 
 Draft · 25 December 2026
 
@@ -298,6 +298,32 @@ A body uses layers, and each layer assumes the one before it has failed.
 The body also shows how this can fail: a harmful thing that looks like the body’s own (a block that passes every test and still does harm), overreaction (a gate so strict that it refuses good blocks), slow poison (many small false lessons in memory), and attacks on the defence itself (which is why only the owner changes the gate).
 
 A body gained these defences through a very long history of failures. Software cannot learn that way, so the layers must be designed in from the start.
+
+## Scaling up and scaling down
+
+The design can repeat at every size: a Living Core can be one block of a bigger core, and a block can be a small Living Core inside. Living things are built the same way, from cell to organ to body to colony. Neither direction is tested: all three trials are one core at one level.
+
+### Scaling up: cores connected to each other
+
+A whole Living Core app becomes one block in a slot of a bigger core. The bigger core sees only the slot’s contract, not what is inside. The same rules carry over. Cores never talk to each other directly: they send signals and ask questions through the core above. The gate tries a new version of a core on a copy before it is switched in, and the old version stays as standby.
+
+This is close to what microservices with a service mesh already do. What Living Core adds at this level is the gate, the standby and the freeze reflex.
+
+The cost: what was a function call becomes a network call. A signal can be lost or arrive twice. Trying a new version on a copy of the data is much harder when the data is spread over several cores.
+
+### Scaling down: a block that is itself a Living Core
+
+A large block gets its own small core, slots and library inside. From outside it is still one block. This helps when one block has parts that change at different speeds, such as a report block with many layouts.
+
+The cost: every level adds a core, a gate, tests and a library to maintain. For a small block this is far more machinery than the feature is worth.
+
+### Three rules for more than one level
+
+1. **Where to stop going down.** A unit becomes its own core only when its parts need to be replaced separately. Most blocks never reach that point.
+2. **Who decides when levels disagree.** An inner core heals itself first. It reports upward only when it cannot, and the outer core then treats the whole block as failing.
+3. **Reflexes must not fight.** Two levels can react to the same failure, one freezing a part and the other freezing the whole block. The lowest level reacts first, and the levels above wait before they act.
+
+Scaling up looks like the more valuable direction, because large systems are where replacing a part is hardest today. Scaling down should stay rare.
 
 ## What was tested
 
