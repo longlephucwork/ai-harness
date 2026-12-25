@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { admit, empty, fault, FAULTS, forget, healthy, remember, texts, thaw, use } from '../engine/core.js';
 import { start, tryOut } from '../engine/engine.js';
+import { checkSlots } from '../engine/slots.js';
 import { BREAK, grow, prompt, reset, TRIES } from '../engine/brain.js';
 
 const read = (path) => readFileSync(new URL(`../${path}.txt`, import.meta.url), 'utf8');
@@ -12,7 +13,7 @@ const quiet = (fn) => { const log = console.error; console.error = () => {}; try
 const FIRST = ['checklist', 'photos', 'report', 'client'];
 const SLOTS = [...FIRST, 'rules', 'activity'];
 const done = (n) => ({ checklist: Array.from({ length: 6 }, (_, i) => ({ id: `v${i}`, title: `Việc ${i}`, room: 'Bếp', done: i < n, doneAt: null })) });
-const gate = (data, seen) => (t, on = data) => tryOut(t, compile, on, seen);
+const gate = (data, seen) => (t, on = data) => { const result = tryOut(t, compile, on, seen); checkSlots(t, compile); return result; };
 const first = (data = done(2)) => FIRST.reduce((lib, slot) => admit(lib, slot, slot, read(`blocks/${slot}`), gate(data)), empty(SLOTS));
 const run = (lib, data) => start(texts(lib), compile, (id) => ({ get: () => data[id], set: (v) => { data[id] = v; } }));
 const report = (lib, data) => run(lib, data).pages.find((p) => p.id === 'report');
@@ -231,4 +232,15 @@ test('a brain that keeps failing is switched off by the core until the owner res
   assert.equal(result.lib.slots.report.entries.length, 2);
   const silent = await grow(reset(result.lib), 'report', async () => { throw new Error('no network'); }, gate(data));
   assert.match(silent.why, /không trả lời/);
+});
+
+test('slot tests refuse a block that draws without failing but shows a wrong result', () => {
+  const data = done(2);
+  const lib = first(data);
+  const wrong = read('samples/report-wrong');
+  tryOut({ ...texts(lib), report: wrong }, compile, data); // the old gate alone lets it in: nothing fails
+  assert.throws(() => admit(lib, 'report', 'wrong', wrong, gate(data)), /không đạt phép thử của khe "ghi đủ mọi việc/);
+  const raw = "({ html, items }) => ({ page: { slug: 'bien-ban', title: 'Biên bản', view: () => html([items().map((i) => `<li><strong>${i.title}</strong><small>${i.done ? 'Đã xong' : 'Chưa xong'}</small></li>`).join('')]) } })";
+  assert.throws(() => admit(lib, 'report', 'raw', raw, gate(data)), /phép thử của khe/); // puts titles into the page without escaping
+  for (const ok of ['blocks/report', 'samples/report-rooms', 'samples/report-bar']) checkSlots({ ...texts(lib), report: read(ok) }, compile); // every approved kind passes
 });
