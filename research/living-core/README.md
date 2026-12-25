@@ -15,7 +15,7 @@ This is a design draft with three small trials. Nothing here shows yet that the 
 | [`reports/ai-delivery-with-replaceable-parts.md`](reports/ai-delivery-with-replaceable-parts.md) | The earlier report behind the `replaceable_parts` option of deliver-story |
 | [`trials/trial-1-blocks-as-files/`](trials/trial-1-blocks-as-files/) | Trial 1: a core with blocks as files |
 | [`trials/trial-2-blocks-as-text/`](trials/trial-2-blocks-as-text/) | Trial 2: blocks stored as text, a gate, version history |
-| [`trials/trial-3-living-core/`](trials/trial-3-living-core/) | Trial 3: a library per slot, the freeze reflex, the memory gate, signals, a rules slot |
+| [`trials/trial-3-living-core/`](trials/trial-3-living-core/) | Trial 3: a library per slot, the freeze reflex, the memory gate, signals, a rules slot, a brain slot |
 | [`trials/animation/index.html`](trials/animation/index.html) | An animation of the idea |
 
 ## Run a trial
@@ -35,5 +35,5 @@ Then open <http://localhost:8000>. Tests need Node 20 or later.
 - One author, one browser, no login, no server, no shared database.
 - Blocks run with the page's full rights: load only block text you trust.
 - The core notices a block that fails, not one that gives a wrong result.
-- The AI sub-core described in the paper is not built.
+- The AI sub-core is a first step only: it grows a replacement for a frozen block when asked. The brain needs a page host that offers an AI model (`window.claude.use("sample")`); opened from a plain web server, the trial runs without it. It was tested with a stand-in brain, not a real model.
 - The paper's three diagrams are not in this copy.

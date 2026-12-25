@@ -3,9 +3,11 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { admit, empty, fault, FAULTS, forget, healthy, remember, texts, thaw, use } from '../engine/core.js';
 import { start, tryOut } from '../engine/engine.js';
+import { BREAK, grow, prompt, reset, TRIES } from '../engine/brain.js';
 
 const read = (path) => readFileSync(new URL(`../${path}.txt`, import.meta.url), 'utf8');
 const compile = (text) => new Function(`return (${text}\n);`)();
+const quietly = async (fn) => { const log = console.error; console.error = () => {}; try { return await fn(); } finally { console.error = log; } };
 const quiet = (fn) => { const log = console.error; console.error = () => {}; try { return fn(); } finally { console.error = log; } };
 const FIRST = ['checklist', 'photos', 'report', 'client'];
 const SLOTS = [...FIRST, 'rules', 'activity'];
@@ -189,4 +191,44 @@ test('the gate replays real signals and actions to a new block, and says which s
   const ok = admit(lib, 'activity', 'log', read('samples/activity'), gate(data, seen));
   assert.deepEqual(tryOut({ ...texts(ok), activity: read('samples/activity') }, compile, data, seen).untested, ['photo.added']);
   assert.deepEqual(data, before); // the replay wrote only to the copy
+});
+
+const afterFreeze = () => {
+  const data = done(2);
+  let lib = use(admit(first(data), 'report', 'bar', read('samples/report-bar'), gate(data)), 'report', 'bar');
+  data.checklist = done(4).checklist;
+  let frozen;
+  for (let i = 0; i < FAULTS; i++) ({ lib, frozen } = fault(lib, 'report', "RangeError: Invalid count value: -1"));
+  return { data, lib: remember(lib, 'report', frozen, 'RangeError', data, gate(data)) };
+};
+
+test('the brain grows a replacement: it sees code and an error code, never data, and the gate still decides', async () => {
+  const { data, lib } = afterFreeze();
+  const seen = [];
+  const fixed = read('samples/report-bar').replace('3 - done', 'Math.max(0, 3 - done)');
+  const answers = [read('samples/report-bar'), '```js\n' + fixed + '\n```'];
+  const result = await grow(lib, 'report', async (shown) => { seen.push(shown); return answers[seen.length - 1]; }, gate(data));
+  assert.equal(result.tries, 2);
+  assert.equal(seen[0].frozen.code, 'RangeError');
+  assert.equal(seen[1].tried[0].refused, 'RangeError'); // the core, not the brain, remembers what was tried
+  assert.doesNotMatch(JSON.stringify(seen) + prompt(seen[1]), /Việc \d|Bếp/); // nothing from the app's data
+  const grown = result.lib.slots.report.entries.at(-1);
+  assert.deepEqual([grown.name, grown.state], ['bar-ai', 'standby']); // approved, but the owner still chooses
+  assert.equal(lib.slots.report.entries.length, 2); // the library given in was not changed
+  assert.match(String(report(use(result.lib, 'report', 'bar-ai'), data).view()), /4 trên 6/);
+});
+
+test('a brain that keeps failing is switched off by the core until the owner resets it', async () => {
+  const { data, lib } = afterFreeze();
+  let calls = 0;
+  const bad = async () => { calls += 1; return read('samples/broken'); };
+  let result = await quietly(() => grow(lib, 'report', bad, gate(data)));
+  for (let i = 1; i < BREAK; i++) result = await quietly(() => grow(result.lib, 'report', bad, gate(data)));
+  assert.equal(result.lib.brain.off, true);
+  assert.equal(calls, TRIES * BREAK);
+  result = await grow(result.lib, 'report', bad, gate(data));
+  assert.equal(calls, TRIES * BREAK); // off means the brain is not called at all
+  assert.equal(result.lib.slots.report.entries.length, 2);
+  const silent = await grow(reset(result.lib), 'report', async () => { throw new Error('no network'); }, gate(data));
+  assert.match(silent.why, /không trả lời/);
 });

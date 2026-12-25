@@ -1,7 +1,7 @@
 // The living part of the core: a library of blocks for each slot, and the reflex that freezes a broken block.
 // It knows no block by name and never runs block code itself: `check` (the gate) is passed in.
 //
-// lib = { slots: { slot: { entries: [{ name, text, state, why? }], faults, freezes, locked } }, memory: [case], log: [text] }
+// lib = { slots: { slot: { entries: [{ name, text, state, why? }], faults, freezes, locked } }, memory: [case], log: [text], brain?: see brain.js }
 // A case is { slot, from, why, data, state }: the data on which block `from` failed. state is 'kept' or 'retired'.
 // state is 'active' (fills the slot), 'standby' (approved, the way back) or 'frozen' (failed while running, kept as evidence).
 
@@ -19,7 +19,7 @@ const entryOf = (s, name) => {
   if (!entry) throw new Error(`Không có khối "${name}".`);
   return entry;
 };
-const say = (lib, text) => { lib.log = [text, ...lib.log].slice(0, 30); };
+export const say = (lib, text) => { lib.log = [text, ...lib.log].slice(0, 30); };
 
 export const empty = (slots) => ({ slots: Object.fromEntries(slots.map((slot) => [slot, { entries: [], faults: 0, freezes: 0, locked: false }])), memory: [], log: [] });
 

@@ -2,6 +2,8 @@
 name: deliver-story-v2
 description: Experimental second version of story delivery, for apps built as a small core with replaceable blocks (the "living core" design in research/living-core). Delivers one story by growing a new block for a named slot, passing it through the gate, and switching to it with the old block kept as the way back; a broken block is frozen and replaced, never patched in place. Started only by the user with /deliver-story-v2 <story>, never on Claude's own initiative. Not for projects that have no core and do not want one, and not for a change to the core itself beyond the first setup; use /deliver-story for those.
 argument-hint: "<story id, story file or rough idea> [setup] [extra notes]"
+# Only the user can start it, by typing the command: Claude can never choose v2 over deliver-story by itself.
+disable-model-invocation: true
 ---
 
 # Deliver a story as a block (v2, experimental)

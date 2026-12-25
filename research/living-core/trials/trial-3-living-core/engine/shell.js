@@ -1,4 +1,5 @@
 // The browser side: keeps the library and the data in storage, compiles blocks, draws pages, and calls the reflex when a block fails.
+import { grow, prompt, reset } from './brain.js';
 import { admit, empty, fault, forget, healthy, remember, texts, thaw, use } from './core.js';
 import { html, start, tryOut } from './engine.js';
 
@@ -48,11 +49,12 @@ const gate = (candidate, data = state.data) => tryOut(candidate, compile, data, 
 const textOnly = (form) => Object.fromEntries([...form.entries()].filter(([, value]) => typeof value === 'string'));
 
 let app;
+let sample = null; // the page's way to ask an AI model; null when this view has none
 let message = '';
 let faults = [];
 const boot = () => {
   app = start(texts(state.lib), compile, storeFor, {
-    fault: (slot, err) => faults.push([slot, err.message]),
+    fault: (slot, err) => faults.push([slot, `${err.name}: ${err.message}`]),
     signal: (name, payload) => save({ ...state, seen: { ...state.seen, signals: { ...state.seen.signals, [name]: structuredClone(payload) } } }),
     action: (name, form) => save({ ...state, seen: { ...state.seen, actions: { ...state.seen.actions, [name]: textOnly(form) } } }),
   });
@@ -72,6 +74,14 @@ const manage = {
   use(form) { change(use(state.lib, String(form.get('slot')), String(form.get('name')))); },
   thaw(form) { change(thaw(state.lib, String(form.get('slot')), String(form.get('name')))); },
   forget(form) { change(forget(state.lib, Number(form.get('index')))); },
+  async grow(form) {
+    if (!sample) throw new Error('Lần xem này không có não AI.');
+    $('status').textContent = 'Não đang mọc một khối mới. Việc này có thể mất một phút…';
+    const result = await grow(state.lib, String(form.get('slot')), async (shown) => (await sample(prompt(shown), { cache: false })).text, gate);
+    change(result.lib);
+    message = state.lib.log[0];
+  },
+  reset() { change(reset(state.lib)); },
 };
 const act = (name, slot, entry, label) => html`<form data-do="manage.${name}"><input type="hidden" name="slot" value="${slot}">
   <input type="hidden" name="name" value="${entry.name}"><button id="${name}-${slot}-${entry.name}">${label}</button></form>`;
@@ -80,10 +90,14 @@ const page = {
   title: 'Lõi',
   view: () => html`<h1>Lõi và thư viện khối</h1>
     <p>Mỗi khe giữ nhiều khối đã qua cổng. Một khối lỗi 3 lần liền thì lõi đóng băng nó và chuyển sang khối dự phòng, không cần ai bấm.</p>
+    <p class="brain"><b>Não AI:</b> ${!sample ? 'không có ở lần xem này.' : state.lib.brain?.off ? 'đang tắt vì cổng từ chối nhiều lượt liền.' : 'sẵn sàng.'}
+      Đã gọi ${String(state.lib.brain?.calls ?? 0)} lần. Não chỉ nhận mã của khối và loại lỗi, không nhận dữ liệu của bạn. Khối nó viết phải qua cổng, rồi chờ bạn bấm Dùng.
+      ${state.lib.brain?.off && html`<form data-do="manage.reset"><button id="brain-reset">Bật lại não</button></form>`}</p>
     <div class="library">${Object.entries(state.lib.slots).map(([slot, s]) => html`<section><h2>Khe ${slot}${s.locked ? html` <em>đang chờ chủ</em>` : ''}</h2>
       <ul>${s.entries.map((e) => html`<li class="${e.state}"><b>${e.name}</b><span>${STATES[e.state]}</span>
         ${e.state === 'standby' && act('use', slot, e, 'Dùng')}${e.state === 'frozen' && act('thaw', slot, e, 'Rã đông')}
-        ${e.why && html`<small>${e.why}</small>`}</li>`)}</ul></section>`)}</div>
+        ${e.why && html`<small>${e.why}</small>`}</li>`)}</ul>
+      ${sample && !state.lib.brain?.off && s.entries.some((e) => e.state === 'frozen') && html`<form data-do="manage.grow"><input type="hidden" name="slot" value="${slot}"><button id="grow-${slot}">Nhờ não mọc khối thay</button></form>`}</section>`)}</div>
     <h2>Thêm khối vào thư viện</h2>
     <p class="samples">${SAMPLES.map((s) => html`<button type="button" id="sample-${s.file}" data-sample="${s.file}" data-slot="${s.slot}" data-name="${s.name}">${s.label}</button>`)}</p>
     <form class="ingest" data-do="manage.admit"><label>Khe<select id="block-slot" name="slot">${SLOTS.map((slot) => html`<option${slot === 'report' ? html` selected` : ''}>${slot}</option>`)}</select></label>
@@ -105,7 +119,7 @@ function view(slug) {
       body = current.view();
     } catch (err) {
       if (!current.id) throw err;
-      faults.push([current.id, err.message]);
+      faults.push([current.id, `${err.name}: ${err.message}`]);
     }
     if (!faults.length) {
       if (current.id && state.lib.slots[current.id].faults) save({ ...state, lib: healthy(state.lib, current.id) });
@@ -137,7 +151,7 @@ document.addEventListener('submit', async (e) => {
   message = '';
   try {
     const [owner, name] = e.target.dataset.do.split('.');
-    if (owner === 'manage' && Object.hasOwn(manage, name)) manage[name](new FormData(e.target));
+    if (owner === 'manage' && Object.hasOwn(manage, name)) await manage[name](new FormData(e.target));
     else await app.run(e.target.dataset.do, new FormData(e.target));
     keep = Object.fromEntries(Object.entries(drafts()).filter(([id]) => !e.target.contains($(id))));
   } catch (err) {
@@ -170,6 +184,8 @@ async function open(kept) {
   }
   boot();
   draw(kept ?? {});
+  // The answer comes later, or never: the page works without a brain and shows the button once there is one.
+  window.claude?.use?.('sample').then((s) => { sample = s; if (s) draw(); }, () => {});
 }
 const hot = window.claude?.hot;
 hot?.snapshot?.(drafts);

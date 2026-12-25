@@ -40,6 +40,8 @@ textarea{font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;width:100%;padding
 .library{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
 .library section{border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:12px;padding:12px 16px}
 .library h2{margin:0 0 8px;font-size:1rem}
+.library section>form{margin-top:10px}
+.brain form{display:inline}
 .library em{font-style:normal;font-weight:400;color:#b3261e}
 .library ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .library li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}

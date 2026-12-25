@@ -7,6 +7,8 @@ All notable changes to this repo. Versions follow `version` in `plugins/*/.claud
 - New experimental skill `dev-workflow:deliver-story-v2`: delivers a story in an app built as a small core with replaceable blocks. The story becomes a new block for a named slot, passes the gate, and is switched in with the old block kept as the way back; a broken block is frozen and replaced, not patched. Rules in `skills/deliver-story-v2/references/living-core.md`. Each run adds a row to `living-core-log.md` so stories can be compared. `deliver-story` is unchanged.
 - New folder `research/living-core/`: the draft paper behind v2, four research reports and the source of three trial apps.
 - The guard that blocks pushes to `main`/`master` also applies after `deliver-story-v2` has run.
+- `deliver-story-v2` has `disable-model-invocation: true`: only the typed command starts it, so a request to deliver a story can only ever start `deliver-story`.
+- Trial 3 in `research/living-core/` has an AI sub-core behind a brain slot: asked by the core, it grows a replacement for a frozen block; the gate decides and the owner chooses.
 
 ## 0.32.0 – 2026-12-24
 

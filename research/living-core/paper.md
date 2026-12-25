@@ -8,7 +8,7 @@ This draft proposes a way to build software now that AI has made code cheap to w
 
 The core adapts to its environment mostly by choosing among blocks it already has, and only rarely by growing a new one. Fast fixed **reflexes** handle failure: a block that keeps failing is frozen, not deleted, and a standby block takes its slot. A **memory** keeps the data that broke a block, so the same bug cannot enter the library again. An **AI sub-core** inside the main core chooses blocks, and writes a new block or adapter only when none fits. It is not a layer that every request passes through, and the gate decides what is accepted.
 
-Three small trials show that the mechanical half works. Blocks can be removed, swapped, loaded as text and rolled back. In the third trial the core froze a failing block and switched to a standby with no person involved, a memory gate refused a repeated bug, and a rule across two blocks lived in one block of its own. The AI sub-core is not built, and neither are tests for each slot or a way to notice a wrong result that does not crash. Nothing yet shows that this design beats a plainly organised app.
+Three small trials show that the mechanical half works. Blocks can be removed, swapped, loaded as text and rolled back. In the third trial the core froze a failing block and switched to a standby with no person involved, a memory gate refused a repeated bug, and a rule across two blocks lived in one block of its own. The AI sub-core exists only as a first step: asked by the core, it can grow a replacement for a frozen block, and this was tried with a stand-in brain, not a real AI model. It does not yet choose blocks by itself. Tests for each slot and a way to notice a wrong result that does not crash are not built. Nothing yet shows that this design beats a plainly organised app.
 
 ## The problem
 
@@ -315,12 +315,13 @@ Trial 3 added four things.
 - **A memory gate.** When the core freezes a block, it proposes the data that broke the block as a remembered case. The case is kept only if the frozen block fails on that data again and another approved block passes on it; otherwise the cause may be the data and the lesson would be wrong. Every new block for that slot must pass the kept cases. The same buggy block, submitted under a new name, was refused by a remembered case on data where its bug did not show and the ordinary gate alone would have let it in. A case is retired when the running block also fails on it, and the owner can delete any case.
 - **Signals, questions and a rules slot.** These are described under “How blocks communicate”. The rule that forced a core change in trial 1 is now one block.
 - **A gate that tests rules and signals.** The gate asks a new rule about every action, and replays real signals and actions to a new block on a copy of the data.
+- **An AI sub-core behind a brain slot.** When a slot has a frozen block, the owner can ask the brain to grow a replacement. The core calls the brain and hands it a report: the frozen block’s code, the type of error as a code from a fixed list, the blocks of that slot that work, and what the gate already refused. No app data is in the report. The brain’s answer is only a candidate: it passes the gate and the remembered cases, enters the library as standby, and the owner chooses whether to use it. The brain gets three tries per request; after two failed requests in a row the core switches it off until the owner turns it back on. With a stand-in brain that gave a bad answer first and a good one second, the core refused the first and accepted the second. A real AI model has not been tried yet, and the brain does not yet choose among blocks by itself.
 
-Thirteen automatic tests cover the core, the channels and the gate, and a scripted run in a browser passed on a local copy.
+Fifteen automatic tests cover the core, the channels, the gate and the brain slot, and a scripted run in a browser passed on a local copy.
 
 Limits of all three trials: one author, one browser, no login, no server and no shared database. Blocks run with the page’s full rights. The core notices a block that fails and not one that gives a wrong result. The stored data was not changed by a switch, but a block that writes wrong data is not tested.
 
-Not built yet: tests that belong to each slot, adapters, the AI sub-core, growing a new block, and vital signs beyond a failure.
+Not built yet: tests that belong to each slot, adapters, a brain that chooses among blocks by itself, tests for a brain (replay, hidden tests, bait), and vital signs beyond a failure.
 
 ## Related work
 
