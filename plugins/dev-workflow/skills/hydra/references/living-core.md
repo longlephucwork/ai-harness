@@ -1,4 +1,4 @@
-# Hydra, a Living Core architecture: rules for grow-block
+# Hydra, a Living Core architecture: rules for hydra
 
 Source: `research/living-core/paper.md` in the ai-harness repo. These rules are the part of that design the three trials have exercised. Parts that are designed but not built (the AI sub-core that chooses blocks by itself) are left out on purpose.
 

@@ -78,7 +78,7 @@ cases = [
     (DL, "Bash", {"command": "gh pr merge 12 --squash && git pull --ff-only"}, 0),
     (DL, "Bash", {"command": "git push origin story/main-menu"}, 0),
     ([skill_call("dev-workflow:deliver-story")], "Bash", {"command": "git push origin master"}, 2),
-    ([typed("dev-workflow:grow-block")], "Bash", {"command": "git push origin master"}, 2),
+    ([typed("dev-workflow:hydra")], "Bash", {"command": "git push origin master"}, 2),
     ([said("push it")], "Bash", {"command": "git push origin main"}, 0),  # other sessions untouched
 ]
 fails = [(i, c[1], c[2]) for i, c in enumerate(cases) if run(c[0], c[1], c[2]) != c[3]]

@@ -2,7 +2,7 @@
 
 Research in progress, December 2026. The name comes from a tiny freshwater animal with a central body and a ring of arms, which regrows any part it loses. It asks how to build software now that AI has made code cheap to write: a small, stable **core** runs features stored as data (**blocks**), each in a named **slot**, behind a **gate** that tries every new block on a copy of the data.
 
-The experimental skill `dev-workflow:grow-block` in this repo delivers stories this way.
+The experimental skill `dev-workflow:hydra` in this repo delivers stories this way.
 
 This is a design draft with three small trials. Nothing here shows yet that the design beats a plainly organised app.
 
