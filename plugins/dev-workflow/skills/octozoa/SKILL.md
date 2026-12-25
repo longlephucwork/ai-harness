@@ -59,7 +59,7 @@ Do not invent a setup silently. Steps 1 and 2 need no notes, so a run that stops
 
 ## First setup
 
-When the project has no core, propose the smallest one for its stack and build it only on the human's yes: a place for blocks, one slot with its tests for one real feature, a slot list, and a gate command. Move no other feature; each later story moves or adds one. `evals/files/living-core-app/` in this skill's folder (trial 3 of the research at https://github.com/longlephucwork/octozoa) is a working example in browser JavaScript; copy the ideas, not the code, unless the stack matches. Write where everything is under `## Living core` in the config.
+When the project has no core, propose the smallest one for its stack and build it only on the human's yes: a place for blocks, one slot with its tests for one real feature, a slot list, and a gate command. Move no other feature; each later story moves or adds one. `evals/files/living-core-app/` in this skill's folder (trial 3 of the research at https://github.com/lpllabs/octozoa) is a working example in browser JavaScript; copy the ideas, not the code, unless the stack matches. Write where everything is under `## Living core` in the config.
 
 ## Stop and tell the human when
 
