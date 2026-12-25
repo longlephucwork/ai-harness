@@ -18,7 +18,7 @@ BUILD_TEST = (r"\b(?:npm|pnpm|yarn|bun)\s+(?:run|test|build|install|ci|add)\b|\b
 # shortcut: only an explicit main/master refspec is caught, not a bare `git push` while on main; add a branch lookup if that slips through.
 PUSH_DEFAULT = r"\bgit\s+(?:-C\s+\S+\s+)?push\b[^;&|\n]*?(?:\s|:)(?:main|master)(?=$|[\s;&|])"
 AUTO_MERGE = r"\bgh\s+pr\s+merge\b[^;&|\n]*--auto\b"
-DELIVER = re.compile(r'"skill":\s*"(?:[\w-]+:)?deliver-story(?:-v2)?"|<command-name>/?(?:[\w-]+:)?deliver-story(?:-v2)?</command-name>')
+DELIVER = re.compile(r'"skill":\s*"(?:[\w-]+:)?(?:deliver-story|grow-block)"|<command-name>/?(?:[\w-]+:)?(?:deliver-story|grow-block)</command-name>')
 CMD = re.compile(r"<command-name>/?(?:[\w-]+:)?([\w-]+)</command-name>")
 
 

@@ -1,14 +1,14 @@
 ---
-name: deliver-story-v2
-description: Experimental second version of story delivery, for apps built as a small core with replaceable blocks (the "living core" design in research/living-core). Delivers one story by growing a new block for a named slot, passing it through the gate, and switching to it with the old block kept as the way back; a broken block is frozen and replaced, never patched in place. Started only by the user with /deliver-story-v2 <story>, never on Claude's own initiative. Not for projects that have no core and do not want one, and not for a change to the core itself beyond the first setup; use /deliver-story for those.
+name: grow-block
+description: Experimental story delivery for apps built in the Living Core architecture, a small core with replaceable blocks (research/living-core). Delivers one story by growing a new block for a named slot, passing it through the gate, and switching to it with the old block kept as the way back; a broken block is frozen and replaced, never patched in place. Started only by the user with /grow-block <story>, never on Claude's own initiative. Not for projects that have no core and do not want one, and not for a change to the core itself beyond the first setup; use /deliver-story for those.
 argument-hint: "<story id, story file or rough idea> [setup] [extra notes]"
-# Only the user can start it, by typing the command: Claude can never choose v2 over deliver-story by itself.
+# Only the user can start it, by typing the command: Claude can never choose it over deliver-story by itself.
 disable-model-invocation: true
 ---
 
-# Deliver a story as a block (v2, experimental)
+# Grow a block: deliver a story in a Living Core app (experimental)
 
-You deliver one story in an app that is a **core with blocks**: the core is small and stable, each feature is a block that fills a named slot, and every new block passes a gate before it may run. This is an experiment. No study shows yet that it beats a plainly organised app, so every run ends with numbers that let the human compare (step 8).
+You deliver one story in an app built in the **Living Core** architecture: the core is small and stable, each feature is a block that fills a named slot, and every new block passes a gate before it may run. This is an experiment. No study shows yet that it beats a plainly organised app, so every run ends with numbers that let the human compare (step 8).
 
 One session plays every role in turn. `V1` below is `${CLAUDE_PLUGIN_ROOT}/skills/deliver-story`; this skill reuses its rules instead of repeating them.
 

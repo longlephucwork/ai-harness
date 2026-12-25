@@ -1,6 +1,8 @@
-# A living core with replaceable blocks
+# The Living Core architecture: a living core with replaceable blocks
 
 Research in progress, December 2026. It asks how to build software now that AI has made code cheap to write: a small, stable **core** runs features stored as data (**blocks**), each in a named **slot**, behind a **gate** that tries every new block on a copy of the data.
+
+The experimental skill `dev-workflow:grow-block` in this repo delivers stories this way.
 
 This is a design draft with three small trials. Nothing here shows yet that the design beats a plainly organised app.
 
