@@ -13,7 +13,7 @@ from pathlib import Path
 CATALOGUE = Path(__file__).resolve().parent.parent / "references" / "standards.md"
 STATUSES = {"pass", "gap", "waived", "n/a", "unknown"}
 SEVERITIES = {"High", "Medium", "Low"}
-HEAD = "| ID | Criterion | Severity | Source | Status | Evidence or reason |\n|---|---|---|---|---|---|"
+HEAD = "| ID | Criterion | Severity | Severity from | Source | Status | Evidence or reason |\n|---|---|---|---|---|---|---|"
 
 
 def rows(text, prefix):
@@ -21,8 +21,8 @@ def rows(text, prefix):
 
 
 def catalogue(areas=()):
-    """ID -> [criterion, severity, source], in catalogue order."""
-    out = {r[0]: [r[1], r[2], r[4]] for r in rows(CATALOGUE.read_text(encoding="utf-8"), "| STD-")}
+    """ID -> [criterion, severity, severity from, source], in catalogue order."""
+    out = {r[0]: [r[1], r[2], r[3], r[5]] for r in rows(CATALOGUE.read_text(encoding="utf-8"), "| STD-")}
     unknown = set(areas) - {i.split("-")[1] for i in out}
     if unknown:
         sys.exit(f"unknown area: {', '.join(sorted(unknown))}")
@@ -62,21 +62,21 @@ def check(text, areas=(), waivers=""):
     for r in rows(text, "| STD-"):
         i = r[0]
         seen.append(i)
-        if len(r) != 6:
-            fails.append(f"{i}: needs 6 cells, has {len(r)} (no | inside a cell)")
+        if len(r) != 7:
+            fails.append(f"{i}: needs 7 cells, has {len(r)} (no | inside a cell)")
         elif i not in want:
             fails.append(f"{i}: not in the catalogue for this scope")
         else:
-            if r[1:4] != want[i]:
+            if r[1:5] != want[i]:
                 fails.append(f"{i}: criterion, severity or source differs from the catalogue (severity must be {want[i][1]})")
-            if r[4] not in STATUSES:
-                fails.append(f"{i}: status {r[4]!r} is not one of {', '.join(sorted(STATUSES))}")
-            elif r[4] == "waived" and not any(re.search(rf"\b{w}\b", r[5]) for w in waived.get(i, [])):
+            if r[5] not in STATUSES:
+                fails.append(f"{i}: status {r[5]!r} is not one of {', '.join(sorted(STATUSES))}")
+            elif r[5] == "waived" and not any(re.search(rf"\b{w}\b", r[6]) for w in waived.get(i, [])):
                 fails.append(f"{i}: waived needs the ID of an approved, unexpired waiver for this criterion")
-            elif r[4] in ("pass", "gap", "waived") and not re.search(r"\S+:\d+|`[^`]+`", r[5]):
-                fails.append(f"{i}: {r[4]} needs file:line or the `command` that shows it")
-            elif not r[5]:
-                fails.append(f"{i}: {r[4]} needs a reason")
+            elif r[5] in ("pass", "gap", "waived") and not re.search(r"\S+:\d+|`[^`]+`", r[6]):
+                fails.append(f"{i}: {r[5]} needs file:line or the `command` that shows it")
+            elif not r[6]:
+                fails.append(f"{i}: {r[5]} needs a reason")
     fails += [f"{i}: missing" for i in want if i not in seen]
     fails += [f"{i}: listed {seen.count(i)} times" for i in dict.fromkeys(seen) if seen.count(i) > 1]
     for r in rows(text, "| R-"):  # part B: ID, finding, severity, source, evidence, recommendation

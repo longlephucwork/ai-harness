@@ -7,9 +7,9 @@ from check_review import CATALOGUE, SEVERITIES, active_waivers, catalogue, check
 cat = catalogue()
 assert len(cat) == len(rows(CATALOGUE.read_text(encoding="utf-8"), "| STD-")), "duplicate ID"
 assert f"\n{len(cat)} criteria" in CATALOGUE.read_text(encoding="utf-8")
-assert all(v[1] in SEVERITIES and "](https://" in v[2] for v in cat.values())
+assert all(v[1] in SEVERITIES and "](https://" in v[3] for v in cat.values())
 aps = (CATALOGUE.parent / "anti-patterns.md").read_text(encoding="utf-8")
-signs = {s for r in rows(CATALOGUE.read_text(encoding="utf-8"), "| STD-") for s in re.findall(r"AP-[A-Z]+-\d+", r[3])}
+signs = {s for r in rows(CATALOGUE.read_text(encoding="utf-8"), "| STD-") for s in re.findall(r"AP-[A-Z]+-\d+", r[4])}
 assert signs == {r[0] for r in rows(aps, "| AP-")} - {"AP-ST-12"}, "every anti-pattern needs a criterion"
 
 good = new().replace(" |  |  |", " | pass | src/a.ts:1 |")
@@ -27,7 +27,7 @@ assert check(good + "\n| R-1 | x | High | [d](https://e.org) | a.ts:1 | fix |") 
 assert check(good + "\n| R-1 | x | High | from memory | a.ts:1 | fix |")
 
 W = '| W-1 | STD-SEC-6 | `a.ts` | slow server | Lee: "fine for now" | 2026-01-31 | none |'
-one = good.replace(cat["STD-SEC-6"][2] + " | pass | src/a.ts:1", cat["STD-SEC-6"][2] + " | waived | W-1, src/a.ts:1")
+one = good.replace(cat["STD-SEC-6"][3] + " | pass | src/a.ts:1", cat["STD-SEC-6"][3] + " | waived | W-1, src/a.ts:1")
 assert one != good and check(one, waivers=W) == []
 assert "waiver" in check(one)[0]  # no waiver file
 assert check(one, waivers=W.replace("none", "2020-01-01"))  # expired

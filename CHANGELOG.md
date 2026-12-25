@@ -5,6 +5,7 @@ All notable changes to this repo. Versions follow `version` in `plugins/*/.claud
 ## 0.34.0 – 2026-12-25
 
 - `check-architecture` now has a fixed part and a research part (about 60% and 40% of the effort). The fixed part walks 95 criteria in the new `deliver-story/references/standards.md`, each with a fixed severity and a link to the exact published page (OWASP ASVS 5.0, API Top 10 2023 and Top 10 2025, twelve-factor, Google AIP, Zalando REST, Microsoft architecture guides, AWS Well-Architected, Google SRE, PostgreSQL, GitLab, OpenSSF Scorecard, SLSA, Kubernetes, WCAG 2.2). The research part covers what the list does not, is labelled as research and never changes the fixed part.
+- Severities come from the publishers' own ratings (AWS risk level, OpenSSF risk, OWASP impact, ASVS and WCAG level, MUST/SHOULD), with a link to the deciding page: 74 of 95. The other 21 say that no publisher rates them.
 - New script `check_review.py`: prints the criteria table and fails a report with a missing row, a changed severity or source, or a status without evidence.
 - Every row of the anti-pattern catalogue has a criterion, so it now has a fixed severity and a published reference too (except AP-ST-12, our own optional rule).
 - The references carry a check date and an expiry (three months); a review after that date says so and re-checks the pages first.
