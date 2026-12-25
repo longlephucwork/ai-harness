@@ -1,14 +1,14 @@
-# A living core with replaceable blocks
+# Living Core: a small core with replaceable blocks
 
 Draft · 25 December 2026
 
 ## Summary
 
-This draft proposes a way to build software now that AI has made code cheap to write. A small, stable **core** runs features that are stored as data, called **blocks**. Each block fills a named **slot**. The core keeps a **library** of approved blocks for each slot, and the app at any moment is a list of which block fills which slot. A **gate** tries every new block on a copy of the data and refuses the ones that fail. Blocks never talk to each other directly: they send **signals**, ask questions and obey rules through the core.
+This draft proposes the **Living Core** architecture, a way to build software now that AI has made code cheap to write. A small, stable **core** runs features that are stored as data, called **blocks**. Each block fills a named **slot**. The core keeps a **library** of approved blocks for each slot, and the app at any moment is a list of which block fills which slot. A **gate** tries every new block on a copy of the data and refuses the ones that fail. Blocks never talk to each other directly: they send **signals**, ask questions and obey rules through the core.
 
 The core adapts to its environment mostly by choosing among blocks it already has, and only rarely by growing a new one. Fast fixed **reflexes** handle failure: a block that keeps failing is frozen, not deleted, and a standby block takes its slot. A **memory** keeps the data that broke a block, so the same bug cannot enter the library again. An **AI sub-core** inside the main core chooses blocks, and writes a new block or adapter only when none fits. It is not a layer that every request passes through, and the gate decides what is accepted.
 
-Three small trials show that the mechanical half works. Blocks can be removed, swapped, loaded as text and rolled back. In the third trial the core froze a failing block and switched to a standby with no person involved, a memory gate refused a repeated bug, and a rule across two blocks lived in one block of its own. The AI sub-core exists only as a first step: asked by the core, it can grow a replacement for a frozen block, and this was tried with a stand-in brain, not a real AI model. It does not yet choose blocks by itself. Tests for each slot and a way to notice a wrong result that does not crash are not built. Nothing yet shows that this design beats a plainly organised app.
+Three small trials show that the mechanical half works. Blocks can be removed, swapped, loaded as text and rolled back. In the third trial the core froze a failing block and switched to a standby with no person involved, a memory gate refused a repeated bug, and a rule across two blocks lived in one block of its own. The AI sub-core exists only as a first step: asked by the core, it can grow a replacement for a frozen block, and this was tried with a stand-in brain, not a real AI model. It does not yet choose blocks by itself. Tests for each slot and a way to notice a wrong result that does not crash are not built. Nothing yet shows that Living Core beats a plainly organised app.
 
 ## The problem
 
