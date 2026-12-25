@@ -17,8 +17,8 @@ Type: D = visible in the changed lines. C = changed lines plus one project fact.
 - Architect, design: in design.md write one line per triggered ID: `AP-id: avoided by <how>` or `n/a <why>`. J rows are yours.
 - Coder: never write a D or C row, even when the design is silent. If the design requires one, log a QUESTION. In step 5b log `AP-id: clean | fixed` for each triggered ID.
 - Review (plan and diff): a finding is `AP-id` + `file:line` that shows it + rating + fix. A line number is the line in the file on the story branch, never a line of the diff output; this holds for "clean" notes too. Re-open the cited lines before logging; drop any finding they don't show. Report only what this change adds or touches; older cases go to the backlog.
-- Rating: High = can lose or corrupt data, expose data, or take the service down. Medium = degrades under load or failure. Low = maintainability only.
-- Exception: an ADR the human approves. IDs are never renumbered.
+- Rating and reference: never rate a row yourself. `standards.md` lists every row (column "Signs") with a fixed severity and the published page: use those of the criterion the code fails. AP-ST-12 has none: Low.
+- Exception: an ADR or a waiver (`<tasks_dir>/architecture-waivers.md`) the human approves. IDs are never renumbered.
 
 ## TX: transactions and consistency
 

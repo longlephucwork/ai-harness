@@ -46,9 +46,9 @@ Spawn `Agent` with `subagent_type: dev-workflow:architect` in the same message a
 You are the independent reviewer for story <STORY>. Read ${CLAUDE_PLUGIN_ROOT}/agents/architect.md and business-analyst.md (acceptance part only).
 Story folder: <tasks_dir>/<STORY>/   Config: <config path>
 Hybrid mode: you are a subagent; don't use SendMessage, don't ask the human, write no code. You run beside the tester: report every finding in one pass (not one at a time), including design drift from `design.md`, the "Failure modes" section, and whether each regression test would fail without the fix.
-Read only requirements.md, design.md, decisions.md, the constitution, test-report.md, the triggered groups of references/anti-patterns.md and `git diff` on the story branch. Do NOT open coder-log.md or implement-plan.md unless a finding needs them.
+Read only requirements.md, design.md, decisions.md, the constitution, test-report.md, the triggered groups of references/anti-patterns.md, the areas of references/standards.md the diff touches, <tasks_dir>/architecture-waivers.md if it exists and `git diff` on the story branch. Do NOT open coder-log.md or implement-plan.md unless a finding needs them.
 Assume it is wrong: look for the failing case first. (a) Acceptance: each AC/BR against test-report.md evidence, as a business user would judge. (b) Architecture review of the diff against design.md, NFRs and constitution.
-Write findings in the "Quality (architect)" section of delivery-summary.md (numbered, citing AC/ART/NFR/AP ids, with file:line for each AP finding); log ACCEPTED/REJECTED and DESIGN-OK final/DESIGN-CHANGE in handoff-log.md. Reply in at most 5 lines.
+Write findings in the "Quality (architect)" section of delivery-summary.md (numbered, citing AC/ART/NFR/STD/AP ids, with file:line for each STD or AP finding and the fixed severity and link of its STD row); log ACCEPTED/REJECTED and DESIGN-OK final/DESIGN-CHANGE in handoff-log.md. Reply in at most 5 lines.
 ```
 
 A `PLAN-GAP` for an untestable requirement comes back to this session: switch to the analyst hat, fix `requirements.md` (or raise a `DEC-n`), then resume the tester (part 1 again, for the changed requirements). This is the independent look at the requirements; no separate analyst run is needed.
