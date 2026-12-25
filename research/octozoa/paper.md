@@ -8,7 +8,7 @@ This draft proposes **Octozoa**, a **Living Core** architecture: a way to build 
 
 The core adapts to its environment mostly by choosing among blocks it already has, and only rarely by growing a new one. Fast fixed **reflexes** handle failure: a block that keeps failing is frozen, not deleted, and a standby block takes its slot. A **memory** keeps the data that broke a block, so the same bug cannot enter the library again. An **AI sub-core** inside the main core chooses blocks, and writes a new block or adapter only when none fits. It is not a layer that every request passes through, and the gate decides what is accepted.
 
-Three small trials show that the mechanical half works. Blocks can be removed, swapped, loaded as text and rolled back. In the third trial the core froze a failing block and switched to a standby with no person involved, a memory gate refused a repeated bug, and a rule across two blocks lived in one block of its own. The AI sub-core exists only as a first step: asked by the core, it can grow a replacement for a frozen block, and two real AI models each did so for one easy bug. It does not yet choose blocks by itself. One slot, the report, has its own tests, which refuse a block that shows a wrong result without crashing; the other slots have none. A block can also carry tests of its own, which a replacement grown for it must keep. Nothing yet shows that Octozoa beats a plainly organised app.
+Three small trials show that the mechanical half works. Blocks can be removed, swapped, loaded as text and rolled back. In the third trial the core froze a failing block and switched to a standby with no person involved, a memory gate refused a repeated bug, and a rule across two blocks lived in one block of its own. The AI sub-core exists only as a first step: asked by the core, it can grow a replacement for a frozen block, and two real AI models each did so for one easy bug. It does not yet choose blocks by itself. One slot, the report, has its own tests, which refuse a block that shows a wrong result without crashing; the other slots have none. A block can also carry tests of its own, which a replacement grown for it must keep. A second app, an expense tracker, was then built on the same core with almost no change to it; there the brain can also write a new feature from the owner’s request, and the app keeps what it is taught as data. Nothing yet shows that Octozoa beats a plainly organised app.
 
 ## The problem
 
@@ -346,7 +346,7 @@ Scaling up looks like the more valuable direction, because large systems are whe
 
 ## The brain: delivery, size and learning
 
-This section is reasoning. None of it has been tested.
+This section is reasoning. Little of it has been tested: only the taught notes and the lessons were built, in the expense tracker described under “What was tested”.
 
 ### The model is not in the package
 
@@ -430,6 +430,22 @@ Seventeen automatic tests cover the core, the channels, the gate, the brain slot
 Limits of all three trials: one author, one browser, no login, no server and no shared database. Blocks run with the page’s full rights. The core notices a block that fails and not one that gives a wrong result. The stored data was not changed by a switch, but a block that writes wrong data is not tested.
 
 Not built yet: slot tests for the slots other than the report, adapters, a brain that chooses among blocks by itself, tests for a brain (replay, hidden tests, bait), and vital signs beyond a failure.
+
+### A second app: an expense tracker
+
+The three trials are one app, a handover checklist. To see whether the core carries over, a second, usable app was built on it: a personal expense tracker, in Vietnamese, kept in a separate private repository. It records and deletes expenses, shows the month’s total by kind, holds a monthly budget, and exports CSV.
+
+**The core moved almost unchanged.** The file that holds the library, freezing and the memory gate is identical to trial 3’s. The engine and the brain each needed one changed line. The list of slots and the slot tests were rewritten, as expected, because they describe the app. Every feature was written as a block: entries, summary, budget and export, with an empty rules slot and three spare slots.
+
+**The brain writes a new feature from a request.** The owner writes a wish in plain words. The brain is shown the wish and the code of the running blocks, and no app data. Its block must pass the gate and must bring at least one test of its own; it then waits as standby, even in an empty slot, until the owner uses it. Two real AI models were given one wish, a page of spending by week with the highest week marked. The larger model’s block was accepted on the first try and its totals were right on sample data. The smaller model’s block was refused because it failed its own test; it was not given its second and third tries.
+
+**The brain adapts an existing page.** A wish aimed at a filled slot is shown the current block and told to keep what it does. The result must pass the slot tests and the old block’s own tests. In the test, a version that dropped the bars from a bar summary was refused.
+
+**The app learns, and the learning is data.** Three memories are kept by the app, where the owner can read and remove them: notes the owner teaches in words, which go to the brain with every later request; lessons, which are accepted wishes with their blocks, of which the closest are shown for a new wish; and the reason for each refusal, which the brain gets before its next try. The model itself does not change.
+
+**On a phone.** The app is a web page sized for a phone. A scripted run at iPhone size with touch passes, using a stand-in for the AI.
+
+Five automatic tests cover this app, with two scripted browser runs. The limits are large. A test written by the same AI that wrote the block proves less than a test a person wrote, so reading the test names before using a block is the real check. Only a feature with a page can be requested, not a rule alone. The app was not run on a real iPhone or in Safari, the AI connection inside the hosted page was not tried, and nobody has used the app over many days. Research on the web is not built. The core here is a copy of trial 3’s, so the two copies will drift apart unless the core becomes a shared package. The app was built directly, not through the octozoa skill, so it does not test the skill.
 
 ## Related work
 
