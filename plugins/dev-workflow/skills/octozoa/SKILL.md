@@ -1,6 +1,6 @@
 ---
 name: octozoa
-description: Experimental story delivery for apps built in the Living Core architecture, a small core with replaceable blocks (research/living-core). Delivers one story by growing a new block for a named slot, passing it through the gate, and switching to it with the old block kept as the way back; a broken block is frozen and replaced, never patched in place. Started only by the user with /octozoa <story>, never on Claude's own initiative. Not for a bug in the core, a dependency bump or infrastructure work, and not for projects that have no core and do not want one; use /deliver-story for those.
+description: Experimental story delivery for apps built in the Living Core architecture, a small core with replaceable blocks (research/octozoa). Delivers one story by growing a new block for a named slot, passing it through the gate, and switching to it with the old block kept as the way back; a broken block is frozen and replaced, never patched in place. Started only by the user with /octozoa <story>, never on Claude's own initiative. Not for a bug in the core, a dependency bump or infrastructure work, and not for projects that have no core and do not want one; use /deliver-story for those.
 argument-hint: "<story id, story file or rough idea> [setup] [extra notes]"
 # Only the user can start it, by typing the command: Claude can never choose it over deliver-story by itself.
 disable-model-invocation: true
@@ -59,7 +59,7 @@ Do not invent a setup silently. Steps 1 and 2 need no notes, so a run that stops
 
 ## First setup
 
-When the project has no core, propose the smallest one for its stack and build it only on the human's yes: a place for blocks, one slot with its tests for one real feature, a slot list, and a gate command. Move no other feature; each later story moves or adds one. `research/living-core/trials/trial-3-living-core/` in the ai-harness repo is a working example in browser JavaScript; copy the ideas, not the code, unless the stack matches. Write where everything is under `## Living core` in the config.
+When the project has no core, propose the smallest one for its stack and build it only on the human's yes: a place for blocks, one slot with its tests for one real feature, a slot list, and a gate command. Move no other feature; each later story moves or adds one. `research/octozoa/trials/trial-3-living-core/` in the ai-harness repo is a working example in browser JavaScript; copy the ideas, not the code, unless the stack matches. Write where everything is under `## Living core` in the config.
 
 ## Stop and tell the human when
 
