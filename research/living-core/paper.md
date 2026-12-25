@@ -1,4 +1,4 @@
-# Octozoa: a Living Core architecture
+# A living core with replaceable blocks
 
 Draft · 25 December 2026
 
@@ -99,6 +99,25 @@ The core is not alive. It copies the functions that keep a living cell stable wh
 
 Blocks follow the model of a real virus: a small package of instructions that does nothing alone and must fit a receptor. So the block adapts to the slot. The core does not reshape itself for a block.
 
+### Why the name Octozoa
+
+The name joins two animals, because no single one has all the parts of the design.
+
+| Part of the design | Octopus | Bryozoa (tiny colony animals) |
+| --- | --- | --- |
+| A core | A central brain | A small nerve centre in each member, inside a hard box |
+| Arms that hold the blocks | Eight arms | A crown of tentacles |
+| A reflex at each block | Each arm has its own small brain and can act by itself |  |
+| Replacing a broken part | A lost arm grows back | The feeding part wears out, and a new one grows inside the same box |
+| Joining other cores |  | Neighbours are joined through pores in their walls and share food |
+| Parts with different jobs |  | Some members feed, some defend, some hold the young |
+
+The octopus gives the single unit: a core, with arms that also act by themselves. The bryozoa give the colony: units that connect, and a worn-out part regrown in the same place, which is the closest thing in nature to freezing a block and growing a replacement in its slot.
+
+Two parts of the design match neither animal. No animal keeps a library of spare parts and chooses among them, and a bryozoan colony has no single brain above its members. The names tried before this one each failed on one point: Volvox and Hydra have no core at all.
+
+This comparison comes from general knowledge of the two animals and has not been checked against sources.
+
 *Diagram, not included in this copy: The core grows its blocks, like a cell (the core as a cell · core, AI sub-core, library, 3 blocks). The animation in `trials/animation/index.html` shows the same idea.*
 
 A broken block is frozen, and a new version grows in its place\
@@ -117,7 +136,7 @@ Blocks grow outward from the library through the slots. Feedback from their use 
 
 Inside the membrane sit the central core, the AI sub-core beside it, and the library. Blocks grow outward through the slots. The AI cannot change the central core; only the owner reaches it.
 
-*Diagram, not included in this copy: The core freezes a broken block and grows a replacement (the living core, animated · 5 blocks, AI sub-core inside the core). The animation in `trials/animation/index.html` shows the same idea.*
+*Diagram, not included in this copy: The core freezes a broken block and grows a replacement (Octozoa, animated · 5 blocks, 3 neighbour cores, AI sub-core inside the core). The animation in `trials/animation/index.html` shows the same idea.*
 
 Full-page version: [The living core](trials/animation/index.html). The tentacles are the slots; tap a block to break it, and a replacement grows in the same slot.
 
