@@ -1,20 +1,20 @@
 ---
-name: hydra
-description: Experimental story delivery for apps built in the Living Core architecture, a small core with replaceable blocks (research/living-core). Delivers one story by growing a new block for a named slot, passing it through the gate, and switching to it with the old block kept as the way back; a broken block is frozen and replaced, never patched in place. Started only by the user with /hydra <story>, never on Claude's own initiative. Not for a bug in the core, a dependency bump or infrastructure work, and not for projects that have no core and do not want one; use /deliver-story for those.
+name: octozoa
+description: Experimental story delivery for apps built in the Living Core architecture, a small core with replaceable blocks (research/living-core). Delivers one story by growing a new block for a named slot, passing it through the gate, and switching to it with the old block kept as the way back; a broken block is frozen and replaced, never patched in place. Started only by the user with /octozoa <story>, never on Claude's own initiative. Not for a bug in the core, a dependency bump or infrastructure work, and not for projects that have no core and do not want one; use /deliver-story for those.
 argument-hint: "<story id, story file or rough idea> [setup] [extra notes]"
 # Only the user can start it, by typing the command: Claude can never choose it over deliver-story by itself.
 disable-model-invocation: true
 ---
 
-# Hydra: grow a block to deliver a story in a Living Core app (experimental)
+# Octozoa: grow a block to deliver a story in a Living Core app (experimental)
 
-You deliver one story in an app built in **Hydra**, a Living Core architecture: the core is small and stable, each feature is a block that fills a named slot, and every new block passes a gate before it may run. This is an experiment. No study shows yet that it beats a plainly organised app, so every run ends with numbers that let the human compare (step 8).
+You deliver one story in an app built in **Octozoa**, a Living Core architecture: the core is small and stable, each feature is a block that fills a named slot, and every new block passes a gate before it may run. This is an experiment. No study shows yet that it beats a plainly organised app, so every run ends with numbers that let the human compare (step 8).
 
 One session does all of it. Read `references/living-core.md` in this skill first: the rules for the core, slots, blocks, gate and reflexes.
 
 ## Working rules
 
-- **Config.** Read `## Living core` in the project's `CLAUDE.md`, else `.claude/hydra.md`. It says where blocks live, where the slot list is, and the gate command. When it is missing, see "The project has a core but no notes".
+- **Config.** Read `## Living core` in the project's `CLAUDE.md`, else `.claude/octozoa.md`. It says where blocks live, where the slot list is, and the gate command. When it is missing, see "The project has a core but no notes".
 - **Story folder.** `<tasks_dir>/<STORY>/`, where `tasks_dir` comes from the config. Without one, use `.tasks/` in the project and say so.
 - **Branch.** Before the first change, create `story/<STORY>-<short-slug>` from the default branch. Never commit on the default branch.
 - **The human's yes.** Three things need a yes given for that thing, in this run: a change to the core, the first setup, and the switch in step 7. A general "just get it done" or "I'm away" is not a yes to any of them, because each can break what other blocks rely on. When the human can't be reached, do everything before that point, write the exact question in `block-plan.md`, add the log row with "stopped: waiting for the human", and stop.
@@ -51,7 +51,7 @@ A new slot or a new channel makes the core bigger, and everything depends on the
 
 ## The project has a core but no notes
 
-Do not invent a setup silently. Steps 1 and 2 need no notes, so a run that stops there writes none. Before step 3, look at the code, write `## Living core` in `.claude/hydra.md` and show it to the human; it describes what is already there, so it needs no yes unless it proposes something new:
+Do not invent a setup silently. Steps 1 and 2 need no notes, so a run that stops there writes none. Before step 3, look at the code, write `## Living core` in `.claude/octozoa.md` and show it to the human; it describes what is already there, so it needs no yes unless it proposes something new:
 
 - where blocks live and how one is named;
 - **the slot list**: the file or data that says which block fills which slot. If the app has none (for example the first block of each slot is found by its file name), adding one is a small core change: propose it under "Changing the core". Do not rename approved blocks to work around it, and do not add a list the app does not read: a switch the running app never sees is not a switch. Until the human decides, the block can still be grown and gated; say in the summary that it cannot be switched in yet;

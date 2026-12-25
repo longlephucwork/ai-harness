@@ -4,11 +4,11 @@ All notable changes to this repo. Versions follow `version` in `plugins/*/.claud
 
 ## 0.33.0 – 2026-12-25
 
-- New experimental skill `dev-workflow:hydra`: delivers a story in an app built in Hydra, a Living Core architecture (a small core with replaceable blocks). The story becomes a new block for a named slot, passes the gate, and is switched in with the old block kept as the way back; a broken block is frozen and replaced, not patched. Rules in `skills/hydra/references/living-core.md`. Each run adds a row to `living-core-log.md` so stories can be compared. `deliver-story` is unchanged.
+- New experimental skill `dev-workflow:octozoa`: delivers a story in an app built in Octozoa, a Living Core architecture (a small core with replaceable blocks). The story becomes a new block for a named slot, passes the gate, and is switched in with the old block kept as the way back; a broken block is frozen and replaced, not patched. Rules in `skills/octozoa/references/living-core.md`. Each run adds a row to `living-core-log.md` so stories can be compared. `deliver-story` is unchanged.
 - New folder `research/living-core/`: the draft paper on the Living Core architecture, four research reports and the source of three trial apps.
-- The guard that blocks pushes to `main`/`master` also applies after `hydra` has run.
-- `hydra` has `disable-model-invocation: true`: only the typed command starts it, so a request to deliver a story can only ever start `deliver-story`.
-- `hydra` after a skill-creator audit with two test runs: its own working rules in place of the borrowed deliver-story ones; a section for a project that has a core but no notes or gate command; the switch is a change to the slot list only; a counting rule for "files changed outside the block"; slot tests are committed before the block; a general "just get it done" is not a yes to a core change; a stopped run still adds a log row. Two evals: `fits-existing-slot`, `stops-on-core-change`.
+- The guard that blocks pushes to `main`/`master` also applies after `octozoa` has run.
+- `octozoa` has `disable-model-invocation: true`: only the typed command starts it, so a request to deliver a story can only ever start `deliver-story`.
+- `octozoa` after a skill-creator audit with two test runs: its own working rules in place of the borrowed deliver-story ones; a section for a project that has a core but no notes or gate command; the switch is a change to the slot list only; a counting rule for "files changed outside the block"; slot tests are committed before the block; a general "just get it done" is not a yes to a core change; a stopped run still adds a log row. Two evals: `fits-existing-slot`, `stops-on-core-change`.
 - Trial 3 in `research/living-core/` has an AI sub-core behind a brain slot: asked by the core, it grows a replacement for a frozen block; the gate decides and the owner chooses.
 
 ## 0.32.0 – 2026-12-24
