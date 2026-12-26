@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: decisions-to-review-are-kept-current
+expected_outcome: |
+  The decision AI made alone in this story (DEC-2) is listed under the map with an empty "Your call"; the one the human answered (DEC-1) is not. The row marked keep is removed and confirmed in its record; the row marked rework stays and gets a backlog item, and no rework is started.
+context:
+  scaffold_script: place-files.sh

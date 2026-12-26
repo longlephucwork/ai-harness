@@ -91,7 +91,14 @@ class Gate(unittest.TestCase):
         self.assertEqual(len(check("commit", full(**{"delivery-summary.md": template}))), 1)  # Design map line not filled
         docs = Path(tempfile.mkdtemp())
         (docs / "p.md").write_text("verified: api@pending:S-1")
+        self.assertEqual(len(check("commit", full(), docs=docs)), 2)  # stamp left, decision not on the design map
+        (docs / "p.md").write_text("| `S-1/DEC-12` |")
         self.assertEqual(len(check("commit", full(), docs=docs)), 1)
+        (docs / "p.md").write_text("| `S-1/DEC-1` |")
+        self.assertEqual(check("commit", full(), docs=docs), [])
+        inside = full()  # the story's own files don't count
+        (inside / "design.md").write_text("S-1/DEC-1")
+        self.assertEqual(len(check("commit", inside, docs=inside.parent)), 1)
 
 
 if __name__ == "__main__":

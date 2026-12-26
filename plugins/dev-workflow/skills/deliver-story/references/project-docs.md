@@ -35,13 +35,23 @@ Two rules, both about where knowledge lives:
 
 `design_map` in the config (default `<architecture_docs_dir>/design-map.md`) shows everything in one place: users, apps, modules, data stores, outside services and how they connect. It is the architecture overview: don't keep a second overview page, and if the project already has one, that page is the map. The architect is its only writer.
 
-At wrap-up, decide from the story's `design.md` and `git diff --name-status <default branch>` whether the story added, removed or renamed a box (module, data store, outside service, app, kind of user) or an arrow between two boxes.
+Update it once per story, at wrap-up, not after each bug fix or design change: until then `design.md` holds the current design, and most steps in between would be redrawn anyway. Only changes asked for at Gate 2 bring a second look. Decide from the story's `design.md` and `git diff --name-status <default branch>` whether the story added, removed or renamed a box (module, data store, outside service, app, kind of user) or an arrow between two boxes.
 
 - **No** (most fixes, and changes inside a module): leave the map as it is. Write `Design map: no change, <why>` in `delivery-summary.md`.
 - **Yes:** edit only those boxes and arrows, taking them from the diagram in `design.md` as corrected by the final diff. Keep the map's place, format and layout. Write `Design map: updated <path>, <what changed>`. If you can't edit its format (an image, an online board), list the exact changes there for the human.
 - **No map yet:** create it on this story, whatever it changed: the whole system in one Mermaid diagram, one box per module (not per class or file), grouped by area with `subgraph`. Mark what you didn't verify. Write `Design map: created <path>`.
 
 Keep only boxes and arrows on it: a detail such as a timeout or a route belongs on the area's page, where it changes without touching the map. The map needs no `verified:` stamp, because every story's `Design map:` line is its check; the `commit` gate fails without that line.
+
+**Decisions to review.** Under the diagram, the same page lists what AI decided without the human. They review by opening the page (GitHub draws the diagram), with no prompt and no tokens, so each row must make sense alone:
+
+| Decision | Where on the map | AI chose, and why | Instead of | Your call |
+|---|---|---|---|---|
+| [PRICE-1/DEC-2](<relative link to its decisions.md>) | orders → pricing | reject the order when pricing is down: never sell at a wrong price | use the last known price | |
+
+- **Add a row at wrap-up**, also when no box or arrow changed, for each `SHIFTED-RIGHT` decision, and as `<STORY>/design` for the chosen approach when the design had real alternatives and the human wasn't asked at Gate 1. One line each, in plain words: the record holds the detail. Skip choices the human made and ones with no real alternative. The `commit` gate, run with `--docs`, fails when a `SHIFTED-RIGHT` decision has no row.
+- **"Your call" is the human's column:** they type `keep` or `rework: <why>` in the page itself, or add a row for a box that looks wrong. Never fill it for them; empty means not reviewed yet, so don't ask about it.
+- **Every wrap-up picks up the answers** already there: `keep` removes the row and marks the record `CONFIRMED`; `rework` stays until the rework is delivered, and gets a backlog item. Don't start the rework yourself: the human does, for all of them at once (`SKILL.md`, Step 1.1).
 
 ## Migration from an in-repo `.tasks/`
 

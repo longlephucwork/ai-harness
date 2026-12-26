@@ -24,10 +24,10 @@ With `shift_right: enabled` in the config, the human reviews decisions **after**
 - Every `DECISION` goes to a role instead of the human: **business** ones (what the product should do, scope, priorities, rules) to the **business analyst** when in scope (else the architect); **technical and operational** ones to the **architect**. The decider researches it (web sources and this codebase), counts which option the sources mostly recommend, picks that one if it fits the constitution and context, and breaks ties toward the smaller effort.
 - The architect (sole writer of `decisions.md`; the analyst hands over its choice, sources and vote in the `DECISION` line) records it as `SHIFTED-RIGHT` with `decider: business-analyst|architect`, the sources, the vote, the reason and a revert plan, replies `DECIDED DEC-n (shift-right)` in `handoff-log.md`, and logs a `PC-n` when it changes an agreed document. Work continues.
 - The coder lists the code locations of each shifted-right decision in `coder-log.md` under its `DEC-n`, so it can be undone.
-- Gate 1 (design approval) is implicit, as with `plan_approval: auto`.
+- Gate 1 (design approval) is implicit, as with `plan_approval: auto`, except for a rework (`SKILL.md`, Step 1.1).
 - **No questions in any run mode (team, solo, hybrid).** The human is not asked to approve anything the run can decide: open `DECISION`s, the scope and run-mode confirmation (Step 1; record "shift-right: taken as assessed"), a Marginal worth-it result (proceed with the report's smaller option and log it as a shifted-right `DEC-n`; an Avoid result still stops and reports), and Gate 1. Each is logged as `SHIFTED-RIGHT` and appears in the delivery summary for review. The only questions left are the never-shifted list below, `BLOCKED` past the loop limits, and Gate 2 (merge). In solo and hybrid the coordinator never calls `AskUserQuestion` for the shifted kinds: it switches to the decider's hat, decides, records and moves on.
 - **Never shifted right; still the human's, and they block only what they block:** push, merge, tag, PR and deploy; credentials and access; irreversible changes to existing data; spending money or a new paid service; weakening security or privacy; changing the constitution.
-- The delivery summary lists every `SHIFTED-RIGHT` decision for review. When the human says "revert DEC-n" (now or later), the coordinator logs `REVERT DEC-n` and runs the architect. The architect switches to the recorded alternative (or the human's choice), logs a `PC-n`, the owners edit their files, the tester reruns the affected `T-n`, and the entry becomes `REVERTED`. "Keep DEC-n" makes it `CONFIRMED`. After the change is merged, a revert is a new change on a new branch, with the same steps.
+- The delivery summary lists every `SHIFTED-RIGHT` decision for review. When the human says "revert DEC-n" (now or later), the coordinator logs `REVERT DEC-n` and runs the architect. The architect switches to the recorded alternative (or the human's choice), logs a `PC-n`, the owners edit their files, the tester reruns the affected `T-n`, and the entry becomes `REVERTED`. "Keep DEC-n" makes it `CONFIRMED`. After the change is merged, a revert is a rework: a new story on a new branch, planned first (`SKILL.md`, Step 1.1).
 
 ## Knowledge base (learn once, reuse until it expires)
 
@@ -62,7 +62,7 @@ ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-
 |---|---|---|---|
 | ANALYSIS | analyst (architect when skipped) | `scope.md` confirmed (architect explores code, devops reads infra meanwhile, if started) | `REQUIREMENTS-READY` |
 | DESIGN | architect | REQUIREMENTS-READY | `DESIGN-READY` after `BA-FEEDBACK` + `OPS-FEEDBACK` are folded in |
-| Gate 1 | human | DESIGN-READY `gate: approval` | `GO` (skipped when `plan_approval: auto` and no open DEC, or when `shift_right: enabled`) |
+| Gate 1 | human | DESIGN-READY `gate: approval` | `GO` (never skipped for a rework; otherwise skipped when `plan_approval: auto` and no open DEC, or when `shift_right: enabled`) |
 | PREP | coder + tester, in parallel | GO | coder: `IMPL-PLAN-READY` → architect `DESIGN-OK`; tester: `TEST-PLAN-READY` (coder-owned cases listed in the plan) + analyst `BA-FEEDBACK` ok |
 | CODING | coder | both PREP checks done | `CODE-READY` |
 | TESTING | tester | CODE-READY / FIXED-RETEST | `ALL-PASSED` or `TEST-FAILED` |
