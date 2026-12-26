@@ -24,6 +24,7 @@ Delete these comments when filling it in.
 - docs_index: `<docs>/project-docs-index.md`
 - codebase_docs_dir (coder): `<docs>/codebase/<repo>/`
 - architecture_docs_dir (architect): `<docs>/…`
+- design_map (architect): `<architecture_docs_dir>/design-map.md` (the one map of the whole system; point it at your existing map if you have one)
 - business_docs_dir (business-analyst): `<docs>/…`
 - testing_docs_dir (tester): `<docs>/…`
 - ops_docs_dir (devops): `<docs>/…`

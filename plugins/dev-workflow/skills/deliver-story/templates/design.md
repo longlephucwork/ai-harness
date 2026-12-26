@@ -29,16 +29,11 @@ Chosen: A, because … (ADR-… if significant)
 
 ## Approach
 
-Architecture views that carry information for this story (Mermaid): C4 context/container/component as needed, UML sequence for the main flow, class or state diagram when the model changes.
-
-```mermaid
-sequenceDiagram
-  actor Staff
-  Staff->>UI: Export
-  UI->>API: GET /quote-requests/export
-  API->>DB: select … (streamed)
-  API-->>UI: 200 text/csv
-```
+<!--
+How it works, in a few lines, then the architecture views that carry information for this story as ```mermaid blocks:
+C4 context/container/component as needed, UML sequence for the main flow, class or state diagram when the model changes.
+When no view would carry information (a small fix), write `No diagram: <why>` instead. The `code-ready` gate checks both.
+-->
 
 ## Contracts
 

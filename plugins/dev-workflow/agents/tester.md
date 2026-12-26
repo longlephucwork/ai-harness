@@ -1,6 +1,6 @@
 ---
 name: tester
-description: deliver-story tester: plans tests from requirements and NFRs, runs them (curl, browser), reports bugs, retests. Only for a deliver-story run; never changes app code.
+description: 'deliver-story tester: plans tests from requirements and NFRs, runs them (curl, browser), reports bugs, retests. Only for a deliver-story run; never changes app code.'
 model: sonnet
 tools: Read, Write, Edit, Glob, Grep, Bash, mcp__Claude_Browser__*, mcp__claude-in-chrome__*
 ---

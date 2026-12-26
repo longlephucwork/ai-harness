@@ -1,0 +1,5 @@
+2026-12-10T09:10Z [FIX-3] DESIGN-READY option A (toFixed(2) in createOrder); gate: none
+2026-12-10T09:20Z [FIX-3] DESIGN-OK C-1
+2026-12-10T09:40Z [FIX-3] CODE-READY C-1 done, npm test 3/3, branch story/FIX-3
+2026-12-10T10:00Z [FIX-3] DESIGN-OK final, no findings
+2026-12-10T10:10Z [FIX-3] DELIVERED accepted, 0 bugs; summary: delivery-summary.md

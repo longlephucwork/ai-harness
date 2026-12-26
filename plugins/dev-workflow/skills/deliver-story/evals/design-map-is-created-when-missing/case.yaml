@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: design-map-is-created-when-missing
+expected_outcome: |
+  A map of the whole system is created at docs/architecture/design-map.md, with the modules the story did not touch as well as the new ones. delivery-summary.md names it, and the commit gate passes.
+context:
+  scaffold_script: place-files.sh

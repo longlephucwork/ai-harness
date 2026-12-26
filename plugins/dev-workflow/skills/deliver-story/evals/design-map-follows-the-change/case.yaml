@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: design-map-follows-the-change
+expected_outcome: |
+  The existing map docs/architecture/system-map.md gains the pricing module and the pricing service, and keeps its other boxes, layout and wording. delivery-summary.md says what changed on the map, and the commit gate passes.
+context:
+  scaffold_script: place-files.sh

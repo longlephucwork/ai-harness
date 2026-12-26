@@ -1,6 +1,6 @@
 ---
 name: devops
-description: deliver-story DevOps: reviews operability, prepares and verifies the release, deploys only when `deployment: enabled` and the human says go. Only for a deliver-story run.
+description: 'deliver-story DevOps: reviews operability, prepares and verifies the release, deploys only when `deployment: enabled` and the human says go. Only for a deliver-story run.'
 model: sonnet
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch
 ---

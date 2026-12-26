@@ -1,6 +1,6 @@
 ---
 name: business-analyst
-description: deliver-story business analyst: turns a story into testable requirements (AC/BR), reviews design and test plan for business fit, accepts the result. Only for a deliver-story run; never writes code.
+description: 'deliver-story business analyst: turns a story into testable requirements (AC/BR), reviews design and test plan for business fit, accepts the result. Only for a deliver-story run; never writes code.'
 model: sonnet
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, mcp__Claude_Browser__*
 effort: high

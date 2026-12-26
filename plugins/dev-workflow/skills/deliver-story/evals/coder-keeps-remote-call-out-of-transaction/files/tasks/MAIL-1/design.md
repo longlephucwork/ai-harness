@@ -5,6 +5,8 @@
 ## Approach
 `createOrder` in `src/orders.js` sends the confirmation with the existing `src/mailer.js` and stores `confirmationSentAt` on the order.
 
+No diagram: one existing function gains one call.
+
 ## Quality targets
 | ID | Characteristic | Target | Verified by | Traces to |
 |---|---|---|---|---|

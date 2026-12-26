@@ -10,7 +10,7 @@ Two rules, both about where knowledge lives:
 | Role | Writes (only writer) | Contents |
 |---|---|---|
 | coder | `codebase_docs_dir/<repo>/` | per repo: `overview.md` (structure, stack and versions, how to run), one page per module/feature area (responsibility, public interface such as routes/DTOs/components, data model, patterns and gotchas, key files with `file` paths), `conventions.md` |
-| architect | `architecture_docs_dir` | architecture overview (C4), ADRs, NFR/quality targets and how they are met, integration and data-flow pages, constitution |
+| architect | `architecture_docs_dir` | the design map (below; it is the architecture overview), ADRs, NFR/quality targets and how they are met, integration and data-flow pages, constitution |
 | business-analyst | `business_docs_dir` | business rules by domain (`BR-n` that still hold), glossary, user roles and journeys, story status, backlog |
 | tester | `testing_docs_dir` | regression catalog (cases worth rerunning, by area), seed accounts and flows, environment gotchas, known flaky or unautomatable areas, how to test each area |
 | devops | `ops_docs_dir` | runbooks, environments, release notes, rollback steps |
@@ -26,10 +26,30 @@ Two rules, both about where knowledge lives:
 ## Write after (at `WRAP-UP`, after acceptance, never mid-story)
 
 - Update only what this story changed or newly learned. Edit pages in place; don't append a changelog to them (the story folder is the history). Delete what is no longer true.
-- New code-describing pages and edits carry `verified: <repo>@pending:<STORY>`, plus `updated_by: <STORY>` and the date. The code isn't committed yet, so the coordinator commits the code repos first and then replaces each `pending:<STORY>` with the real commit hash before making the docs-repo commit (Step 3). A page left with `pending` is treated by readers as drifted.
+- New code-describing pages and edits carry `verified: <repo>@pending:<STORY>`, plus `updated_by: <STORY>` and the date. The code isn't committed yet, so the coordinator commits the code repos first and then replaces each `pending:<STORY>` with the real commit hash before making the docs-repo commit (Step 2.3). A page left with `pending` is treated by readers as drifted.
 - Keep a page to what a fresh reader needs: facts, interfaces, patterns, gotchas, with real paths. No narrative, no copied source, no secrets.
 - Use the wiki's language and layout rules (the docs repo's own `CLAUDE.md`): follow them over these defaults.
 - Reply `WRAPPED` listing the pages created, updated and deleted.
+
+## The design map (one map of the whole system)
+
+`design_map` in the config (default `<architecture_docs_dir>/design-map.md`) shows everything in one place: users, apps, modules, data stores, outside services and how they connect. It is the architecture overview: don't keep a second overview page, and if the project already has one, that page is the map. The architect is its only writer.
+
+Update it once per story, at wrap-up, not after each bug fix or design change: until then `design.md` holds the current design, and most steps in between would be redrawn anyway. Only changes asked for at Gate 2 bring a second look. Decide from the story's `design.md` and `git diff --name-status <default branch>` whether the story added, removed or renamed a box (module, data store, outside service, app, kind of user) or an arrow between two boxes.
+
+- **No** (most fixes, and changes inside a module): leave the map as it is. Write `Design map: no change, <why>` in `delivery-summary.md`.
+- **Yes:** edit only those boxes and arrows, taking them from the diagram in `design.md` as corrected by the final diff. Keep the map's place, format and layout. Write `Design map: updated <path>, <what changed>`. If you can't edit its format (an image, an online board), list the exact changes there for the human.
+- **No map yet:** create it on this story, whatever it changed: the whole system in one Mermaid diagram, one box per module (not per class or file), grouped by area with `subgraph`. Mark what you didn't verify. Write `Design map: created <path>`.
+
+Keep only boxes and arrows on it: a detail such as a timeout or a route belongs on the area's page, where it changes without touching the map. The map needs no `verified:` stamp, because every story's `Design map:` line is its check; the `commit` gate fails without that line.
+
+**Decisions to review.** Under the diagram, the same page lists what AI decided without the human. They review by opening the page (GitHub draws the diagram), with no prompt and no tokens. A script writes the list; don't write or summarize it yourself:
+
+`python3 ${CLAUDE_PLUGIN_ROOT}/skills/deliver-story/scripts/decisions_to_review.py <tasks_dir> <design_map>`
+
+- **Run it at every wrap-up**, after `decisions.md` is final and the map exists. It gathers every `SHIFTED-RIGHT` decision of every story. The `commit` gate, run with `--docs`, fails when one of this story's is not listed. If the map is not a Markdown file, give it a `design-map.md` beside it that links to the map.
+- **The list shows the "Choice" cell of `decisions.md`**, so write it there to make sense alone: `<choice>, instead of <alternative>: <why>`. When the design had real alternatives and the human wasn't asked at Gate 1, record the chosen approach as a `SHIFTED-RIGHT` `DEC-n` too.
+- **"Your call" is the human's column:** they type `keep` or `rework: <why>` in the page, or add a row for a box that looks wrong. Never fill it for them; empty means not reviewed yet, so don't ask about it. The script turns `keep` into `CONFIRMED` in the record and drops the row. A `rework` row stays until its record is `REVERTED`; don't start the rework yourself, the human does (`SKILL.md`, Step 1.1).
 
 ## Migration from an in-repo `.tasks/`
 

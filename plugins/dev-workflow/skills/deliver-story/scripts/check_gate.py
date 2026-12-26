@@ -4,11 +4,13 @@
 Usage: check_gate.py <code-ready|all-passed|delivered|commit> <story_folder> [--cmd "<unit test command>"] [--docs <docs dir>]
 Run it before logging the matching handoff line (commit: before each commit); a failing gate means don't go on.
   code-ready  plan and log exist, the testing plan exists when a tester is in scope, --cmd is given and passes,
+              design.md has a filled Approach and a Mermaid diagram or a "No diagram: <why>" line,
               every part P-n in design.md has "P-n removal check: PASS" in coder-log.md
   all-passed  no open bug; the last RUN in test-report.md has no FAIL or BLOCKED case
   delivered   all-passed checks, no open decision, a summary, and ALL-PASSED / ACCEPTED / DESIGN-OK final /
               RELEASE-READY (for roles in scope) logged after the last CODE-READY or FIXED-RETEST
-  commit      delivered checks, run-log.md, WRAPPED after the last DELIVERED; with --docs, no pending:<STORY> stamp
+  commit      delivered checks, run-log.md, a filled "Design map:" line in delivery-summary.md, WRAPPED after the last DELIVERED; with --docs, no pending:<STORY> stamp
+              and every SHIFTED-RIGHT decision listed as <STORY>/DEC-n outside the story folder (the design map)
 """
 import re, subprocess, sys
 from pathlib import Path
@@ -58,7 +60,16 @@ def check(gate, folder, cmd=None, docs=None):
             if read(folder, f) is None:
                 fails.append(f"{f} missing")
         log = read(folder, "coder-log.md") or ""
-        for r in rows(read(folder, "design.md") or "", "| P-"):
+        design = read(folder, "design.md")
+        if design is None:
+            fails.append("design.md missing")
+        else:
+            filled = re.sub(r"<!--.*?-->", "", design, flags=re.S)  # template hints don't count
+            if not any(s.strip() for s in re.findall(r"^## [^\n]*\bApproach\b[^\n]*\n(.*?)(?=^## |\Z)", filled, re.M | re.S)):
+                fails.append("design.md has no filled Approach section")
+            if not re.search(r"^\s*```\s*mermaid|\bNo diagram:[ \t]*[^\s<]", filled, re.M):
+                fails.append("design.md has no Mermaid diagram and no `No diagram: <why>` line")
+        for r in rows(design or "", "| P-"):
             if len(r) > 1 and r[1] and not re.search(rf"\b{re.escape(r[0])} removal check: PASS\b", log):
                 fails.append(f"{r[0]} has no `{r[0]} removal check: PASS` in coder-log.md")
         if not cmd:
@@ -100,6 +111,8 @@ def check(gate, folder, cmd=None, docs=None):
             if gate == "commit":
                 if read(folder, "run-log.md") is None:
                     fails.append("run-log.md missing")
+                if not re.search(r"\bDesign map:[ \t]*[^\s<]", read(folder, "delivery-summary.md") or ""):
+                    fails.append("delivery-summary.md has no filled `Design map:` line")
                 if last(ev, "DELIVERED") <= code:
                     fails.append("no DELIVERED line after the last code change")
                 elif last(ev, "WRAPPED") <= last(ev, "DELIVERED"):
@@ -109,6 +122,12 @@ def check(gate, folder, cmd=None, docs=None):
                     left = [str(p) for p in Path(docs).rglob("*.md") if stamp in p.read_text(errors="ignore")]
                     if left:
                         fails.append(f"{stamp} stamps left in: " + ", ".join(left))
+                    story = Path(folder).resolve()
+                    pages = "\n".join(p.read_text(errors="ignore") for p in Path(docs).resolve().rglob("*.md") if story not in p.parents)
+                    unlisted = [r[0] for r in rows(dec, "| DEC-") if len(r) > 3 and r[3] == "SHIFTED-RIGHT"
+                                and not re.search(rf"\b{re.escape(story.name)}/{re.escape(r[0])}\b", pages)]
+                    if unlisted:
+                        fails.append("decisions missing from the design map's \"Decisions to review\": " + ", ".join(unlisted))
     else:
         fails.append(f"unknown gate {gate}")
     return fails
