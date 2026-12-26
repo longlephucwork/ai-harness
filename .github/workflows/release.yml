@@ -1,0 +1,39 @@
+# Every merge to main: run the tests, then release the newest version in CHANGELOG.md if it has no release yet.
+name: Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency: release
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          for t in $(git ls-files '*/test_*.py'); do
+            echo "== $t"
+            (cd "$(dirname "$t")" && python3 "$(basename "$t")")
+          done
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # to create the tag and the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(grep -m1 -oP '^## \K\d+\.\d+\.\d+' CHANGELOG.md)
+          grep -qF "\"version\": \"$version\"" .claude-plugin/marketplace.json || { echo "::error::CHANGELOG.md says $version, but no plugin in marketplace.json has that version"; exit 1; }
+          if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is already released"; exit 0; fi
+          awk '/^## /{n++; next} n==1' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file "$RUNNER_TEMP/notes.md"
