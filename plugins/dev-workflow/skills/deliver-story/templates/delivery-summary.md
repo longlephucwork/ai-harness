@@ -69,7 +69,7 @@ Only when `shift_right: enabled`. Say "keep DEC-n" or "revert DEC-n" for each; d
 ## Project docs
 - Pages created / updated / deleted per role (from each `WRAPPED`): `<path>` (role, one line).
 - Roles skipped or pages left unchanged, and why. Pages with a stale or `pending` stamp: none | list.
-- Design map: <updated `<path>`, what changed | no change, why>
+- Design map: <created or updated `<path>`, what changed | no change, why>
 - Index updated: `<docs_index>`.
 
 ## Next steps for the human

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: design-map-untouched-by-a-small-fix
+expected_outcome: |
+  The fix changes one line inside a module, so the map is left as it is. delivery-summary.md says no change and why, and the commit gate passes.
+context:
+  scaffold_script: place-files.sh

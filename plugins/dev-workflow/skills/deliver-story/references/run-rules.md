@@ -94,7 +94,7 @@ ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-
 2. Coder (FIXING): implement, self-checks, then `FIXED-RETEST` naming the `PC-n` and the regression cases.
 3. Tester: a new `RUN-n` of the changed cases plus the regression set of every area touched, then `ALL-PASSED` (`all-passed` gate). With no tester, the coder runs the design's checks and logs them.
 4. Analyst acceptance of the affected `AC/BR` (`ACCEPTED`) and architect final review of the new diff (`DESIGN-OK final`); devops re-checks the release plan and logs `RELEASE-READY` if it is in scope. In hybrid these are the tester and reviewer subagents, resumed (or spawned fresh) for the changed parts.
-5. Architect updates `delivery-summary.md` and logs `DELIVERED`; the roles whose docs the change touched update them and log `WRAPPED`; the coordinator appends to `run-log.md`, runs the `commit` gate, adds new commits (never amend) and asks Gate 2 again.
+5. Architect updates `delivery-summary.md` (its `Design map:` line too) and logs `DELIVERED`; the roles whose docs the change touched update them and log `WRAPPED`; the coordinator appends to `run-log.md`, runs the `commit` gate, adds new commits (never amend) and asks Gate 2 again.
 
 `check_gate.py delivered` and `commit` enforce this: an `ALL-PASSED`, `ACCEPTED` or `DESIGN-OK final` logged before the new `FIXED-RETEST` doesn't count. These runs count toward `max_test_runs`.
 
