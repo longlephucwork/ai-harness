@@ -2,6 +2,10 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.35.0 – 2026-12-26
+
+- deliver-story: the `code-ready` gate now also fails when `design.md` is missing, its Approach is empty, or it has neither a Mermaid diagram nor a `No diagram: <why>` line. A copied, unfilled template doesn't pass. A story already under way when you update may need that line added to its design.
+
 ## 0.34.0 – 2026-12-25
 
 - `check-architecture` has a fixed part (at least 60% of the effort) and a short research part (at most three questions, two pages each). The fixed part is 88 criteria in `deliver-story/references/standards.md`, each with a fixed severity and links to the published pages (OWASP, AWS Well-Architected, Google, Microsoft, Zalando, PostgreSQL, GitLab, OpenSSF, SLSA, Kubernetes, twelve-factor, WCAG).
