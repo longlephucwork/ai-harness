@@ -21,7 +21,7 @@ def story(**files):
 
 def full(**over):
     f = {"scope.md": SCOPE.format("required", "required", "required"), "bugs.md": BUGS.format("closed"),
-         "decisions.md": DECS.format("SHIFTED-RIGHT"), "delivery-summary.md": "s", "test-report.md": REPORT.format("PASS"),
+         "decisions.md": DECS.format("SHIFTED-RIGHT"), "delivery-summary.md": "- Design map: no change, one-line fix", "test-report.md": REPORT.format("PASS"),
          "testing-plan.md": "p", "handoff-log.md": LOG, "run-log.md": "r"}
     f.update(over)
     return story(**f)
@@ -87,6 +87,8 @@ class Gate(unittest.TestCase):
     def test_commit(self):
         self.assertEqual(check("commit", full()), [])
         self.assertEqual(len(check("commit", full(**{"handoff-log.md": LOG.replace("WRAPPED", "QUESTION")}))), 1)
+        template = (Path(__file__).resolve().parent.parent / "templates" / "delivery-summary.md").read_text()
+        self.assertEqual(len(check("commit", full(**{"delivery-summary.md": template}))), 1)  # Design map line not filled
         docs = Path(tempfile.mkdtemp())
         (docs / "p.md").write_text("verified: api@pending:S-1")
         self.assertEqual(len(check("commit", full(), docs=docs)), 1)

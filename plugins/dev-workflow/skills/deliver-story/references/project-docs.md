@@ -10,7 +10,7 @@ Two rules, both about where knowledge lives:
 | Role | Writes (only writer) | Contents |
 |---|---|---|
 | coder | `codebase_docs_dir/<repo>/` | per repo: `overview.md` (structure, stack and versions, how to run), one page per module/feature area (responsibility, public interface such as routes/DTOs/components, data model, patterns and gotchas, key files with `file` paths), `conventions.md` |
-| architect | `architecture_docs_dir` | architecture overview (C4), ADRs, NFR/quality targets and how they are met, integration and data-flow pages, constitution |
+| architect | `architecture_docs_dir` | architecture overview (C4), ADRs, NFR/quality targets and how they are met, integration and data-flow pages, constitution, the design map (below) |
 | business-analyst | `business_docs_dir` | business rules by domain (`BR-n` that still hold), glossary, user roles and journeys, story status, backlog |
 | tester | `testing_docs_dir` | regression catalog (cases worth rerunning, by area), seed accounts and flows, environment gotchas, known flaky or unautomatable areas, how to test each area |
 | devops | `ops_docs_dir` | runbooks, environments, release notes, rollback steps |
@@ -30,6 +30,15 @@ Two rules, both about where knowledge lives:
 - Keep a page to what a fresh reader needs: facts, interfaces, patterns, gotchas, with real paths. No narrative, no copied source, no secrets.
 - Use the wiki's language and layout rules (the docs repo's own `CLAUDE.md`): follow them over these defaults.
 - Reply `WRAPPED` listing the pages created, updated and deleted.
+
+## The design map (one map of the whole system)
+
+`design_map` in the config (default `<architecture_docs_dir>/design-map.md`) shows everything in one place: users, apps, modules, data stores, outside services and how they connect. `design.md` shows one story; the map shows what the system is now. The architect is its only writer.
+
+- **Every story, at wrap-up:** compare the final diff (not the plan) with the map; add, move, rename or remove what the story changed, and refresh its stamp. Then write in `delivery-summary.md`: `Design map: updated <path>, <what changed>` or `Design map: no change, <why>` (a fix that moves no box or arrow). The `commit` gate fails without this line.
+- **No map yet:** create it on this story from the project docs and a quick look at the code: the whole system, not only this story's part. Mark what you didn't verify.
+- **An existing map** keeps its place, format and layout; edit it, don't redraw it. If you can't edit its format (an image, an online board), say so in the `Design map:` line and list the exact changes for the human.
+- **Keep it readable:** a new map is Mermaid, one box per module (not per class or file), grouped by area with `subgraph`, each area linking to its detail page. When it no longer reads at a glance, move detail to the area pages, not boxes off the map.
 
 ## Migration from an in-repo `.tasks/`
 

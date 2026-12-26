@@ -9,7 +9,7 @@ Run it before logging the matching handoff line (commit: before each commit); a 
   all-passed  no open bug; the last RUN in test-report.md has no FAIL or BLOCKED case
   delivered   all-passed checks, no open decision, a summary, and ALL-PASSED / ACCEPTED / DESIGN-OK final /
               RELEASE-READY (for roles in scope) logged after the last CODE-READY or FIXED-RETEST
-  commit      delivered checks, run-log.md, WRAPPED after the last DELIVERED; with --docs, no pending:<STORY> stamp
+  commit      delivered checks, run-log.md, a filled "Design map:" line in delivery-summary.md, WRAPPED after the last DELIVERED; with --docs, no pending:<STORY> stamp
 """
 import re, subprocess, sys
 from pathlib import Path
@@ -110,6 +110,8 @@ def check(gate, folder, cmd=None, docs=None):
             if gate == "commit":
                 if read(folder, "run-log.md") is None:
                     fails.append("run-log.md missing")
+                if not re.search(r"\bDesign map:[ \t]*[^\s<]", read(folder, "delivery-summary.md") or ""):
+                    fails.append("delivery-summary.md has no filled `Design map:` line")
                 if last(ev, "DELIVERED") <= code:
                     fails.append("no DELIVERED line after the last code change")
                 elif last(ev, "WRAPPED") <= last(ev, "DELIVERED"):
