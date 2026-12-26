@@ -30,6 +30,8 @@ Coming from `my-claude-plugin`: once the GitHub repo is renamed to `ai-harness` 
 
 Skills are now called as `/dev-workflow:<skill>` and `/learning:<skill>`.
 
+Releases: a merge to `main` runs the tests and publishes the newest version in `CHANGELOG.md` as a GitHub release, if it has none yet (`.github/workflows/release.yml`).
+
 For Codex CLI and Gemini CLI, see [Use with Codex CLI and Gemini CLI](#use-with-codex-cli-and-gemini-cli).
 
 ## Run one agent on demand
