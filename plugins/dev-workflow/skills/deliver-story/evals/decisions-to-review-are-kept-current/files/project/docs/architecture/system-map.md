@@ -28,7 +28,9 @@ Note: the database is an in-memory stand-in; the SQL database is planned (SHOP-1
 
 ## Decisions to review
 
-| Decision | Where on the map | AI chose, and why | Instead of | Your call |
+Type `keep` or `rework: <why>` under "Your call". This list is written by a script.
+
+| Decision | Question | AI chose | Affects | Your call |
 |---|---|---|---|---|
-| [CART-9/DEC-1](../../.tasks/CART-9/decisions.md) | orders | at most 50 items per order: keeps a request small | no limit | keep |
-| [CART-9/DEC-3](../../.tasks/CART-9/decisions.md) | mailer | add the mail module before anything uses it | add it with the first mail | rework: remove it until we need it |
+| [CART-9/DEC-1](../../.tasks/CART-9/decisions.md) | Max items per order? | 50 | AC-1 | keep |
+| [CART-9/DEC-3](../../.tasks/CART-9/decisions.md) | Mail module now or later? | now, not called | - | rework: remove it until we need it |

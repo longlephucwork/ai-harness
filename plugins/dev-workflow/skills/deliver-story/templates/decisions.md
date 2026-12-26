@@ -17,6 +17,8 @@ Status values:
 |---|---|---|---|---|---|---|
 | DEC-1 | | analyst / architect / devops | OPEN | | AC-?, T-? | |
 
+Choice, when a role decided: `<choice>, instead of <alternative>: <why>`, one plain line. It is what the human reads on the design map (`scripts/decisions_to_review.py`).
+
 ## DEC-n: <question>
 
 - Raised by, date, message:

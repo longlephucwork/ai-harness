@@ -43,15 +43,13 @@ Update it once per story, at wrap-up, not after each bug fix or design change: u
 
 Keep only boxes and arrows on it: a detail such as a timeout or a route belongs on the area's page, where it changes without touching the map. The map needs no `verified:` stamp, because every story's `Design map:` line is its check; the `commit` gate fails without that line.
 
-**Decisions to review.** Under the diagram, the same page lists what AI decided without the human. They review by opening the page (GitHub draws the diagram), with no prompt and no tokens, so each row must make sense alone:
+**Decisions to review.** Under the diagram, the same page lists what AI decided without the human. They review by opening the page (GitHub draws the diagram), with no prompt and no tokens. A script writes the list; don't write or summarize it yourself:
 
-| Decision | Where on the map | AI chose, and why | Instead of | Your call |
-|---|---|---|---|---|
-| [PRICE-1/DEC-2](<relative link to its decisions.md>) | orders → pricing | reject the order when pricing is down: never sell at a wrong price | use the last known price | |
+`python3 ${CLAUDE_PLUGIN_ROOT}/skills/deliver-story/scripts/decisions_to_review.py <tasks_dir> <design_map>`
 
-- **Add a row at wrap-up**, also when no box or arrow changed, for each `SHIFTED-RIGHT` decision, and as `<STORY>/design` for the chosen approach when the design had real alternatives and the human wasn't asked at Gate 1. One line each, in plain words: the record holds the detail. Skip choices the human made and ones with no real alternative. The `commit` gate, run with `--docs`, fails when a `SHIFTED-RIGHT` decision has no row.
-- **"Your call" is the human's column:** they type `keep` or `rework: <why>` in the page itself, or add a row for a box that looks wrong. Never fill it for them; empty means not reviewed yet, so don't ask about it.
-- **Every wrap-up picks up the answers** already there: `keep` removes the row and marks the record `CONFIRMED`; `rework` stays until the rework is delivered, and gets a backlog item. Don't start the rework yourself: the human does, for all of them at once (`SKILL.md`, Step 1.1).
+- **Run it at every wrap-up**, after `decisions.md` is final and the map exists. It gathers every `SHIFTED-RIGHT` decision of every story. The `commit` gate, run with `--docs`, fails when one of this story's is not listed. If the map is not a Markdown file, give it a `design-map.md` beside it that links to the map.
+- **The list shows the "Choice" cell of `decisions.md`**, so write it there to make sense alone: `<choice>, instead of <alternative>: <why>`. When the design had real alternatives and the human wasn't asked at Gate 1, record the chosen approach as a `SHIFTED-RIGHT` `DEC-n` too.
+- **"Your call" is the human's column:** they type `keep` or `rework: <why>` in the page, or add a row for a box that looks wrong. Never fill it for them; empty means not reviewed yet, so don't ask about it. The script turns `keep` into `CONFIRMED` in the record and drops the row. A `rework` row stays until its record is `REVERTED`; don't start the rework yourself, the human does (`SKILL.md`, Step 1.1).
 
 ## Migration from an in-repo `.tasks/`
 
