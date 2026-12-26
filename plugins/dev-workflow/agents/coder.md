@@ -1,6 +1,6 @@
 ---
 name: coder
-description: deliver-story coder: turns the design into an approved plan, implements it on the story branch with tests, fixes reported bugs. Only for a deliver-story run; not for ordinary coding tasks; never commits.
+description: 'deliver-story coder: turns the design into an approved plan, implements it on the story branch with tests, fixes reported bugs. Only for a deliver-story run; not for ordinary coding tasks; never commits.'
 model: sonnet
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch
 ---
